@@ -1,0 +1,22 @@
+WIN$N: custo 2.5; alvos [50, 105, 150, 255, 300, 505, 750, 1005, 1500, 2000]; dias 673 (desc 403 / val 270)
+  grade 1 min pronta
+  grade 5 min pronta
+  grade 15 min pronta
+  grade 30 min pronta
+  grade 60 min pronta
+           testes  aprovados  placebo_media  placebo_p95
+grade_min                                               
+1           10220          2            2.6          8.6
+5            2060          0            0.7          2.5
+15            700          0            0.2          1.0
+30            360          0            0.1          0.0
+60            180          0            0.0          0.0
+aprovados por lado/nivel (todas as grades):
+               aprovados  placebo
+lado   nivel                     
+COMPRA alto            0      0.2
+       medio           0      0.4
+       minimo          2      2.1
+VENDA  alto            0      0.0
+       medio           0      0.1
+       minimo          0      0.7

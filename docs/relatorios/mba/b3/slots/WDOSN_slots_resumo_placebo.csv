@@ -1,0 +1,4 @@
+,real_pass,real_disc,pl_pass_mean,pl_pass_max,pl_disc_mean,pl_disc_max
+0.5,0.0,1.0,0.05,1.0,1.95,6.0
+1.0,0.0,0.0,0.0,0.0,0.05,1.0
+1.5,0.0,0.0,0.0,0.0,0.0,0.0

@@ -6,20 +6,28 @@
 //| Sem stop loss por padrao. Saida por tempo (23:30 servidor),      |
 //| meta em dinheiro e trailing no estilo PieceTrend.                |
 //| EA DE TESTE: validar em demo antes de qualquer uso real.         |
+//| v1.03: 3 horarios de entrada (cada um com true/false, direcao,   |
+//| relogio e tolerancia propria): venda 10:20, compra 23:00 e venda |
+//| 02:20 (Londres). Relogio: Londres, servidor, UTC, LOCAL do PC ou |
+//| UTC+deslocamento. Cada entrada abre a sua propria posicao        |
+//| (magic = base + numero da entrada; exige conta HEDGING se houver |
+//| mais de uma entrada ligada); nenhuma entrada e pulada por haver  |
+//| outra posicao aberta. Tolerancia de 2 min so na abertura (E2).   |
 //+------------------------------------------------------------------+
 #property strict
-#property version   "1.02"
+#property version   "1.03"
 #property description "LondonDrop - venda/compra unica por dia no horario de Londres, sem SL por padrao."
 #include <Trade\Trade.mqh>
 
 #define LD_NAME      "LondonDrop"
-#define LD_VERSION   "1.02"
+#define LD_VERSION   "1.03"
 #define LD_SCHEMA    "LD1"
 #define LD_FOLDER    "LondonDrop\\"
 #define LD_PREFIX    "LD_PNL_"
 
 enum LD_DIRECTION   { LD_SELL=0, LD_BUY=1 };
-enum LD_CLOCK       { LD_CLOCK_LONDON=0, LD_CLOCK_SERVER=1, LD_CLOCK_UTC=2 };
+enum LD_CLOCK       { LD_CLOCK_LONDON=0, LD_CLOCK_SERVER=1, LD_CLOCK_UTC=2, LD_CLOCK_LOCAL=3, LD_CLOCK_CUSTOM=4 };
+#define LD_SLOTS     3
 enum LD_SERVER_RULE { LD_RULE_NYCLOSE=0, LD_RULE_TIMEGMT=1 };
 enum LD_LOT_MODE    { LD_LOT_FIXED=0, LD_LOT_BY_TARGET=1 };
 enum LD_TP_MODE     { LD_TP_MONEY=0, LD_TP_POINTS=1 };
@@ -37,17 +45,33 @@ input group "══════ 02 | SÍMBOLO ══════"
 input bool          InpRequireGoldSymbol    = true;        // Exigir simbolo de ouro (nome contem XAU ou GOLD)
 
 input group "══════ 03 | ESTRATÉGIA / SINAL ══════"
-input LD_DIRECTION  InpDirection            = LD_SELL;     // Direcao da operacao (SELL = tese testada; BUY = opcional, sem suporte nos dados)
-input LD_CLOCK      InpEntryClock           = LD_CLOCK_LONDON; // Relogio do horario de entrada (LONDRES recomendado)
-input int           InpEntryHour            = 10;          // Hora de entrada (0-23) no relogio escolhido
-input int           InpEntryMinute          = 20;          // Minuto de entrada (0-59) no relogio escolhido
-input int           InpEntryWindowSeconds   = 120;         // Janela de entrada apos o horario (segundos); fora dela o dia e perdido
+input bool          InpUseEntry1            = true;        // [true/false] ENTRADA 1 ligada (venda 10:20 Londres = 06:20 local de Brasilia no verao europeu)
+input LD_DIRECTION  InpDirection            = LD_SELL;     // Entrada 1: direcao (SELL = tese testada; BUY = opcional, sem suporte nos dados)
+input LD_CLOCK      InpEntryClock           = LD_CLOCK_LONDON; // Entrada 1: relogio (LONDRES, SERVIDOR, UTC, LOCAL do PC ou CUSTOM = UTC+deslocamento do setor 05)
+input int           InpEntryHour            = 10;          // Entrada 1: hora (0-23) no relogio escolhido
+input int           InpEntryMinute          = 20;          // Entrada 1: minuto (0-59) no relogio escolhido
+input int           InpEntryWindowSeconds   = 0;           // Entrada 1: tolerancia para abrir apos o horario (segundos). 0 = SEM tolerancia: vale so a primeira avaliacao a partir do horario (ate 2 s de atraso de tick/relogio); se estiver bloqueada nesse momento o horario do dia e perdido
 input bool          InpTradeMonday          = true;        // Operar segunda
 input bool          InpTradeTuesday         = true;        // Operar terca
 input bool          InpTradeWednesday       = true;        // Operar quarta
 input bool          InpTradeThursday        = true;        // Operar quinta
 input bool          InpTradeFriday          = true;        // Operar sexta
+input bool          InpTradeSunday          = true;        // Operar domingo (data de Londres): so vale a partir das 22:00 de Londres, quando o mercado do ouro reabre (compra das 23:00 = abertura semanal; segunda 01:00 do servidor)
 input string        InpSkipDates            = "";          // Datas a pular (data de Londres, AAAA.MM.DD separadas por virgula; feriados)
+
+input group "══════ 03B | ENTRADAS 2 E 3 (cada uma com true/false; a entrada 1 e do setor 03) ══════"
+input bool          InpUseEntry2            = true;        // [true/false] ENTRADA 2 ligada (COMPRA 23:00 Londres = 19:00 local de Brasilia no verao europeu = 01:00 do servidor)
+input LD_DIRECTION  InpEntry2Direction      = LD_BUY;      // Entrada 2: direcao
+input LD_CLOCK      InpEntry2Clock          = LD_CLOCK_LONDON; // Entrada 2: relogio (LONDRES, SERVIDOR, UTC, LOCAL do PC ou CUSTOM)
+input int           InpEntry2Hour           = 23;          // Entrada 2: hora (0-23) no relogio escolhido
+input int           InpEntry2Minute         = 0;           // Entrada 2: minuto (0-59) no relogio escolhido
+input int           InpEntry2WindowSeconds  = 120;         // Entrada 2: tolerancia para abrir apos o horario (segundos; 120 = ate 2 min). Vale para a ABERTURA DO SERVIDOR (01:00): o mercado reabre e o spread demora a normalizar
+input bool          InpUseEntry3            = true;        // [true/false] ENTRADA 3 ligada (VENDA 02:20 Londres = 22:20 local de Brasilia no verao europeu = 04:20 do servidor)
+input LD_DIRECTION  InpEntry3Direction      = LD_SELL;     // Entrada 3: direcao
+input LD_CLOCK      InpEntry3Clock          = LD_CLOCK_LONDON; // Entrada 3: relogio (LONDRES, SERVIDOR, UTC, LOCAL do PC ou CUSTOM)
+input int           InpEntry3Hour           = 2;           // Entrada 3: hora (0-23) no relogio escolhido
+input int           InpEntry3Minute         = 20;          // Entrada 3: minuto (0-59) no relogio escolhido
+input int           InpEntry3WindowSeconds  = 0;           // Entrada 3: tolerancia para abrir apos o horario (segundos). 0 = SEM tolerancia (como a entrada 1). A tolerancia de 2 min (120 s) e so da abertura do servidor (entrada 2)
 
 input group "══════ 04 | FILTROS ══════"
 input bool          InpUseSpreadFilter      = true;        // Bloquear se o spread estiver alto
@@ -63,7 +87,8 @@ input bool          InpNewsBlockOnError     = false;       // Bloquear a entrada
 
 input group "══════ 05 | HORÁRIOS E SESSÕES ══════"
 input LD_SERVER_RULE InpServerRule          = LD_RULE_NYCLOSE; // Conversao servidor->UTC (NYCLOSE: UTC+3 no verao dos EUA, UTC+2 no resto; TIMEGMT: usa o relogio do PC)
-input bool          InpUseNoEntryBeforeExit = true;        // Nao entrar perto da saida por tempo
+input int           InpCustomUtcOffsetMin   = -180;        // Relogio CUSTOM: deslocamento em minutos em relacao ao UTC (-180 = Brasilia; fixo, sem horario de verao)
+input bool          InpUseNoEntryBeforeExit = false;        // Nao entrar perto da saida por tempo
 input int           InpNoEntryMinutesBeforeExit = 60;      // Minutos antes da saida por tempo em que nao se entra
 
 input group "══════ 06 | EXECUÇÃO ══════"
@@ -77,13 +102,13 @@ input double        InpLotFixed             = 0.01;        // Lote fixo
 input int           InpLotTargetPoints      = 500;         // BY_TARGET: pontos que devem render a meta em dinheiro (usa a meta do setor 09)
 input double        InpLotMax               = 0.10;        // Lote maximo permitido (trava de seguranca)
 input double        InpMinFreeMarginAfterPct= 50.0;        // Margem livre minima apos a ordem (% da margem livre atual)
-input bool          InpUseEmergencyClose    = true;        // Fechar a mercado se a perda flutuante passar do limite (virtual, so com terminal conectado; NAO e stop no servidor)
+input bool          InpUseEmergencyClose    = false;        // Fechar a mercado se a perda flutuante passar do limite (virtual, so com terminal conectado; NAO e stop no servidor)
 input double        InpEmergencyLossMoney   = 15.0;        // Perda flutuante que aciona a emergencia (moeda da conta; 15 = 1500 pts em 0,01 lote)
-input bool          InpUseWeeklyLossLimit   = true;        // Parar de entrar se a perda da semana passar do limite
+input bool          InpUseWeeklyLossLimit   = false;        // Parar de entrar se a perda da semana passar do limite
 input double        InpWeeklyLossLimitMoney = 50.0;        // Perda semanal maxima (moeda da conta)
-input bool          InpUseCircuitBreaker    = true;        // Circuit breaker: pausa apos perdas consecutivas ou drawdown
+input bool          InpUseCircuitBreaker    = false;        // Circuit breaker: pausa apos perdas consecutivas ou drawdown
 input int           InpCBConsecutiveLossDays= 3;           // Dias seguidos com perda que acionam a pausa
-input bool          InpCBUseDrawdown        = true;        // Acionar tambem por drawdown acumulado
+input bool          InpCBUseDrawdown        = false;        // Acionar tambem por drawdown acumulado
 input double        InpCBDrawdownMoney      = 60.0;        // Drawdown acumulado que aciona a pausa (moeda da conta)
 input int           InpCBPauseDays          = 2;           // Dias de pausa depois do acionamento
 
@@ -98,8 +123,8 @@ input bool          InpUseTakeProfit        = true;        // Usar take profit (
 input LD_TP_MODE    InpTPMode               = LD_TP_MONEY; // Como definir o alvo (MONEY ou POINTS)
 input double        InpTakeProfitMoney      = 5.0;         // Alvo em dinheiro por operacao (moeda da conta)
 input int           InpTakeProfitPoints     = 500;         // Alvo em pontos (se TPMode = POINTS)
-input bool          InpUseDailyTarget       = true;        // Parar de operar no dia ao atingir a meta diaria
-input double        InpDailyTargetMoney     = 5.0;         // Meta diaria em dinheiro (moeda da conta)
+input bool          InpUseDailyTarget       = false;        // Parar de operar no dia ao atingir a meta diaria
+input double        InpDailyTargetMoney     = 15.0;        // Meta diaria em dinheiro (moeda da conta); 15 = 3 entradas x TP de 5
 input bool          InpUseEndOfDayExit      = true;        // Saida obrigatoria por tempo (relogio do servidor)
 input int           InpExitHourServer       = 23;          // Hora da saida (servidor)
 input int           InpExitMinuteServer     = 30;          // Minuto da saida (servidor)
@@ -118,8 +143,8 @@ input int           InpTrailMinStepPoints   = 10;          // Passo minimo para 
 input bool          InpTPRemovedOnTrail     = true;        // Retirar o TP quando o trailing ativa (PieceTrend)
 
 input group "══════ 11 | LIMITES DIÁRIOS ══════"
-input int           InpMaxTradesPerDay      = 1;           // Operacoes maximas por dia (servidor)
-input bool          InpUseDailyLossLimit    = true;        // Bloquear novas entradas se a perda do dia passar do limite
+input int           InpMaxTradesPerDay      = 3;           // Operacoes maximas por dia (servidor); com 3 entradas ligadas use 3
+input bool          InpUseDailyLossLimit    = false;        // Bloquear novas entradas se a perda do dia passar do limite
 input double        InpDailyLossLimitMoney  = 25.0;        // Perda diaria maxima (moeda da conta)
 input bool          InpDailyLossClosePosition = false;     // Fechar tambem a posicao aberta ao atingir o limite diario
 
@@ -141,7 +166,8 @@ input bool          InpDebug                = false;       // Debug detalhado no
 // GLOBALS
 //====================================================================
 CTrade   g_trade;
-long     g_magic=0;
+long     g_magic=0;                // magic of the CURRENT entry slot (changes with UseSlot)
+long     g_magicBase=0;            // base magic; entry slot s uses base+s (slot 0 keeps the old single-entry magic)
 string   g_runId="";
 int      g_eventSeq=0;
 datetime g_startTime=0;
@@ -158,6 +184,20 @@ double   g_dayStartBalance=0.0;
 bool     g_dayRowWritten=false;
 string   g_dayExitReason="";
 double   g_dayMaxAdverse=0.0;
+
+// entry slots (v1.03): up to 3 times a day, each with its own direction/clock/window
+bool     g_sUse[LD_SLOTS];
+int      g_sDir[LD_SLOTS];            // +1 buy, -1 sell
+int      g_sClock[LD_SLOTS];
+int      g_sHour[LD_SLOTS];
+int      g_sMin[LD_SLOTS];
+int      g_sWin[LD_SLOTS];
+bool     g_sDecided[LD_SLOTS];
+string   g_sDecision[LD_SLOTS];
+string   g_sReason[LD_SLOTS];
+string   g_sLastBlock[LD_SLOTS];
+int      g_curSlot=0;
+int      g_curDir=-1;
 
 // pause / CB
 bool     g_paused=false;
@@ -202,6 +242,66 @@ string   g_lastReasonText="";
 datetime g_lastPanelUpdate=0;
 bool     g_panelMinimized=false;
 string   g_skipDates[];
+
+// ---- per-entry position context (v1.03): every entry slot owns its position state; UseSlot(s) swaps it into the globals above
+struct LD_Ctx
+  {
+   long magic; bool hasPos; ulong posTicket; ulong posId; int posDir; double posVolume; double posEntry; datetime posOpenTime;
+   double posSL0; double posTP0; double maxProfit; double minProfit; double mfePts; double maePts; double hwm;
+   bool trailActive; double trailStop; double trailDistMoney; double lockedMoney; double entrySpread; string pendingExit;
+   long tradeSeq; ulong lastRowPosId; datetime missingSince; string tradeId; double plannedTPMoney; int plannedTPPoints;
+   datetime lastCloseTry; bool stopsLevelWarned;
+  };
+LD_Ctx   g_ctx[LD_SLOTS];
+int      g_ctxLoaded=-1;
+
+bool IsOurMagic(long m) { return (m>=g_magicBase && m<g_magicBase+LD_SLOTS); }
+int  SlotOfMagic(long m) { return (int)(m-g_magicBase); }
+
+void SaveCtx(int k)
+  {
+   g_ctx[k].magic=g_magic; g_ctx[k].hasPos=g_hasPos; g_ctx[k].posTicket=g_posTicket; g_ctx[k].posId=g_posId; g_ctx[k].posDir=g_posDir; g_ctx[k].posVolume=g_posVolume;
+   g_ctx[k].posEntry=g_posEntry; g_ctx[k].posOpenTime=g_posOpenTime; g_ctx[k].posSL0=g_posSL0; g_ctx[k].posTP0=g_posTP0; g_ctx[k].maxProfit=g_maxProfit; g_ctx[k].minProfit=g_minProfit;
+   g_ctx[k].mfePts=g_mfePts; g_ctx[k].maePts=g_maePts; g_ctx[k].hwm=g_hwm; g_ctx[k].trailActive=g_trailActive; g_ctx[k].trailStop=g_trailStop; g_ctx[k].trailDistMoney=g_trailDistMoney;
+   g_ctx[k].lockedMoney=g_lockedMoney; g_ctx[k].entrySpread=g_entrySpread; g_ctx[k].pendingExit=g_pendingExit; g_ctx[k].tradeSeq=g_tradeSeq; g_ctx[k].lastRowPosId=g_lastRowPosId;
+   g_ctx[k].missingSince=g_missingSince; g_ctx[k].tradeId=g_tradeId; g_ctx[k].plannedTPMoney=g_plannedTPMoney; g_ctx[k].plannedTPPoints=g_plannedTPPoints;
+   g_ctx[k].lastCloseTry=g_lastCloseTry; g_ctx[k].stopsLevelWarned=g_stopsLevelWarned;
+  }
+
+void LoadCtx(int k)
+  {
+   g_magic=g_ctx[k].magic; g_hasPos=g_ctx[k].hasPos; g_posTicket=g_ctx[k].posTicket; g_posId=g_ctx[k].posId; g_posDir=g_ctx[k].posDir; g_posVolume=g_ctx[k].posVolume;
+   g_posEntry=g_ctx[k].posEntry; g_posOpenTime=g_ctx[k].posOpenTime; g_posSL0=g_ctx[k].posSL0; g_posTP0=g_ctx[k].posTP0; g_maxProfit=g_ctx[k].maxProfit; g_minProfit=g_ctx[k].minProfit;
+   g_mfePts=g_ctx[k].mfePts; g_maePts=g_ctx[k].maePts; g_hwm=g_ctx[k].hwm; g_trailActive=g_ctx[k].trailActive; g_trailStop=g_ctx[k].trailStop; g_trailDistMoney=g_ctx[k].trailDistMoney;
+   g_lockedMoney=g_ctx[k].lockedMoney; g_entrySpread=g_ctx[k].entrySpread; g_pendingExit=g_ctx[k].pendingExit; g_tradeSeq=g_ctx[k].tradeSeq; g_lastRowPosId=g_ctx[k].lastRowPosId;
+   g_missingSince=g_ctx[k].missingSince; g_tradeId=g_ctx[k].tradeId; g_plannedTPMoney=g_ctx[k].plannedTPMoney; g_plannedTPPoints=g_ctx[k].plannedTPPoints;
+   g_lastCloseTry=g_ctx[k].lastCloseTry; g_stopsLevelWarned=g_ctx[k].stopsLevelWarned;
+  }
+
+void InitCtx()
+  {
+   for(int k=0;k<LD_SLOTS;k++)
+     {
+      g_ctx[k].magic=g_magicBase+k; g_ctx[k].hasPos=false; g_ctx[k].posTicket=0; g_ctx[k].posId=0; g_ctx[k].posDir=0; g_ctx[k].posVolume=0; g_ctx[k].posEntry=0; g_ctx[k].posOpenTime=0;
+      g_ctx[k].posSL0=0; g_ctx[k].posTP0=0; g_ctx[k].maxProfit=0; g_ctx[k].minProfit=0; g_ctx[k].mfePts=0; g_ctx[k].maePts=0; g_ctx[k].hwm=0; g_ctx[k].trailActive=false; g_ctx[k].trailStop=0;
+      g_ctx[k].trailDistMoney=0; g_ctx[k].lockedMoney=0; g_ctx[k].entrySpread=0; g_ctx[k].pendingExit=""; g_ctx[k].tradeSeq=0; g_ctx[k].lastRowPosId=0; g_ctx[k].missingSince=0;
+      g_ctx[k].tradeId=""; g_ctx[k].plannedTPMoney=0; g_ctx[k].plannedTPPoints=0; g_ctx[k].lastCloseTry=0; g_ctx[k].stopsLevelWarned=false;
+     }
+   g_ctxLoaded=-1;
+  }
+
+// make slot k the current position context (state saved back when another slot is selected)
+void UseSlot(int k)
+  {
+   if(g_ctxLoaded==k) return;
+   if(g_ctxLoaded>=0) SaveCtx(g_ctxLoaded);
+   LoadCtx(k);
+   g_ctxLoaded=k;
+  }
+void FlushCtx() { if(g_ctxLoaded>=0) SaveCtx(g_ctxLoaded); }
+int  PosCount() { int n=0; for(int k=0;k<LD_SLOTS;k++) if(g_ctx[k].hasPos) n++; return n; }
+bool AnyPos() { return PosCount()>0; }
+bool AnyTrailActive() { for(int k=0;k<LD_SLOTS;k++) if(g_ctx[k].hasPos && g_ctx[k].trailActive) return true; return false; }
 
 void EventLog(string type,string severity,string reason,string detail,long retcode,string retDesc);
 bool ClosePositionNow(string reason);
@@ -296,10 +396,112 @@ datetime ClockNow(LD_CLOCK c,datetime server)
    datetime utc=ServerToUTC(server);
    if(c==LD_CLOCK_SERVER) return server;
    if(c==LD_CLOCK_UTC) return utc;
+   if(c==LD_CLOCK_LOCAL)                       // relogio do PC (inclui o horario de verao do proprio PC)
+     {
+      long off=(long)(MathRound((double)(TimeLocal()-TimeGMT())/900.0)*900.0);
+      return (datetime)((long)utc+off);
+     }
+   if(c==LD_CLOCK_CUSTOM) return (datetime)((long)utc+(long)InpCustomUtcOffsetMin*60);
    return UTCToLondon(utc);
   }
 
 datetime LondonNow() { return UTCToLondon(ServerToUTC(TimeTradeServer())); }
+
+//--- entry slots (v1.03)
+void InitSlots()
+  {
+   g_sUse[0]=InpUseEntry1; g_sDir[0]=(InpDirection==LD_SELL?-1:1);            g_sClock[0]=(int)InpEntryClock;    g_sHour[0]=InpEntryHour;  g_sMin[0]=InpEntryMinute;  g_sWin[0]=InpEntryWindowSeconds;
+   g_sUse[1]=InpUseEntry2; g_sDir[1]=(InpEntry2Direction==LD_SELL?-1:1);      g_sClock[1]=(int)InpEntry2Clock;   g_sHour[1]=InpEntry2Hour; g_sMin[1]=InpEntry2Minute; g_sWin[1]=InpEntry2WindowSeconds;
+   g_sUse[2]=InpUseEntry3; g_sDir[2]=(InpEntry3Direction==LD_SELL?-1:1);      g_sClock[2]=(int)InpEntry3Clock;   g_sHour[2]=InpEntry3Hour; g_sMin[2]=InpEntry3Minute; g_sWin[2]=InpEntry3WindowSeconds;
+   for(int i=0;i<LD_SLOTS;i++) { g_sDecided[i]=false; g_sDecision[i]="WAITING"; g_sReason[i]=""; g_sLastBlock[i]=""; }
+   g_curSlot=0; g_curDir=g_sDir[0];
+  }
+
+string ValidateSlots()
+  {
+   bool any=false;
+   for(int i=0;i<LD_SLOTS;i++)
+     {
+      if(!g_sUse[i]) continue;
+      any=true;
+      if(g_sHour[i]<0 || g_sHour[i]>23 || g_sMin[i]<0 || g_sMin[i]>59) return StringFormat("entrada %d: hora 0-23 e minuto 0-59",i+1);
+      if(g_sWin[i]<0 || g_sWin[i]>3600) return StringFormat("entrada %d: tolerancia entre 0 e 3600 s",i+1);
+     }
+   if(!any) return "nenhuma entrada ligada (InpUseEntry1/2/3)";
+   if(InpCustomUtcOffsetMin<-720 || InpCustomUtcOffsetMin>840) return "InpCustomUtcOffsetMin entre -720 e 840";
+   return "";
+  }
+
+int CurDirSign() { return g_hasPos?g_posDir:g_curDir; }
+
+// entry time of day on the SERVER clock (the trading day rolls on the server clock)
+int SlotServerSod(int s,datetime server)
+  {
+   datetime clk=ClockNow((LD_CLOCK)g_sClock[s],server);
+   long offsetSec=(long)clk-(long)server;                       // clock minus server, seconds
+   int entrySod=g_sHour[s]*3600+g_sMin[s]*60;
+   return (int)((((long)entrySod-offsetSec)%86400+86400)%86400);
+  }
+
+// effective entry window in seconds: 0 means NO tolerance (only the first evaluation from the entry time on; 2 s of tick/clock jitter allowed)
+int EffWin(int s) { return (g_sWin[s]>0?g_sWin[s]:2); }
+
+string ClockShort(int c)
+  {
+   if(c==LD_CLOCK_LONDON) return "LDN";
+   if(c==LD_CLOCK_SERVER) return "SRV";
+   if(c==LD_CLOCK_UTC) return "UTC";
+   if(c==LD_CLOCK_LOCAL) return "LOC";
+   return StringFormat("UTC%+d",InpCustomUtcOffsetMin/60);
+  }
+
+string SlotsText()
+  {
+   string r="";
+   for(int i=0;i<LD_SLOTS;i++)
+     {
+      if(!g_sUse[i]) continue;
+      if(r!="") r+=" | ";
+      r+=StringFormat("E%d %s %02d:%02d %s%s",i+1,g_sDir[i]<0?"S":"B",g_sHour[i],g_sMin[i],ClockShort(g_sClock[i]),g_sDecided[i]?"*":"");
+     }
+   return (r==""?"nenhuma entrada ligada":r);
+  }
+
+// next undecided entry today: text with countdown and the same time on the server and local (PC) clocks
+string NextEntryText()
+  {
+   datetime server=TimeTradeServer();
+   int sod=(int)(server%86400);
+   int best=-1; long bestWait=-1;
+   for(int i=0;i<LD_SLOTS;i++)
+     {
+      if(!g_sUse[i] || g_sDecided[i]) continue;
+      int es=SlotServerSod(i,server);
+      if(sod>es+EffWin(i)) continue;
+      long wait=(long)es-(long)sod; if(wait<0) wait=0;
+      if(best<0 || wait<bestWait) { best=i; bestWait=wait; }
+     }
+   if(best<0) return "PROXIMA  sem entradas pendentes hoje";
+   int es=SlotServerSod(best,server);
+   long loff=(long)(MathRound((double)(TimeLocal()-server)/900.0)*900.0);
+   int locSod=(int)((((long)es+loff)%86400+86400)%86400);
+   string wt=(bestWait>=3600?StringFormat("%dh%02d",(int)(bestWait/3600),(int)((bestWait%3600)/60)):StringFormat("%dm%02ds",(int)(bestWait/60),(int)(bestWait%60)));
+   return StringFormat("PROXIMA  E%d %s em %s | srv %02d:%02d | local %02d:%02d | %s",best+1,g_sDir[best]<0?"VENDA":"COMPRA",wt,es/3600,(es%3600)/60,locSod/3600,(locSod%3600)/60,(g_sWin[best]>0?StringFormat("tol %ds",g_sWin[best]):"sem tolerancia"));
+  }
+
+void UpdateDayDecided()
+  {
+   bool any=false,all=true;
+   for(int i=0;i<LD_SLOTS;i++) { if(!g_sUse[i]) continue; any=true; if(!g_sDecided[i]) all=false; }
+   g_dayDecided=(!any || all);
+  }
+
+void MarkSlot(int s,string decision,string reason)
+  {
+   g_sDecided[s]=true; g_sDecision[s]=decision; g_sReason[s]=reason;
+   g_dayDecision=decision; g_dayReason=reason;
+   UpdateDayDecided();
+  }
 long     DayKey(datetime server) { return (long)(server/86400); }
 datetime DayStart(datetime server) { return (datetime)((server/86400)*86400); }
 datetime WeekStart(datetime server)
@@ -436,7 +638,7 @@ double ClosedPnL(datetime from,datetime to,int &count)
      {
       ulong t=HistoryDealGetTicket(i);
       if(t==0) continue;
-      if((long)HistoryDealGetInteger(t,DEAL_MAGIC)!=g_magic) continue;
+      if(!IsOurMagic((long)HistoryDealGetInteger(t,DEAL_MAGIC))) continue;
       if(HistoryDealGetString(t,DEAL_SYMBOL)!=_Symbol) continue;
       long entry=HistoryDealGetInteger(t,DEAL_ENTRY);
       if(entry!=DEAL_ENTRY_OUT && entry!=DEAL_ENTRY_INOUT && entry!=DEAL_ENTRY_OUT_BY) continue;
@@ -446,16 +648,47 @@ double ClosedPnL(datetime from,datetime to,int &count)
    return sum;
   }
 
-double FloatingPnL()
+// floating P/L of the CURRENT entry slot
+double PosFloat()
   {
    if(!g_hasPos) return 0.0;
    if(!PositionSelectByTicket(g_posTicket)) return 0.0;
    return PositionGetDouble(POSITION_PROFIT)+PositionGetDouble(POSITION_SWAP);
   }
 
+// floating P/L of ALL positions of this EA (every entry slot); keeps the current slot selected
+double FloatingPnL()
+  {
+   double sum=0.0;
+   for(int i=PositionsTotal()-1;i>=0;i--)
+     {
+      ulong t=PositionGetTicket(i);
+      if(t==0) continue;
+      if(!PositionSelectByTicket(t)) continue;
+      if(PositionGetString(POSITION_SYMBOL)!=_Symbol) continue;
+      if(!IsOurMagic((long)PositionGetInteger(POSITION_MAGIC))) continue;
+      sum+=PositionGetDouble(POSITION_PROFIT)+PositionGetDouble(POSITION_SWAP);
+     }
+   if(g_hasPos && g_posTicket>0) PositionSelectByTicket(g_posTicket);
+   return sum;
+  }
+
 double DayPnL()   { int c; datetime s=DayStart(TimeTradeServer()); return ClosedPnL(s,s+86400-1,c)+FloatingPnL(); }
 double WeekPnL()  { int c; datetime s=WeekStart(TimeTradeServer()); return ClosedPnL(s,TimeTradeServer()+60,c)+FloatingPnL(); }
-int    TradesToday(){ int c; datetime s=DayStart(TimeTradeServer()); ClosedPnL(s,s+86400-1,c); if(g_hasPos && g_posOpenTime>=s) c++; return c; }
+int    TradesToday()
+  {
+   int c; datetime s=DayStart(TimeTradeServer()); ClosedPnL(s,s+86400-1,c);
+   for(int i=PositionsTotal()-1;i>=0;i--)                       // positions still open that were opened today
+     {
+      ulong t=PositionGetTicket(i);
+      if(t==0) continue;
+      if(!PositionSelectByTicket(t)) continue;
+      if(PositionGetString(POSITION_SYMBOL)!=_Symbol || !IsOurMagic((long)PositionGetInteger(POSITION_MAGIC))) continue;
+      if((datetime)PositionGetInteger(POSITION_TIME)>=s) c++;
+     }
+   if(g_hasPos && g_posTicket>0) PositionSelectByTicket(g_posTicket);
+   return c;
+  }
 
 // Circuit breaker evaluation over the closed trades after g_cbResetTime
 void EvaluateCircuitBreaker()
@@ -474,7 +707,7 @@ void EvaluateCircuitBreaker()
      {
       ulong t=HistoryDealGetTicket(i);
       if(t==0) continue;
-      if((long)HistoryDealGetInteger(t,DEAL_MAGIC)!=g_magic) continue;
+      if(!IsOurMagic((long)HistoryDealGetInteger(t,DEAL_MAGIC))) continue;
       if(HistoryDealGetString(t,DEAL_SYMBOL)!=_Symbol) continue;
       long entry=HistoryDealGetInteger(t,DEAL_ENTRY);
       if(entry!=DEAL_ENTRY_OUT && entry!=DEAL_ENTRY_INOUT && entry!=DEAL_ENTRY_OUT_BY) continue;
@@ -493,8 +726,8 @@ void EvaluateCircuitBreaker()
      {
       g_cbResetTime=now;
       g_cbPauseUntil=DayStart(now)+(datetime)(MathMax(1,InpCBPauseDays)+1)*86400;
-      GlobalVariableSet(LD_NAME+"_"+IntegerToString(g_magic)+"_CB_UNTIL",(double)g_cbPauseUntil);
-      GlobalVariableSet(LD_NAME+"_"+IntegerToString(g_magic)+"_CB_RESET",(double)g_cbResetTime);
+      GlobalVariableSet(LD_NAME+"_"+IntegerToString(g_magicBase)+"_CB_UNTIL",(double)g_cbPauseUntil);
+      GlobalVariableSet(LD_NAME+"_"+IntegerToString(g_magicBase)+"_CB_RESET",(double)g_cbResetTime);
       g_cbState="PAUSED until "+TimeToString(g_cbPauseUntil,TIME_DATE);
       EventLog("RISK","WARNING","CIRCUIT_BREAKER",why,0,"");
      }
@@ -509,12 +742,12 @@ void EventLog(string type,string severity,string reason,string detail,long retco
    g_lastEvent=type+(reason!=""?" "+reason:"");
    datetime srv=TimeTradeServer();
    double bid=SymbolInfoDouble(_Symbol,SYMBOL_BID),ask=SymbolInfoDouble(_Symbol,SYMBOL_ASK);
-   double posProfit=g_hasPos?FloatingPnL():0.0;
+   double posProfit=g_hasPos?PosFloat():0.0;
    double sl=0,tp=0,price=0;
    if(g_hasPos && PositionSelectByTicket(g_posTicket)) { sl=PositionGetDouble(POSITION_SL); tp=PositionGetDouble(POSITION_TP); price=PositionGetDouble(POSITION_PRICE_OPEN); }
    string state=g_hasPos?"IN_POSITION":(g_paused?"PAUSED":g_dayDecision);
    string line=Pre()+TimeStr(srv)+";"+TimeStr(ServerToUTC(srv))+";"+TimeStr(UTCToLondon(ServerToUTC(srv)))+";"+_Symbol+";"+IntegerToString(g_magic)+";"+
-               IntegerToString(g_eventSeq)+";"+type+";"+severity+";"+state+";"+DirName(InpDirection==LD_SELL?-1:1)+";"+reason+";"+San(detail)+";"+
+               IntegerToString(g_eventSeq)+";"+type+";"+severity+";"+state+";"+DirName(CurDirSign())+";"+reason+";"+San(detail)+";"+
                DoubleToString(bid,_Digits)+";"+DoubleToString(ask,_Digits)+";"+DoubleToString(SpreadPoints(),1)+";"+
                DoubleToString(AccountInfoDouble(ACCOUNT_BALANCE),2)+";"+DoubleToString(AccountInfoDouble(ACCOUNT_EQUITY),2)+";"+DoubleToString(AccountInfoDouble(ACCOUNT_MARGIN_FREE),2)+";"+
                DoubleToString(DayPnL(),2)+";"+DoubleToString(WeekPnL(),2)+";"+DoubleToString(g_posVolume,2)+";"+DoubleToString(price,_Digits)+";"+DoubleToString(sl,_Digits)+";"+DoubleToString(tp,_Digits)+";"+
@@ -528,8 +761,8 @@ void EventLog(string type,string severity,string reason,string detail,long retco
 void DecisionLog(string decision,string reason,string detail,double volume,double tpMoney,bool orderSent,string tradeId)
   {
    datetime srv=TimeTradeServer();
-   string id=StringFormat("D%s_%s",TimeToString(srv,TIME_DATE),IntegerToString((long)g_magic));
-   string line=Pre()+id+";"+TimeStr(srv)+";"+TimeStr(UTCToLondon(ServerToUTC(srv)))+";"+_Symbol+";"+IntegerToString(g_magic)+";"+DirName(InpDirection==LD_SELL?-1:1)+";"+
+   string id=StringFormat("D%s_%s_E%d",TimeToString(srv,TIME_DATE),IntegerToString((long)g_magic),g_curSlot+1);
+   string line=Pre()+id+";"+TimeStr(srv)+";"+TimeStr(UTCToLondon(ServerToUTC(srv)))+";"+_Symbol+";"+IntegerToString(g_magic)+";"+DirName(CurDirSign())+";"+
                decision+";"+reason+";"+San(detail)+";"+DoubleToString(SymbolInfoDouble(_Symbol,SYMBOL_BID),_Digits)+";"+DoubleToString(SymbolInfoDouble(_Symbol,SYMBOL_ASK),_Digits)+";"+
                DoubleToString(SpreadPoints(),1)+";"+DoubleToString(volume,2)+";"+DoubleToString(tpMoney,2)+";"+Bool(orderSent)+";"+tradeId;
    CsvAppend(DecisionsFile(),DecisionsHeader(),line);
@@ -663,6 +896,7 @@ bool WeekdayAllowed(datetime t)
    MqlDateTime d; TimeToStruct(t,d);
    switch(d.day_of_week)
      {
+      case 0: return (InpTradeSunday && d.hour>=22);      // Sunday only after the weekly open (22:00+ London); before that the market is closed
       case 1: return InpTradeMonday;
       case 2: return InpTradeTuesday;
       case 3: return InpTradeWednesday;
@@ -699,13 +933,13 @@ bool NewsBlock(datetime server,string &detail)
   }
 
 // returns "" when the entry is allowed
-string EntryBlockReason(datetime server,double volume,string &detail)
+string EntryBlockReason(datetime server,double volume,string &detail,int dir)
   {
    detail="";
    datetime london=UTCToLondon(ServerToUTC(server));
    if(!InpEnableTrading) return "TRADING_DISABLED_INPUT";
    if(g_paused) return "PAUSED_MANUAL";
-   if(GlobalVariableCheck(LD_NAME+"_"+IntegerToString(g_magic)+"_KILL") && GlobalVariableGet(LD_NAME+"_"+IntegerToString(g_magic)+"_KILL")>0.5) return "KILL_SWITCH";
+   if(GlobalVariableCheck(LD_NAME+"_"+IntegerToString(g_magicBase)+"_KILL") && GlobalVariableGet(LD_NAME+"_"+IntegerToString(g_magicBase)+"_KILL")>0.5) return "KILL_SWITCH";
    if(!TerminalInfoInteger(TERMINAL_TRADE_ALLOWED)) return "ALGO_TRADING_DISABLED_TERMINAL";
    if(!MQLInfoInteger(MQL_TRADE_ALLOWED)) return "ALGO_TRADING_DISABLED_EA";
    if(!AccountInfoInteger(ACCOUNT_TRADE_ALLOWED) || !AccountInfoInteger(ACCOUNT_TRADE_EXPERT)) return "ACCOUNT_TRADING_NOT_ALLOWED";
@@ -741,8 +975,8 @@ string EntryBlockReason(datetime server,double volume,string &detail)
      }
    if(volume<=0.0) { detail="volume=0"; return "VOLUME_INVALID"; }
    // margin
-   ENUM_ORDER_TYPE type=(InpDirection==LD_SELL?ORDER_TYPE_SELL:ORDER_TYPE_BUY);
-   double price=(InpDirection==LD_SELL?SymbolInfoDouble(_Symbol,SYMBOL_BID):SymbolInfoDouble(_Symbol,SYMBOL_ASK));
+   ENUM_ORDER_TYPE type=(dir<0?ORDER_TYPE_SELL:ORDER_TYPE_BUY);
+   double price=(dir<0?SymbolInfoDouble(_Symbol,SYMBOL_BID):SymbolInfoDouble(_Symbol,SYMBOL_ASK));
    double margin=0.0;
    if(!OrderCalcMargin(type,_Symbol,volume,price,margin)) { detail="margin calc failed"; return "MARGIN_CALC_FAILED"; }
    double freeM=AccountInfoDouble(ACCOUNT_MARGIN_FREE);
@@ -755,10 +989,10 @@ string EntryBlockReason(datetime server,double volume,string &detail)
 //====================================================================
 // ENTRY
 //====================================================================
-bool SendEntry(double volume,string &failReason)
+bool SendEntry(double volume,string &failReason,int dir)
   {
    failReason="";
-   int dir=(InpDirection==LD_SELL?-1:1);
+   string cmt=InpOrderComment+"_E"+IntegerToString(g_curSlot+1);
    double refPrice=(dir<0?SymbolInfoDouble(_Symbol,SYMBOL_BID):SymbolInfoDouble(_Symbol,SYMBOL_ASK));
    // protective levels computed from the expected entry price
    double sl=0.0,tp=0.0;
@@ -781,8 +1015,8 @@ bool SendEntry(double volume,string &failReason)
      {
       ResetLastError();
       ulong t0=GetTickCount64();
-      if(dir<0) ok=g_trade.Sell(volume,_Symbol,0.0,sl,tp,InpOrderComment);
-      else      ok=g_trade.Buy(volume,_Symbol,0.0,sl,tp,InpOrderComment);
+      if(dir<0) ok=g_trade.Sell(volume,_Symbol,0.0,sl,tp,cmt);
+      else      ok=g_trade.Buy(volume,_Symbol,0.0,sl,tp,cmt);
       g_lastLatencyMs=(int)(GetTickCount64()-t0);
       g_lastRetcode=IntegerToString(g_trade.ResultRetcode());
       EventLog("ORDER_SEND",(ok&&TradeOk())?"INFO":"ERROR","ATTEMPT_"+IntegerToString(a+1),
@@ -803,7 +1037,7 @@ void AfterFillSetup(double volume)
    ResetPositionState();
    if(!SelectOurPosition()) { EventLog("ERROR","ERROR","POSITION_NOT_FOUND_AFTER_FILL","order accepted but position not visible",0,""); return; }
    AdoptPosition();
-   g_tradeId=StringFormat("T%I64d_%s",g_magic,TimeToString(g_posOpenTime,TIME_DATE|TIME_MINUTES));
+   g_tradeId=StringFormat("T%I64d_%s_E%d",g_magic,TimeToString(g_posOpenTime,TIME_DATE|TIME_MINUTES),g_curSlot+1);
    g_entrySpread=SpreadPoints();
    g_tradesToday++;
    // make the planned TP exact from the real fill price
@@ -818,60 +1052,63 @@ void AfterFillSetup(double volume)
          g_plannedTPPoints=(int)MathRound(dist/_Point);
         }
      }
-   g_dayDecided=true; g_dayDecision="ENTERED"; g_dayReason="";
+   MarkSlot(g_curSlot,"ENTERED","");
    EventLog("POSITION_OPEN","INFO","ENTRY",StringFormat("dir=%s vol=%.2f price=%.2f tp=%.2f tp_money=%.2f tp_points=%d",DirName(g_posDir),g_posVolume,g_posEntry,g_posTP0,g_plannedTPMoney,g_plannedTPPoints),g_trade.ResultRetcode(),g_trade.ResultRetcodeDescription());
   }
 
 void EvaluateEntry()
   {
-   if(g_hasPos || g_dayDecided) return;
    datetime server=TimeTradeServer();
-   datetime clk=ClockNow(InpEntryClock,server);
-   // The entry time lives on the chosen clock (e.g. London) but the trading day rolls on the SERVER clock.
-   // Convert the entry time to a server time-of-day using the current clock offset, then compare on the
-   // server clock. (Comparing on the chosen clock wrongly marked every day as "window missed" right after
-   // the server midnight, when London is still at 22:00/23:00 of the previous date.)
-   long offsetSec=(long)clk-(long)server;                       // clock minus server, seconds
-   int entrySod=InpEntryHour*3600+InpEntryMinute*60;
-   int entryServerSod=(int)((((long)entrySod-offsetSec)%86400+86400)%86400);
    int sod=(int)(server%86400);
-   if(sod<entryServerSod) { g_dayDecision="WAITING"; return; }
-   if(sod>entryServerSod+InpEntryWindowSeconds)
+   for(int s=0;s<LD_SLOTS;s++)
      {
-      // window passed without an entry
-      string r=(g_lastBlockReason!=""?g_lastBlockReason:"MISSED_WINDOW");
-      g_dayDecided=true; g_dayDecision="SKIPPED"; g_dayReason=r;
-      DecisionLog("SKIP",r,"entry window closed",0,0,false,"");
-      return;
+      if(!g_sUse[s] || g_sDecided[s]) continue;
+      UseSlot(s);                                           // every entry has its own position context and magic
+      g_curSlot=s; g_curDir=g_sDir[s];
+      // The entry time lives on the chosen clock (London, server, UTC, local PC or custom) but the trading day rolls on the
+      // SERVER clock: convert the entry time to a server time-of-day and compare on the server clock.
+      int entryServerSod=SlotServerSod(s,server);
+      if(sod<entryServerSod) continue;                      // not yet: this slot is still WAITING
+      if(sod>entryServerSod+EffWin(s))
+        {
+         // window passed without an entry
+         string r=(g_sLastBlock[s]!=""?g_sLastBlock[s]:"MISSED_WINDOW");
+         MarkSlot(s,"SKIPPED",r);
+         DecisionLog("SKIP",r,"entry window closed ("+IntegerToString(g_sWin[s])+" s)",0,0,false,"");
+         continue;
+        }
+      if(!WeekdayAllowed(UTCToLondon(ServerToUTC(server))))   // non-trading weekday: decide once, silently
+        {
+         MarkSlot(s,"SKIPPED","WEEKDAY_NOT_ALLOWED");
+         DecisionLog("SKIP","WEEKDAY_NOT_ALLOWED","",0,0,false,"");
+         continue;
+        }
+      int dir=g_sDir[s];
+      double refPrice=(dir<0?SymbolInfoDouble(_Symbol,SYMBOL_BID):SymbolInfoDouble(_Symbol,SYMBOL_ASK));
+      string ldetail; double volume=ChooseLot(refPrice,ldetail);
+      string detail;
+      string reason=EntryBlockReason(server,volume,detail,dir);
+      if(reason!="")
+        {
+         g_sLastBlock[s]=reason; g_lastBlockReason=reason; g_dayReason=reason; g_dayDecision="BLOCKED";
+         if(reason!=g_lastBlockLogged) { g_lastBlockLogged=reason; EventLog("BLOCK","INFO",reason,"E"+IntegerToString(s+1)+" "+detail,0,""); }
+         // permanent blocks end this entry immediately
+         if(g_sWin[s]==0 || reason=="WEEKDAY_NOT_ALLOWED" || reason=="SKIP_DATE" || reason=="MAX_TRADES_PER_DAY" || reason=="DAILY_TARGET_REACHED" || reason=="DAILY_LOSS_LIMIT" || reason=="WEEKLY_LOSS_LIMIT" || reason=="CIRCUIT_BREAKER" || reason=="TRADING_DISABLED_INPUT" || reason=="KILL_SWITCH" || reason=="TOO_CLOSE_TO_EXIT" || reason=="NEWS_NEAR")
+          { MarkSlot(s,"SKIPPED",reason); DecisionLog("SKIP",reason,detail,volume,0,false,""); }
+         continue;
+        }
+      string fail;
+      if(!SendEntry(volume,fail,dir))
+        {
+         g_sLastBlock[s]=fail; g_lastBlockReason=fail; g_dayReason=fail; g_dayDecision="BLOCKED";
+         if(fail!=g_lastBlockLogged) { g_lastBlockLogged=fail; EventLog("BLOCK","ERROR",fail,"order not accepted E"+IntegerToString(s+1),g_trade.ResultRetcode(),g_trade.ResultRetcodeDescription()); }
+         if(g_sWin[s]==0) { MarkSlot(s,"SKIPPED",fail); DecisionLog("SKIP",fail,"order not accepted (no tolerance)",volume,0,false,""); }   // no tolerance: no second try
+         continue;
+        }
+      AfterFillSetup(volume);
+      DecisionLog("ENTER","ENTRY_WINDOW",ldetail,g_posVolume,g_plannedTPMoney,true,g_tradeId);
+      return;                                               // one entry per evaluation
      }
-   if(!WeekdayAllowed(UTCToLondon(ServerToUTC(server))))   // non-trading weekday: decide once, silently
-     {
-      g_dayDecided=true; g_dayDecision="SKIPPED"; g_dayReason="WEEKDAY_NOT_ALLOWED";
-      DecisionLog("SKIP","WEEKDAY_NOT_ALLOWED","",0,0,false,"");
-      return;
-     }
-   double refPrice=(InpDirection==LD_SELL?SymbolInfoDouble(_Symbol,SYMBOL_BID):SymbolInfoDouble(_Symbol,SYMBOL_ASK));
-   string ldetail; double volume=ChooseLot(refPrice,ldetail);
-   string detail;
-   string reason=EntryBlockReason(server,volume,detail);
-   if(reason!="")
-     {
-      g_lastBlockReason=reason; g_dayReason=reason; g_dayDecision="BLOCKED";
-      if(reason!=g_lastBlockLogged) { g_lastBlockLogged=reason; EventLog("BLOCK","INFO",reason,detail,0,""); }
-      // permanent blocks end the day immediately
-      if(reason=="WEEKDAY_NOT_ALLOWED" || reason=="SKIP_DATE" || reason=="MAX_TRADES_PER_DAY" || reason=="DAILY_TARGET_REACHED" || reason=="DAILY_LOSS_LIMIT" || reason=="WEEKLY_LOSS_LIMIT" || reason=="CIRCUIT_BREAKER" || reason=="TRADING_DISABLED_INPUT" || reason=="KILL_SWITCH" || reason=="TOO_CLOSE_TO_EXIT" || reason=="NEWS_NEAR")
-        { g_dayDecided=true; g_dayDecision="SKIPPED"; DecisionLog("SKIP",reason,detail,volume,0,false,""); }
-      return;
-     }
-   string fail;
-   if(!SendEntry(volume,fail))
-     {
-      g_lastBlockReason=fail; g_dayReason=fail; g_dayDecision="BLOCKED";
-      if(fail!=g_lastBlockLogged) { g_lastBlockLogged=fail; EventLog("BLOCK","ERROR",fail,"order not accepted",g_trade.ResultRetcode(),g_trade.ResultRetcodeDescription()); }
-      return;
-     }
-   AfterFillSetup(volume);
-   DecisionLog("ENTER","ENTRY_WINDOW",ldetail,g_posVolume,g_plannedTPMoney,true,g_tradeId);
   }
 
 //====================================================================
@@ -963,7 +1200,7 @@ void ManagePosition()
    if(InpUseDailyLossLimit && InpDailyLossClosePosition && DayPnL()<=-MathAbs(InpDailyLossLimitMoney))
      { EventLog("RISK","WARNING","DAILY_LOSS_CLOSE",StringFormat("day=%.2f",DayPnL()),0,""); ClosePositionNow("DAILY_LOSS"); return; }
    // 3) kill switch with open position
-   if(GlobalVariableCheck(LD_NAME+"_"+IntegerToString(g_magic)+"_KILL") && GlobalVariableGet(LD_NAME+"_"+IntegerToString(g_magic)+"_KILL")>1.5)
+   if(GlobalVariableCheck(LD_NAME+"_"+IntegerToString(g_magicBase)+"_KILL") && GlobalVariableGet(LD_NAME+"_"+IntegerToString(g_magicBase)+"_KILL")>1.5)
      { ClosePositionNow("KILL_SWITCH"); return; }
    // 4) max hold
    if(InpUseMaxHold && InpMaxHoldMinutes>0 && (server-g_posOpenTime)>=(datetime)InpMaxHoldMinutes*60)
@@ -1036,13 +1273,16 @@ void OnTradeTransaction(const MqlTradeTransaction &trans,const MqlTradeRequest &
    ulong deal=trans.deal;
    if(deal==0) return;
    if(!HistoryDealSelect(deal)) return;
-   if((long)HistoryDealGetInteger(deal,DEAL_MAGIC)!=g_magic) return;
+   long dmagic=(long)HistoryDealGetInteger(deal,DEAL_MAGIC);
+   if(!IsOurMagic(dmagic)) return;
    if(HistoryDealGetString(deal,DEAL_SYMBOL)!=_Symbol) return;
+   UseSlot(SlotOfMagic(dmagic));
    long entry=HistoryDealGetInteger(deal,DEAL_ENTRY);
    if(entry==DEAL_ENTRY_OUT || entry==DEAL_ENTRY_OUT_BY)
      {
       if(!SelectOurPosition()) WriteTradeRow(deal);       // fully closed
      }
+   FlushCtx();
   }
 
 //====================================================================
@@ -1053,7 +1293,7 @@ void WriteDailyRow(long closedKey)
    datetime dayStart=(datetime)(closedKey*86400);
    int c; double net=ClosedPnL(dayStart,dayStart+86400-1,c);
    double endBal=AccountInfoDouble(ACCOUNT_BALANCE);
-   string line=Pre()+TimeToString(dayStart,TIME_DATE)+";"+_Symbol+";"+IntegerToString(g_magic)+";"+DoubleToString(g_dayStartBalance,2)+";"+DoubleToString(endBal,2)+";"+DoubleToString(net,2)+";"+IntegerToString(c)+";"+
+   string line=Pre()+TimeToString(dayStart,TIME_DATE)+";"+_Symbol+";"+IntegerToString(g_magicBase)+";"+DoubleToString(g_dayStartBalance,2)+";"+DoubleToString(endBal,2)+";"+DoubleToString(net,2)+";"+IntegerToString(c)+";"+
                g_dayDecision+";"+g_dayReason+";"+g_dayExitReason+";"+DoubleToString(g_dayMaxAdverse,2)+";"+DoubleToString(InpUseDailyTarget?InpDailyTargetMoney:0.0,2)+";"+DoubleToString(InpUseDailyLossLimit?InpDailyLossLimitMoney:0.0,2)+";"+
                DoubleToString(WeekPnL(),2)+";"+g_cbState+";"+Bool(g_paused);
    CsvAppend(DailyFile(),DailyHeader(),line);
@@ -1067,10 +1307,14 @@ void RollDayIfNeeded()
    if(g_dayKey>=0) WriteDailyRow(g_dayKey);
    g_dayKey=key;
    g_dayDecided=false; g_dayDecision="WAITING"; g_dayReason=""; g_lastBlockReason=""; g_lastBlockLogged="";
+   for(int i=0;i<LD_SLOTS;i++) { g_sDecided[i]=false; g_sDecision[i]="WAITING"; g_sReason[i]=""; g_sLastBlock[i]=""; }
    g_dayExitReason=""; g_dayMaxAdverse=0.0; g_tradesToday=TradesToday();
    g_dayStartBalance=AccountInfoDouble(ACCOUNT_BALANCE);
    EventLog("DAY_RESET","INFO","NEW_DAY",StringFormat("server_date=%s london=%s",TimeToString(server,TIME_DATE),TimeStr(UTCToLondon(ServerToUTC(server)))),0,"");
-   if(g_hasPos && DayKey(g_posOpenTime)==key) g_dayDecided=true;       // restarted with a position opened today
+   FlushCtx();
+   for(int i=0;i<LD_SLOTS;i++)                                         // restarted with positions opened today: those entries are done
+      if(g_sUse[i] && g_ctx[i].hasPos && DayKey(g_ctx[i].posOpenTime)==key) { g_sDecided[i]=true; g_sDecision[i]="ENTERED"; }
+   UpdateDayDecided();
   }
 
 //====================================================================
@@ -1140,12 +1384,12 @@ void PanelDeleteAll() { ObjectsDeleteAll(0,LD_PREFIX); }
 
 string StateText()
   {
-   if(g_hasPos) return "EM POSICAO";
+   if(AnyPos()) return (PosCount()>1?StringFormat("EM POSICAO (%d)",PosCount()):"EM POSICAO");
    if(g_paused) return "PAUSADO (manual)";
    if(g_cbPauseUntil>TimeTradeServer() && InpUseCircuitBreaker) return "CIRCUIT BREAKER";
    if(!InpEnableTrading) return "SO MONITORA";
    if(g_dayDecided && g_dayDecision=="SKIPPED") return "DIA PULADO: "+g_dayReason;
-   if(g_dayDecision=="CLOSED") return "DIA ENCERRADO";
+   if(g_dayDecided) return "DIA ENCERRADO";
    if(g_dayDecision=="BLOCKED") return "BLOQUEADO: "+g_dayReason;
    return "AGUARDANDO HORARIO";
   }
@@ -1162,37 +1406,42 @@ void PanelUpdate()
       PanelLabel("H",x+8,y+5,"LONDONDROP  "+StateText(),acc,8,true);
       PanelButton("BTN_MIN",x+222,y+3,22,20,"+",C'45,55,75');
       // hide the rest
-      string names[]={"L1","L2","L3","L4","L5","L6","L7","L8","BTN_PAUSE","BTN_CLOSE","BTN_CB"};
+      string names[]={"L1","L2","L3","L4","L5","L6","L7","L8","L9","L10","BTN_PAUSE","BTN_CLOSE","BTN_CB"};
       for(int i=0;i<ArraySize(names);i++) ObjectDelete(0,PN(names[i]));
       ChartRedraw(0); return;
      }
-   PanelBox(x,y,390,206);
+   PanelBox(x,y,390,246);
    PanelLabel("H",x+8,y+6,StringFormat("LONDONDROP v%s | %s | %s",LD_VERSION,_Symbol,InpEnableTrading?"DEMO/TESTE":"MONITOR"),acc,9,true);
    PanelButton("BTN_MIN",x+362,y+4,22,20,"-",C'45,55,75');
-   color sc=(g_hasPos?acc:(StringFind(StateText(),"BLOQ")>=0||StringFind(StateText(),"PULADO")>=0||g_paused?warn:good));
+   color sc=(AnyPos()?acc:(StringFind(StateText(),"BLOQ")>=0||StringFind(StateText(),"PULADO")>=0||g_paused?warn:good));
    PanelLabel("L1",x+8,y+28,"ESTADO  "+StateText(),sc,9,true);
-   string clk=(InpEntryClock==LD_CLOCK_LONDON?"Londres":(InpEntryClock==LD_CLOCK_SERVER?"Servidor":"UTC"));
-   PanelLabel("L2",x+8,y+46,StringFormat("Londres %s | Serv %s | Entrada %02d:%02d %s %s",TimeToString(ldn,TIME_SECONDS),TimeToString(server,TIME_SECONDS),InpEntryHour,InpEntryMinute,clk,InpDirection==LD_SELL?"SELL":"BUY"),txt,8);
+   PanelLabel("L2",x+8,y+46,StringFormat("Londres %s | Serv %s | Local %s",TimeToString(ldn,TIME_SECONDS),TimeToString(server,TIME_SECONDS),TimeToString(TimeLocal(),TIME_SECONDS)),txt,8);
+   PanelLabel("L9",x+8,y+64,"ENTRADAS  "+SlotsText(),acc,8);
+   PanelLabel("L10",x+8,y+80,NextEntryText(),txt,8);
    string pos="Sem posicao";
    color pc=dim;
-   if(g_hasPos)
+   double totF=0.0; int np=0; string pl="";
+   for(int k=0;k<LD_SLOTS;k++)
      {
-      double fp=FloatingPnL();
-      pos=StringFormat("%s %.2f @ %.2f | P/L %s | Max %s",DirName(g_posDir),g_posVolume,g_posEntry,Money(fp),Money(g_maxProfit));
-      pc=(fp>=0?good:bad);
+      if(!g_ctx[k].hasPos) continue;
+      double fpk=0.0;
+      if(PositionSelectByTicket(g_ctx[k].posTicket)) fpk=PositionGetDouble(POSITION_PROFIT)+PositionGetDouble(POSITION_SWAP);
+      totF+=fpk; np++;
+      pl+=(pl!=""?" | ":"")+StringFormat("E%d %s %s",k+1,g_ctx[k].posDir<0?"S":"B",Money(fpk));
      }
-   PanelLabel("L3",x+8,y+66,"POSICAO  "+pos,pc,8);
-   string tp=(InpUseTakeProfit?StringFormat("TP %s (%d pts)",Money(g_plannedTPMoney>0?g_plannedTPMoney:InpTakeProfitMoney),g_plannedTPPoints):"TP off");
-   string tr=(InpUseTrailing?(g_trailActive?StringFormat("Trail ATIVO trava %s",Money(g_lockedMoney)):StringFormat("Trail arma em %s",Money(g_hasPos?TrailActivationMoney():(InpTrailActivationInPoints?InpTrailActivationPoints*MoneyPerPointPerLot(-1,SymbolInfoDouble(_Symbol,SYMBOL_BID))*InpLotFixed:InpTrailActivationMoney)))):"Trail off");
-   PanelLabel("L4",x+8,y+84,StringFormat("GESTAO  %s | %s | SL %s | Saida %02d:%02d srv",tp,tr,(InpUseStopLoss||InpUseDisasterStop)?"ON":"OFF",InpExitHourServer,InpExitMinuteServer),txt,8);
+   if(np>0) { pos=StringFormat("%s (total %s)",pl,Money(totF)); pc=(totF>=0?good:bad); }
+   PanelLabel("L3",x+8,y+102,"POSICAO  "+pos,pc,8);
+   string tp=(InpUseTakeProfit?"TP "+(InpTPMode==LD_TP_MONEY?Money(InpTakeProfitMoney):IntegerToString(InpTakeProfitPoints)+" pts"):"TP off");
+   string tr=(InpUseTrailing?(AnyTrailActive()?"Trail ATIVO":"Trail ligado"):"Trail off");
+   PanelLabel("L4",x+8,y+120,StringFormat("GESTAO  %s | %s | SL %s | Saida %02d:%02d srv",tp,tr,(InpUseStopLoss||InpUseDisasterStop)?"ON":"OFF",InpExitHourServer,InpExitMinuteServer),txt,8);
    double dp=DayPnL(),wp=WeekPnL();
-   PanelLabel("L5",x+8,y+104,StringFormat("RISCO   Dia %s (meta %s, lim -%s) | Semana %s (lim -%s)",Money(dp),InpUseDailyTarget?Money(InpDailyTargetMoney):"-",InpUseDailyLossLimit?Money(InpDailyLossLimitMoney):"-",Money(wp),InpUseWeeklyLossLimit?Money(InpWeeklyLossLimitMoney):"-"),(dp>=0?good:bad),8);
-   PanelLabel("L6",x+8,y+122,StringFormat("CB %s | Trades hoje %d/%d | Lote %.2f",g_cbState,TradesToday(),InpMaxTradesPerDay,g_hasPos?g_posVolume:InpLotFixed),txt,8);
-   PanelLabel("L7",x+8,y+142,StringFormat("TELEMETRIA Spread %.1f | %s | %s",SpreadPoints(),g_lastEvent,g_lastRetcode),dim,8);
-   PanelLabel("L8",x+8,y+160,StringFormat("Hoje: %s %s",g_dayDecision,g_dayReason),dim,8);
-   PanelButton("BTN_PAUSE",x+8,y+180,110,20,g_paused?"RETOMAR":"PAUSAR ENTRADAS",g_paused?C'30,110,60':C'110,80,20');
-   PanelButton("BTN_CLOSE",x+124,y+180,100,20,"FECHAR AGORA",C'130,40,40');
-   PanelButton("BTN_CB",x+230,y+180,110,20,"RESETAR CB",C'45,55,75');
+   PanelLabel("L5",x+8,y+140,StringFormat("RISCO   Dia %s (meta %s, lim -%s) | Semana %s (lim -%s)",Money(dp),InpUseDailyTarget?Money(InpDailyTargetMoney):"-",InpUseDailyLossLimit?Money(InpDailyLossLimitMoney):"-",Money(wp),InpUseWeeklyLossLimit?Money(InpWeeklyLossLimitMoney):"-"),(dp>=0?good:bad),8);
+   PanelLabel("L6",x+8,y+158,StringFormat("CB %s | Trades hoje %d/%d | Lote %.2f",g_cbState,TradesToday(),InpMaxTradesPerDay,InpLotFixed),txt,8);
+   PanelLabel("L7",x+8,y+178,StringFormat("TELEMETRIA Spread %.1f | %s | %s",SpreadPoints(),g_lastEvent,g_lastRetcode),dim,8);
+   PanelLabel("L8",x+8,y+196,StringFormat("Hoje: %s %s",g_dayDecision,g_dayReason),dim,8);
+   PanelButton("BTN_PAUSE",x+8,y+220,110,20,g_paused?"RETOMAR":"PAUSAR ENTRADAS",g_paused?C'30,110,60':C'110,80,20');
+   PanelButton("BTN_CLOSE",x+124,y+220,100,20,"FECHAR AGORA",C'130,40,40');
+   PanelButton("BTN_CB",x+230,y+220,110,20,"RESETAR CB",C'45,55,75');
    ChartRedraw(0);
   }
 
@@ -1204,22 +1453,27 @@ void OnChartEvent(const int id,const long &lparam,const double &dparam,const str
    if(sparam==PN("BTN_PAUSE"))
      {
       g_paused=!g_paused; ObjectSetInteger(0,sparam,OBJPROP_STATE,false);
-      GlobalVariableSet(LD_NAME+"_"+IntegerToString(g_magic)+"_PAUSED",g_paused?1.0:0.0);
+      GlobalVariableSet(LD_NAME+"_"+IntegerToString(g_magicBase)+"_PAUSED",g_paused?1.0:0.0);
       EventLog("RISK","INFO",g_paused?"PAUSED_MANUAL":"RESUMED",g_paused?"entries paused from panel":"entries resumed from panel",0,"");
       PanelUpdate(); return;
      }
    if(sparam==PN("BTN_CLOSE"))
      {
       ObjectSetInteger(0,sparam,OBJPROP_STATE,false);
-      if(g_hasPos) { EventLog("RISK","WARNING","MANUAL_CLOSE_BUTTON","close requested from panel",0,""); g_lastCloseTry=0; ClosePositionNow("MANUAL"); }
+      for(int k=0;k<LD_SLOTS;k++)                       // closes every open position of this EA
+        {
+         UseSlot(k);
+         if(g_hasPos) { EventLog("RISK","WARNING","MANUAL_CLOSE_BUTTON","close requested from panel (E"+IntegerToString(k+1)+")",0,""); g_lastCloseTry=0; ClosePositionNow("MANUAL"); }
+        }
+      FlushCtx();
       return;
      }
    if(sparam==PN("BTN_CB"))
      {
       ObjectSetInteger(0,sparam,OBJPROP_STATE,false);
       g_cbPauseUntil=0; g_cbResetTime=TimeTradeServer(); g_cbState="OK";
-      GlobalVariableSet(LD_NAME+"_"+IntegerToString(g_magic)+"_CB_UNTIL",0.0);
-      GlobalVariableSet(LD_NAME+"_"+IntegerToString(g_magic)+"_CB_RESET",(double)g_cbResetTime);
+      GlobalVariableSet(LD_NAME+"_"+IntegerToString(g_magicBase)+"_CB_UNTIL",0.0);
+      GlobalVariableSet(LD_NAME+"_"+IntegerToString(g_magicBase)+"_CB_RESET",(double)g_cbResetTime);
       EventLog("RISK","INFO","CIRCUIT_BREAKER_RESET","reset from panel",0,"");
       PanelUpdate(); return;
      }
@@ -1246,7 +1500,9 @@ void PrintParams()
   {
    if(!InpPrintToExperts) return;
    Print(LD_NAME," v",LD_VERSION," INIT magic=",g_magic," symbol=",_Symbol," digits=",_Digits," point=",DoubleToString(_Point,_Digits));
-   Print("[03 SINAL] dir=",EnumToString(InpDirection)," clock=",EnumToString(InpEntryClock)," entry=",InpEntryHour,":",InpEntryMinute," window=",InpEntryWindowSeconds,"s");
+   for(int i=0;i<LD_SLOTS;i++)
+      Print("[03 SINAL] entrada ",i+1," use=",g_sUse[i]," dir=",(g_sDir[i]<0?"SELL":"BUY")," clock=",EnumToString((LD_CLOCK)g_sClock[i])," time=",StringFormat("%02d:%02d",g_sHour[i],g_sMin[i])," window=",g_sWin[i],"s");
+   Print("[05 RELOGIO] customUtcOffsetMin=",InpCustomUtcOffsetMin," (so vale para o relogio CUSTOM)");
    Print("[04 FILTROS] spread=",InpUseSpreadFilter,"/",InpMaxSpreadPoints," tickage=",InpUseTickAgeFilter,"/",InpMaxTickAgeSeconds," news=",InpUseNewsFilter,"/",InpNewsCurrency,"/imp>=",InpNewsMinImportance,"/",InpNewsMinutesBefore,"-",InpNewsMinutesAfter,"min");
    Print("[05 HORARIOS] serverRule=",EnumToString(InpServerRule)," exit=",InpUseEndOfDayExit,"@",InpExitHourServer,":",InpExitMinuteServer," maxhold=",InpUseMaxHold,"/",InpMaxHoldMinutes);
    Print("[07 RISCO] lotMode=",EnumToString(InpLotMode)," lot=",InpLotFixed," lotMax=",InpLotMax," emergency=",InpUseEmergencyClose,"/",InpEmergencyLossMoney," weekly=",InpUseWeeklyLossLimit,"/",InpWeeklyLossLimitMoney," CB=",InpUseCircuitBreaker,"/",InpCBConsecutiveLossDays,"d/dd",InpCBDrawdownMoney);
@@ -1258,7 +1514,8 @@ void PrintParams()
 
 int OnInit()
   {
-   g_magic=CalculateMagic();
+   g_magicBase=CalculateMagic();
+   g_magic=g_magicBase;
    g_runId=StringFormat("LD_%s_%s",_Symbol,TimeToString(TimeCurrent(),TIME_DATE|TIME_MINUTES|TIME_SECONDS));
    g_startTime=TimeTradeServer();
    if(InpRequireGoldSymbol)
@@ -1266,7 +1523,13 @@ int OnInit()
       string s=_Symbol; StringToUpper(s);
       if(StringFind(s,"XAU")<0 && StringFind(s,"GOLD")<0) { Print(LD_NAME,": symbol ",_Symbol," is not gold. Set InpRequireGoldSymbol=false to override."); return INIT_PARAMETERS_INCORRECT; }
      }
-   if(InpEntryHour<0 || InpEntryHour>23 || InpEntryMinute<0 || InpEntryMinute>59) return INIT_PARAMETERS_INCORRECT;
+   InitSlots();
+   string slotErr=ValidateSlots();
+   if(slotErr!="") { Print(LD_NAME,": ",slotErr); return INIT_PARAMETERS_INCORRECT; }
+   int nUsed=0; for(int u=0;u<LD_SLOTS;u++) if(g_sUse[u]) nUsed++;
+   if(nUsed>1 && (ENUM_ACCOUNT_MARGIN_MODE)AccountInfoInteger(ACCOUNT_MARGIN_MODE)!=ACCOUNT_MARGIN_MODE_RETAIL_HEDGING)
+     { Print(LD_NAME,": com mais de uma entrada ligada a conta precisa ser HEDGING (posicoes independentes por entrada). Desligue entradas ou use conta hedging."); return INIT_PARAMETERS_INCORRECT; }
+   InitCtx();
    if(InpExitHourServer<0 || InpExitHourServer>23 || InpExitMinuteServer<0 || InpExitMinuteServer>59) return INIT_PARAMETERS_INCORRECT;
    if(InpUseTrailing && InpTrailRatio<=0.0) return INIT_PARAMETERS_INCORRECT;
    if(InpLotFixed<=0.0 || InpLotMax<=0.0) return INIT_PARAMETERS_INCORRECT;
@@ -1274,18 +1537,20 @@ int OnInit()
    g_trade.SetAsyncMode(false);
    ParseSkipDates();
    // persistent flags
-   string gp=LD_NAME+"_"+IntegerToString(g_magic);
+   string gp=LD_NAME+"_"+IntegerToString(g_magicBase);
    g_paused=(GlobalVariableCheck(gp+"_PAUSED") && GlobalVariableGet(gp+"_PAUSED")>0.5);
    g_cbPauseUntil=(GlobalVariableCheck(gp+"_CB_UNTIL")?(datetime)GlobalVariableGet(gp+"_CB_UNTIL"):0);
    g_cbResetTime=(GlobalVariableCheck(gp+"_CB_RESET")?(datetime)GlobalVariableGet(gp+"_CB_RESET"):0);
    g_panelMinimized=InpPanelStartMinimized;
    if(!MQLInfoInteger(MQL_TESTER)) EventSetTimer(1);
-   AdoptPosition();
+   for(int sa=0;sa<LD_SLOTS;sa++) { UseSlot(sa); AdoptPosition(); }
+   FlushCtx();
    RollDayIfNeeded();
    EvaluateCircuitBreaker();
    PrintParams();
    EventLog("INIT","INFO","STARTED",StringFormat("version=%s magic=%I64d tester=%s digits=%d point=%s stops_level=%d spread=%.1f lot_min=%.2f lot_step=%.2f",LD_VERSION,g_magic,Bool((bool)MQLInfoInteger(MQL_TESTER)),_Digits,DoubleToString(_Point,_Digits),(int)SymbolInfoInteger(_Symbol,SYMBOL_TRADE_STOPS_LEVEL),SpreadPoints(),SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN),SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_STEP)),0,"");
-   if(g_hasPos) EventLog("POSITION_OPEN","WARNING","ADOPTED","position found at start; management resumed",0,"");
+   for(int sb=0;sb<LD_SLOTS;sb++) if(g_ctx[sb].hasPos) { UseSlot(sb); EventLog("POSITION_OPEN","WARNING","ADOPTED","position found at start (E"+IntegerToString(sb+1)+"); management resumed",0,""); }
+   FlushCtx();
    PanelUpdate();
    return INIT_SUCCEEDED;
   }
@@ -1293,7 +1558,7 @@ int OnInit()
 void OnDeinit(const int reason)
   {
    EventKillTimer();
-   EventLog("DEINIT","INFO","STOPPED",StringFormat("reason=%d has_position=%s",reason,Bool(g_hasPos)),0,"");
+   EventLog("DEINIT","INFO","STOPPED",StringFormat("reason=%d has_position=%s",reason,Bool(AnyPos())),0,"");
    if(reason!=REASON_CHARTCHANGE) PanelDeleteAll();
   }
 
@@ -1309,34 +1574,39 @@ void Heartbeat()
 void Step()
   {
    RollDayIfNeeded();
-   if(!g_hasPos && SelectOurPosition()) AdoptPosition();     // external/restart
-   if(g_hasPos && !SelectOurPosition())
+   for(int k=0;k<LD_SLOTS;k++)                                  // each entry slot manages its own position
      {
-      // position is gone: make sure the trade row exists (fallback for a missed transaction event)
-      if(g_lastRowPosId!=g_posId)
+      UseSlot(k);
+      if(!g_hasPos && SelectOurPosition()) AdoptPosition();     // external/restart
+      if(g_hasPos && !SelectOurPosition())
         {
-         bool found=false;
-         if(HistorySelectByPosition(g_posId))
+         // position is gone: make sure the trade row exists (fallback for a missed transaction event)
+         if(g_lastRowPosId!=g_posId)
            {
-            for(int i=HistoryDealsTotal()-1;i>=0;i--)
+            bool found=false;
+            if(HistorySelectByPosition(g_posId))
               {
-               ulong t=HistoryDealGetTicket(i);
-               if(t!=0 && HistoryDealGetInteger(t,DEAL_ENTRY)!=DEAL_ENTRY_IN) { WriteTradeRow(t); found=true; break; }
+               for(int i=HistoryDealsTotal()-1;i>=0;i--)
+                 {
+                  ulong t=HistoryDealGetTicket(i);
+                  if(t!=0 && HistoryDealGetInteger(t,DEAL_ENTRY)!=DEAL_ENTRY_IN) { WriteTradeRow(t); found=true; break; }
+                 }
+              }
+            if(!found)
+              {
+               if(g_missingSince==0) g_missingSince=TimeTradeServer();
+               if(TimeTradeServer()-g_missingSince<10) continue;
+               EventLog("ERROR","ERROR","CLOSE_DEAL_NOT_FOUND","position vanished without a deal in history",0,"");
+               ResetPositionState();
               }
            }
-         if(!found)
-           {
-            if(g_missingSince==0) g_missingSince=TimeTradeServer();
-            if(TimeTradeServer()-g_missingSince<10) return;
-            EventLog("ERROR","ERROR","CLOSE_DEAL_NOT_FOUND","position vanished without a deal in history",0,"");
-            ResetPositionState();
-           }
+         g_missingSince=0;
         }
-      g_missingSince=0;
+      ManagePosition();
+      ApplyTrailing();
      }
-   ManagePosition();
-   ApplyTrailing();
    EvaluateEntry();
+   FlushCtx();
   }
 
 void OnTick()

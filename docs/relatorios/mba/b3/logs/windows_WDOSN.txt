@@ -1,0 +1,14 @@
+WDO$N  custo base 1.0  dias utilizaveis desc/val: 405/271
+  [alvo, janela 15 min] hipoteses 560: FAIXA A 0 | FAIXA B 0 || placebo A media 0.00 max 0 | B media 0.00 max 0
+  [horizonte, janela 15 min] hipoteses 578: FAIXA A 0 | FAIXA B 0 || placebo A media 0.00 max 0 | B media 0.00 max 0
+    controle positivo (janela 15): +0.10 dp (0.5 pts) -> A False B True
+    controle positivo (janela 15): +0.15 dp (0.8 pts) -> A False B True
+    controle positivo (janela 15): +0.20 dp (1.1 pts) -> A False B True
+    controle positivo (janela 15): +0.30 dp (1.6 pts) -> A True B True
+  [alvo, janela 30 min] hipoteses 288: FAIXA A 0 | FAIXA B 0 || placebo A media 0.00 max 0 | B media 0.00 max 0
+  [horizonte, janela 30 min] hipoteses 294: FAIXA A 0 | FAIXA B 0 || placebo A media 0.00 max 0 | B media 0.00 max 0
+    controle positivo (janela 30): +0.10 dp (0.4 pts) -> A False B False
+    controle positivo (janela 30): +0.15 dp (0.6 pts) -> A False B True
+    controle positivo (janela 30): +0.20 dp (0.9 pts) -> A False B True
+    controle positivo (janela 30): +0.30 dp (1.3 pts) -> A True B True
+candidatos A/B: 0

@@ -1,0 +1,1 @@
+WIN$N: 400 entradas aleatorias, 10516 comparacoes, divergencias = 0

@@ -1,0 +1,19 @@
+WINZ26: execucoes passivas potenciais (negocios no melhor lado) = 5,882,538 em 5 dias; meio spread = 2.5 pts; taxas por perna = 1.25 pts
+ h_s       tamanho  execucoes  dias  markout_medio_pts  markout_liq_pts  markout_liq_brl  pct_positivos  dias_com_markout_liq_pos
+   1 grande (>=10)    1170041     5              0.426           -0.824           -0.165         52.919                         0
+   1   medio (3-9)    1624679     5              1.037           -0.213           -0.043         55.473                         0
+   1 pequeno (1-2)    3087818     5              1.380            0.130            0.026         57.434                         4
+   1         todos    5882538     5              1.095           -0.155           -0.031         55.994                         0
+   5 grande (>=10)    1170044     5              0.472           -0.778           -0.156         51.247                         0
+   5   medio (3-9)    1624693     5              1.020           -0.230           -0.046         52.167                         0
+   5 pequeno (1-2)    3087853     5              1.369            0.119            0.024         52.755                         5
+   5         todos    5882590     5              1.095           -0.155           -0.031         52.293                         0
+  30 grande (>=10)    1170044     5              0.775           -0.475           -0.095         50.549                         0
+  30   medio (3-9)    1624693     5              1.131           -0.119           -0.024         50.870                         1
+  30 pequeno (1-2)    3087854     5              1.308            0.058            0.012         50.934                         3
+  30         todos    5882591     5              1.153           -0.097           -0.019         50.840                         0
+ 120 grande (>=10)    1170044     5              0.518           -0.732           -0.146         50.205                         0
+ 120   medio (3-9)    1624693     5              0.775           -0.475           -0.095         50.398                         1
+ 120 pequeno (1-2)    3087854     5              0.770           -0.480           -0.096         50.343                         0
+ 120         todos    5882591     5              0.722           -0.528           -0.106         50.330                         0
+variacao do ponto medio em 1 s: |delta| = 0 ticks em 24.7% dos segundos; >= 1 tick em 73.1%; >= 2 ticks em 42.2%; >= 5 ticks em 9.62%

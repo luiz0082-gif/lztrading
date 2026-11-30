@@ -1,0 +1,60 @@
+LIVE folder: C:/Users/luiz_/AppData/Roaming/MetaQuotes/Terminal/Common/Files/MarketBehaviorAnalyzer_B3/Clear__XP_Investimentos_CCTV/WIN$N/LIVE
+
+[M1] candles=385101 (other-schema rows ignored: 0) 2024-01-24 10:33:00 .. 2026-10-20 13:05:00
+      duplicate event_key=0  gaps=717  largest gaps (bars,after)=[(6875, '2026-02-13 18:24:00'), (6875, '2025-02-28 18:24:00'), (6875, '2024-02-09 18:24:00'), (6635, '2025-04-17 18:24:00'), (5198, '2026-04-02 18:24:00')]
+      OHLC incoherent=0  tick_data_ok=47225  ohlc_vs_ticks={'NA': 337876, 'OK': 46162, 'DIFF': 1063}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=47225  tick_ok without aggregate row=0
+      FORWARD_TIME rows=3463758 duplicate forward_key=0 complete=3135607 (90.5%)
+[M5] candles=40261 (other-schema rows ignored: 0) 2025-05-19 10:50:00 .. 2026-10-20 13:00:00
+      duplicate event_key=0  gaps=366  largest gaps (bars,after)=[(1375, '2026-02-13 18:20:00'), (1039, '2026-10-09 18:20:00'), (1039, '2026-09-04 18:20:00'), (1039, '2026-04-30 18:20:00'), (1039, '2026-04-02 18:20:00')]
+      OHLC incoherent=0  tick_data_ok=9482  ohlc_vs_ticks={'NA': 30779, 'OK': 9184, 'DIFF': 298}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=9482  tick_ok without aggregate row=0
+      FORWARD_TIME rows=361666 duplicate forward_key=0 complete=328205 (90.7%)
+[M15] candles=25921 (other-schema rows ignored: 0) 2024-01-24 15:45:00 .. 2026-10-20 12:45:00
+      duplicate event_key=0  gaps=686  largest gaps (bars,after)=[(458, '2026-02-13 18:15:00'), (458, '2025-02-28 18:15:00'), (458, '2024-02-09 18:15:00'), (442, '2025-04-17 18:15:00'), (346, '2026-10-09 18:15:00')]
+      OHLC incoherent=0  tick_data_ok=3191  ohlc_vs_ticks={'NA': 22730, 'OK': 3030, 'DIFF': 161}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=3191  tick_ok without aggregate row=0
+      FORWARD_TIME rows=232868 duplicate forward_key=0 complete=210164 (90.3%)
+[M30] candles=12954 (other-schema rows ignored: 0) 2024-01-25 12:00:00 .. 2026-10-20 12:30:00
+      duplicate event_key=0  gaps=684  largest gaps (bars,after)=[(229, '2026-02-13 18:00:00'), (229, '2025-02-28 18:00:00'), (229, '2024-02-09 18:00:00'), (221, '2025-04-17 18:00:00'), (173, '2026-10-09 18:00:00')]
+      OHLC incoherent=0  tick_data_ok=1597  ohlc_vs_ticks={'NA': 11357, 'OK': 1463, 'DIFF': 134}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=1597  tick_ok without aggregate row=0
+      FORWARD_TIME rows=116236 duplicate forward_key=0 complete=104608 (90.0%)
+[H1] candles=12089 (other-schema rows ignored: 0) 2021-10-22 14:00:00 .. 2026-10-20 12:00:00
+      duplicate event_key=0  gaps=1245  largest gaps (bars,after)=[(114, '2026-02-13 18:00:00'), (114, '2025-02-28 18:00:00'), (114, '2024-02-09 18:00:00'), (114, '2023-02-17 18:00:00'), (114, '2022-02-25 18:00:00')]
+      OHLC incoherent=0  tick_data_ok=839  ohlc_vs_ticks={'NA': 11250, 'OK': 813, 'DIFF': 26}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=839  tick_ok without aggregate row=0
+      FORWARD_TIME rows=108436 duplicate forward_key=0 complete=97319 (89.7%)
+[H4] candles=3713 (other-schema rows ignored: 0) 2021-10-29 16:00:00 .. 2026-10-20 08:00:00
+      duplicate event_key=0  gaps=1240  largest gaps (bars,after)=[(28, '2026-02-13 16:00:00'), (28, '2025-02-28 16:00:00'), (28, '2024-02-09 16:00:00'), (28, '2023-02-17 16:00:00'), (28, '2022-02-25 16:00:00')]
+      OHLC incoherent=0  tick_data_ok=251  ohlc_vs_ticks={'NA': 3462, 'OK': 243, 'DIFF': 8}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=251  tick_ok without aggregate row=0
+      FORWARD_TIME rows=24729 duplicate forward_key=0 complete=20672 (83.6%)
+[D1] candles=1224 (other-schema rows ignored: 0) 2021-11-24 00:00:00 .. 2026-10-19 00:00:00
+      duplicate event_key=0  gaps=279  largest gaps (bars,after)=[(4, '2026-02-13 00:00:00'), (4, '2025-04-17 00:00:00'), (4, '2025-02-28 00:00:00'), (4, '2024-02-09 00:00:00'), (4, '2023-12-28 00:00:00')]
+      OHLC incoherent=0  tick_data_ok=83  ohlc_vs_ticks={'NA': 1141, 'OK': 83}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=83  tick_ok without aggregate row=0
+[W1] candles=238 (other-schema rows ignored: 0) 2022-03-27 00:00:00 .. 2026-10-11 00:00:00
+      duplicate event_key=0  gaps=0  largest gaps (bars,after)=[]
+      OHLC incoherent=0  tick_data_ok=16  ohlc_vs_ticks={'NA': 222, 'OK': 16}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=16  tick_ok without aggregate row=0
+[MN1] candles=37 (other-schema rows ignored: 0) 2023-09-01 00:00:00 .. 2026-09-01 00:00:00
+      duplicate event_key=0  gaps=0  largest gaps (bars,after)=[]
+      OHLC incoherent=0  tick_data_ok=3  ohlc_vs_ticks={'NA': 34, 'OK': 3}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=3  tick_ok without aggregate row=0
+
+Last META/data_quality snapshot per series:
+  M1         status=OK                 expected=11261 written=11261 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=283/11261 raw_lag_ms=
+  M5         status=OK                 expected=14 written=14 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/14 raw_lag_ms=
+  M15        status=OK                 expected=5 written=5 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/5 raw_lag_ms=
+  M30        status=OK                 expected=3 written=3 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/3 raw_lag_ms=
+  H1         status=OK                 expected=2 written=2 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/2 raw_lag_ms=
+  H4         status=OK                 expected=1 written=1 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/1 raw_lag_ms=
+  D1         status=NO_BARS_THIS_RUN   expected=0 written=0 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/0 raw_lag_ms=
+  W1         status=NO_BARS_THIS_RUN   expected=0 written=0 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/0 raw_lag_ms=
+  MN1        status=NO_BARS_THIS_RUN   expected=0 written=0 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/0 raw_lag_ms=
+  RAW_TICKS  status=OK                 expected= written= missing= skipped= retries= wfail=0 ohlc_diff=/ raw_lag_ms=0
+
+RAW_TICKS rows=21154488 time going backwards=0 identical consecutive rows=70939
+
+PROBLEMS FOUND: 1

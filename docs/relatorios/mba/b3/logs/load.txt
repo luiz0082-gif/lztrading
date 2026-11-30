@@ -1,0 +1,4 @@
+WIN$N: 385159 candles M1 2024-01-24 10:33:00 .. 2026-10-20 14:03:00  duplicados removidos=0  linhas de outro schema=0
+WDO$N: 389006 candles M1 2024-01-24 10:33:00 .. 2026-10-20 14:03:00  duplicados removidos=0  linhas de outro schema=0
+WINZ26: 24769 candles M1 2026-05-12 18:14:00 .. 2026-10-20 14:03:00  duplicados removidos=0  linhas de outro schema=0
+WDOX26: 14951 candles M1 2026-07-16 11:41:00 .. 2026-10-20 14:03:00  duplicados removidos=0  linhas de outro schema=0

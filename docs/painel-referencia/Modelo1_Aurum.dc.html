@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LZ Panel Modelo 01</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #F0D28A;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 780px; overflow: hidden; background: #05070A; font-family: Bahnschrift, 'Segoe UI', system-ui, sans-serif; color: #E8E6DF">
+
+  <!-- gráfico de fundo (contexto) -->
+  <div style="position: absolute; left: 372px; top: 0; right: 0; bottom: 0">
+    <div style="position: absolute; left: 0; right: 0; top: 130px; height: 1px; background: #11161D"></div>
+    <div style="position: absolute; left: 0; right: 0; top: 290px; height: 1px; background: #11161D"></div>
+    <div style="position: absolute; left: 0; right: 0; top: 450px; height: 1px; background: #11161D"></div>
+    <div style="position: absolute; left: 0; right: 0; top: 610px; height: 1px; background: #11161D"></div>
+    <sc-for list="{{candles}}" as="c" hint-placeholder-count="10">
+      <div style="position: absolute; left: {{c.x}}px; top: {{c.wickTop}}px; width: 1px; height: {{c.wickH}}px; background: {{c.color}}; opacity: 0.55"></div>
+      <div style="position: absolute; left: {{c.bx}}px; top: {{c.top}}px; width: 7px; height: {{c.h}}px; background: {{c.color}}; opacity: 0.55"></div>
+    </sc-for>
+    <div style="position: absolute; right: 12px; top: 12px; font-family: Consolas, monospace; font-size: 12px; color: #5A6270">WINZ26 · M5</div>
+  </div>
+
+  <!-- PAINEL -->
+  <div style="position: absolute; left: 16px; top: 16px; width: 340px; background: #0B0F15; border: 1px solid #2B2A22; box-sizing: border-box">
+    <div style="height: 2px; background: {{gold}}"></div>
+
+    <!-- cabeçalho -->
+    <div style="display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px 14px">
+      <div style="width: 30px; height: 30px; border: 1px solid {{gold}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; letter-spacing: 0.04em; color: {{gold}}; flex-shrink: 0">LZ</div>
+      <div style="flex-grow: 1; min-width: 0">
+        <div style="font-size: 14px; font-weight: 700; letter-spacing: 0.12em; color: #F4F1E8">{{eaName}}</div>
+        <div style="font-size: 11px; color: #8B93A1; font-family: Consolas, monospace">v1.00 · magic 20260101</div>
+      </div>
+      <button type="button" onClick="{{toggleMin}}" aria-label="{{minLabel}}" style="width: 36px; height: 36px; background: transparent; border: 1px solid #2B2A22; color: {{gold}}; display: flex; align-items: center; justify-content: center; padding: 0">
+        <sc-if value="{{notMin}}" hint-placeholder-val="{{ true }}">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10 H12"/></svg>
+        </sc-if>
+        <sc-if value="{{isMin}}" hint-placeholder-val="{{ false }}">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="2.5" width="9" height="9"/></svg>
+        </sc-if>
+      </button>
+    </div>
+
+    <!-- barra de estado + relógio -->
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; background: #0F141B; border-top: 1px solid #1B212B; border-bottom: 1px solid #1B212B">
+      <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+        <div style="width: 8px; height: 8px; background: {{stateColor}}; flex-shrink: 0"></div>
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: {{stateColor}}">{{stateLabel}}</span>
+      </div>
+      <div style="text-align: right">
+        <div style="font-family: Consolas, monospace; font-size: 15px; font-weight: 700; color: #F4F1E8; letter-spacing: 0.04em">{{clock}}</div>
+        <div style="font-size: 10px; letter-spacing: 0.12em; color: #8B93A1">SERVIDOR · TER 17/11</div>
+      </div>
+    </div>
+
+    <sc-if value="{{notMin}}" hint-placeholder-val="{{ true }}">
+      <div>
+        <div style="padding: 8px 14px; font-size: 11px; color: #8B93A1; border-bottom: 1px solid #1B212B">{{stateReason}}</div>
+
+        <!-- herói: lucro do dia líquido -->
+        <div style="padding: 16px 14px 14px; border-bottom: 1px solid #1B212B">
+          <div style="font-size: 10px; letter-spacing: 0.16em; color: {{gold}}">LUCRO DO DIA · LÍQUIDO REALIZADO</div>
+          <div style="font-family: Consolas, monospace; font-size: 34px; font-weight: 700; color: {{dayColor}}; margin-top: 6px; letter-spacing: -0.01em">{{dayValue}}</div>
+          <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px">
+            <span style="color: #8B93A1; letter-spacing: 0.08em">FLUTUANTE (À PARTE)</span>
+            <span style="font-family: Consolas, monospace; color: {{floatColor}}">{{floatValue}}</span>
+          </div>
+        </div>
+
+        <!-- semana / mês / ano -->
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid #1B212B">
+          <sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
+            <div style="padding: 12px 14px; border-right: 1px solid #1B212B">
+              <div style="font-size: 10px; letter-spacing: 0.16em; color: #8B93A1">{{p.label}}</div>
+              <div style="font-family: Consolas, monospace; font-size: 13px; font-weight: 700; color: {{p.color}}; margin-top: 4px">{{p.value}}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <!-- assertividade + win/loss -->
+        <div style="padding: 14px; border-bottom: 1px solid #1B212B">
+          <div style="display: flex; align-items: baseline; justify-content: space-between">
+            <div style="font-size: 10px; letter-spacing: 0.16em; color: {{gold}}">ASSERTIVIDADE · HOJE</div>
+            <div style="font-family: Consolas, monospace; font-size: 20px; font-weight: 700; color: #F4F1E8">71,4%</div>
+          </div>
+          <div style="display: flex; height: 8px; margin-top: 8px; background: #1B212B">
+            <div style="width: 71.4%; background: #4FE3C1"></div>
+            <div style="width: 28.6%; background: #FF6B81"></div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; gap: 8px">
+            <div><div style="font-size: 10px; letter-spacing: 0.14em; color: #8B93A1">WIN</div><div style="font-family: Consolas, monospace; font-size: 15px; font-weight: 700; color: #4FE3C1">25</div></div>
+            <div><div style="font-size: 10px; letter-spacing: 0.14em; color: #8B93A1">LOSS</div><div style="font-family: Consolas, monospace; font-size: 15px; font-weight: 700; color: #FF6B81">10</div></div>
+            <div><div style="font-size: 10px; letter-spacing: 0.14em; color: #8B93A1">PAYOFF</div><div style="font-family: Consolas, monospace; font-size: 15px; font-weight: 700; color: #E8E6DF">1,38</div></div>
+          </div>
+        </div>
+
+        <!-- módulo específico do EA -->
+        <div style="padding: 12px 14px 8px">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px">
+            <div style="width: 6px; height: 6px; background: {{gold}}"></div>
+            <div style="font-size: 10px; letter-spacing: 0.16em; color: {{gold}}">{{moduleTitle}}</div>
+          </div>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+            <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #141A22; font-size: 12px">
+              <span style="color: #8B93A1">{{r.k}}</span>
+              <span style="font-family: Consolas, monospace; color: {{r.color}}">{{r.v}}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <!-- ações -->
+        <div style="padding: 12px 14px 14px; border-top: 1px solid #1B212B; background: #0F141B">
+          <sc-if value="{{askClose}}" hint-placeholder-val="{{ false }}">
+            <div>
+              <div style="font-size: 12px; color: #FF6B81; margin-bottom: 8px">Fechar todas as posições a mercado? Isso não pode ser desfeito.</div>
+              <div style="display: flex; gap: 8px">
+                <button type="button" onClick="{{cancelClose}}" style="flex: 1; height: 44px; background: transparent; border: 1px solid #3A4250; color: #E8E6DF; font-size: 12px; font-weight: 700; letter-spacing: 0.1em">CANCELAR</button>
+                <button type="button" onClick="{{doClose}}" style="flex: 1; height: 44px; background: #FF6B81; border: 1px solid #FF6B81; color: #1A0A0E; font-size: 12px; font-weight: 700; letter-spacing: 0.1em">CONFIRMAR</button>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{noAsk}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; gap: 8px">
+              <button type="button" onClick="{{togglePause}}" style="flex: 1; height: 44px; background: transparent; border: 1px solid {{gold}}; color: {{gold}}; font-size: 12px; font-weight: 700; letter-spacing: 0.1em">{{pauseLabel}}</button>
+              <button type="button" onClick="{{askCloseFn}}" style="flex: 1; height: 44px; background: transparent; border: 1px solid #FF6B81; color: #FF6B81; font-size: 12px; font-weight: 700; letter-spacing: 0.1em">FECHAR TUDO</button>
+            </div>
+          </sc-if>
+          <div style="margin-top: 8px; font-size: 10px; color: #8B93A1; letter-spacing: 0.04em">Pausar bloqueia novas entradas; posições abertas continuam sendo gerenciadas.</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isMin}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px">
+        <span style="font-size: 10px; letter-spacing: 0.16em; color: {{gold}}">DIA LÍQUIDO</span>
+        <span style="font-family: Consolas, monospace; font-size: 18px; font-weight: 700; color: {{dayColor}}">{{dayValue}}</span>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tipo":{"editor":"enum","default":"scalper","options":["scalper","grid","agendado"]},"gold":{"editor":"color","default":"#D4AF6A","options":["#D4AF6A","#4FE3C1","#8AB4FF"]},"$preview":{"width":1280,"height":780}}'>
+class Component extends DCLogic {
+  state = { minimized: false, paused: false, confirm: false, flat: false, t: 38528 };
+
+  componentDidMount() {
+    this._iv = setInterval(() => this.setState({ t: this.state.t + 1 }), 1000);
+  }
+  componentWillUnmount() { clearInterval(this._iv); }
+
+  renderVals() {
+    const s = this.state;
+    const POS = '#4FE3C1', NEG = '#FF6B81', NEU = '#E8E6DF';
+    const nf = (n) => Math.abs(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const money = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + 'R$ ' + nf(n);
+    const tone = (n) => (n > 0 ? POS : n < 0 ? NEG : NEU);
+    const p2 = (n) => String(n).padStart(2, '0');
+    const t = s.t % 86400;
+    const clock = p2(Math.floor(t / 3600)) + ':' + p2(Math.floor((t % 3600) / 60)) + ':' + p2(t % 60);
+
+    const floating = s.flat ? 0 : -112.30;
+    const day = s.flat ? 1172.20 : 1284.50;
+
+    let stateLabel = 'ATIVO', stateColor = POS, stateReason = 'Operando · sem bloqueios · aguardando sinal';
+    if (s.flat) { stateLabel = 'PAUSADO'; stateColor = '#F0B64A'; stateReason = 'Posições encerradas manualmente · novas entradas bloqueadas'; }
+    else if (s.paused) { stateLabel = 'PAUSADO'; stateColor = '#F0B64A'; stateReason = 'Pausa do usuário · novas entradas bloqueadas'; }
+
+    const tipo = this.props.tipo ?? 'scalper';
+    const posTxt = s.flat ? 'FLAT' : 'COMPRADO 3 ctr';
+    let moduleTitle = 'SCALPER / HFT', rows;
+    if (tipo === 'grid') {
+      moduleTitle = 'GRID / CESTA';
+      rows = [
+        { k: 'Nível da cesta', v: s.flat ? '0 / 5' : '3 / 5', color: NEU },
+        { k: 'Lote total', v: s.flat ? '0,00' : '0,07', color: NEU },
+        { k: 'Preço médio', v: s.flat ? '—' : '2.648,40', color: NEU },
+        { k: 'Exposição aberta', v: s.flat ? 'R$ 0,00' : 'R$ 740,00', color: s.flat ? NEU : '#F0B64A' },
+        { k: 'Próximo nível', v: s.flat ? '—' : '−120 pts', color: NEU },
+        { k: 'Teto da cesta', v: 'R$ 1.500,00', color: NEU }
+      ];
+    } else if (tipo === 'agendado') {
+      moduleTitle = 'AGENDADO';
+      rows = [
+        { k: 'Próximo horário', v: '10:45:00', color: NEU },
+        { k: 'Ordens hoje', v: '4 / 7', color: NEU },
+        { k: 'Posição', v: posTxt, color: s.flat ? NEU : POS },
+        { k: 'Alvo (TP)', v: '160 pts', color: NEU },
+        { k: 'Meta diária', v: '64%', color: POS },
+        { k: 'Encerramento', v: '17:30', color: NEU }
+      ];
+    } else {
+      rows = [
+        { k: 'Símbolo · spread', v: 'WINZ26 · 5 pts', color: NEU },
+        { k: 'Posição', v: posTxt, color: s.flat ? NEU : POS },
+        { k: 'Exposição aberta', v: s.flat ? 'R$ 0,00' : 'R$ 180,00', color: NEU },
+        { k: 'Sinal', v: s.paused || s.flat ? 'BLOQUEADO' : 'AGUARDANDO', color: s.paused || s.flat ? '#F0B64A' : NEU },
+        { k: 'Limite diário', v: '−R$ 800,00', color: NEU },
+        { k: 'Latência', v: '38 ms', color: NEU }
+      ];
+    }
+
+    // candles de fundo (determinístico)
+    const candles = [];
+    let seed = 7, price = 360;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < 62; i++) {
+      const open = price;
+      const close = open + (rnd() - 0.47) * 34;
+      const hi = Math.max(open, close) + rnd() * 16;
+      const lo = Math.min(open, close) - rnd() * 16;
+      price = close;
+      const x = 24 + i * 14;
+      candles.push({
+        x: x + 3, bx: x, color: close >= open ? '#4FE3C1' : '#FF6B81',
+        top: Math.round(Math.min(open, close)), h: Math.max(2, Math.round(Math.abs(close - open))),
+        wickTop: Math.round(lo), wickH: Math.round(hi - lo)
+      });
+    }
+
+    return {
+      candles,
+      gold: this.props.gold ?? '#D4AF6A',
+      eaName: 'LZ SCALPER',
+      clock,
+      stateLabel, stateColor, stateReason,
+      dayValue: money(day), dayColor: tone(day),
+      floatValue: money(floating), floatColor: tone(floating),
+      periods: [
+        { label: 'SEMANA', value: money(4210.80 - (s.flat ? 112.30 : 0)), color: POS },
+        { label: 'MÊS', value: money(11936.20 - (s.flat ? 112.30 : 0)), color: POS },
+        { label: 'ANO', value: money(86412.05 - (s.flat ? 112.30 : 0)), color: POS }
+      ],
+      moduleTitle, rows,
+      isMin: s.minimized, notMin: !s.minimized,
+      minLabel: s.minimized ? 'Maximizar painel' : 'Minimizar painel',
+      toggleMin: () => this.setState({ minimized: !s.minimized, confirm: false }),
+      pauseLabel: s.paused || s.flat ? 'RETOMAR' : 'PAUSAR',
+      togglePause: () => this.setState({ paused: !(s.paused || s.flat), flat: false }),
+      askClose: s.confirm, noAsk: !s.confirm,
+      askCloseFn: () => this.setState({ confirm: true }),
+      cancelClose: () => this.setState({ confirm: false }),
+      doClose: () => this.setState({ confirm: false, flat: true, paused: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

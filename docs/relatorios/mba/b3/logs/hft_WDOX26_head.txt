@@ -1,0 +1,22 @@
+WDOX26: ticks 1,380,255; dias 10 (2026-10-06 .. 2026-10-20); fees 0.135 pts; tick 0.5
+
+1) MICROESTRUTURA por dia (09:05-17:50 BRT):
+       dia  ticks  negocios  neg_por_s  tam_mediano  tam_p99  spread_tempo_pts  spread_tempo_ticks  pct_tempo_1tick
+2026-10-06 117814    108791       3.94          2.0    318.0               0.5                 1.0            99.80
+2026-10-07 136186    126275       4.01          2.0    313.0               0.5                 1.0            99.79
+2026-10-08 131549    120301       3.82          2.0    288.0               0.5                 1.0            99.75
+2026-10-09 118819    110178       3.50          2.0    297.0               0.5                 1.0            99.84
+2026-10-13 130634    121497       3.86          2.0    324.0               0.5                 1.0            99.81
+2026-10-14 140214    129098       4.10          2.0    277.0               0.5                 1.0            99.75
+2026-10-15 154315    142189       4.51          2.0    285.0               0.5                 1.0            99.76
+2026-10-16 134263    123662       3.93          2.0    326.0               0.5                 1.0            99.80
+2026-10-19 119044    110376       3.50          2.0    289.0               0.5                 1.0            99.84
+2026-10-20 121451    112631       3.58          2.0    306.0               0.5                 1.0            99.77
+   medias: negocios por segundo 3.87; spread ponderado pelo tempo 1.00 ticks; % do tempo no spread de 1 tick 99.8%
+
+2/3) FLUXO -> PRECO, execucao a mercado (compra no ask / venda no bid) com taxas; resultado liquido por operacao (pts) nos decis extremos
+sinal       grupo  h_s  lat_ms      n  dias  dmid_a_favor_bruto  spread_entrada_medio  seguir_liq  seguir_dias_pos  reverter_liq  reverter_dias_pos
+ imb3 decil_fundo    1       0  21720    10                0.01                  0.50       -0.63                0         -0.65                  0
+ imb3 decil_fundo    1     100  21729    10                0.01                  0.50       -0.63                0         -0.64                  0
+ imb3 decil_fundo    1     500  21772    10                0.01                  0.50       -0.64                0         -0.64                  0
+ imb3 decil_fundo    3       0  29246    10                0.01                  0.50       -0.62                0         -0.65                  0

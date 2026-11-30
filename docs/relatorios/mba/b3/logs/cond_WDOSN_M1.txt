@@ -1,0 +1,2 @@
+WDO$N M1: eventos 344691 (desc 206508/val 138183); niveis 150; saidas 30; preparo 43s
+   hipoteses 305,860; triagem 11719; ESTAVEIS (criterio do usuario) real = 799 (com FDR 464) | placebo media 710.5 max 1192  [628s]

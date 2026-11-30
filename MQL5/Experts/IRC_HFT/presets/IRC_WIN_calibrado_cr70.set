@@ -1,0 +1,7 @@
+; IRC HFT WIN v1.00 - calibrado em 14/11/2026 (WINZ26_R ticks reais, 21/10-11/11). Unica mudanca: pressao contraria minima 0,70.
+; ATENCAO: calibrado nos mesmos dias do teste (in-sample); fora da amostra so 2 dias. Tester/demo.
+InpEnableTrading=true
+InpAllowLiveAccount=false
+InpEnableContinuation=true
+InpMinCounterRatio=0.70
+InpUseStopLoss=false

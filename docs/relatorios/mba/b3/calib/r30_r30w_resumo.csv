@@ -1,0 +1,6 @@
+config,n_8dias,total_8dias,pior_dia_8,dias_pos_8,n_26,total_26,pior_trade_26
+"WIN v112 (1 pos), sem freio",712,2141.0,-75.0,7/8,12,-2061.0,-2182.5
+WIN freio: range de 30 min >= 2000,748,2375.0,-75.0,7/8,28,-357.0,-623.5
+WIN freio: range de 30 min >= 3000,712,2141.0,-75.0,7/8,136,299.0,-623.5
+WIN freio: range de 30 min >= 5000,712,2141.0,-75.0,7/8,53,-744.5,-1325.5
+WIN freio: range de 30 min >= 8000,712,2141.0,-75.0,7/8,84,-327.0,-1325.5

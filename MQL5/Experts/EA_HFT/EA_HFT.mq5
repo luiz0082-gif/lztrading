@@ -1,6 +1,14 @@
 //+------------------------------------------------------------------+
 //|                                                  EA_HFT_XAU.mq5  |
 //|                                                  versão 1.08     |
+//| v1.10: sessao em 2 JANELAS de hora do servidor (A 03-06 e B     |
+//|        08-11, escolhidas pelos CSV 09-20/out): so cria pendentes |
+//|        dentro delas. Nao fecha posicao no fim da janela.         |
+//| v1.09: nenhuma saida forcada LIGADA por padrao (SemProgresso,   |
+//|        InvalTend, PerdaFlutTot, TempoMax); invalidacao nao fecha|
+//|        mais posicao HF_CTR (fechava com 0 s); guarda de         |
+//|        AutoTrading desligado (2863 ORDER_FAIL 10027 em 5 h);    |
+//|        falhas de ordem logadas 1x/60 s por retcode.             |
 //| v1.08: precisão de tendência e menos posição "presa" (análise do |
 //|        CSV 09-16/out: 100% das perdas vieram de posições >120 s; |
 //|        174/264 entradas ocorreram com lado oposto aberto).       |
@@ -26,7 +34,7 @@
 //| podem exceder esses limites.                                     |
 //+------------------------------------------------------------------+
 #property copyright "EA HFT XAU"
-#property version   "1.08"
+#property version   "1.10"
 #property strict
 
 #include <Trade\Trade.mqh>
@@ -66,10 +74,10 @@ input group "=== RISCO: Anti-Lock (lados opostos) ==="
 input bool   InpVetaLock         = true;   // com posições BUY e SELL abertas ao mesmo tempo: cancela pendentes e não cria novas
 
 input group "=== SAIDA LOGICA (nao e Stop Loss) ==="
-input bool   InpUsarSemProgresso = true;   // fecha a posição que após N s ainda não está no lucro (descontado o piso)
+input bool   InpUsarSemProgresso = false;  // fecha a posição que após N s ainda não está no lucro (descontado o piso)
 input int    InpSemProgressoSeg  = 90;     // segundos
 input double InpSemProgressoMin  = 0.0;    // lucro mínimo em preço (USD/oz) exigido após N s; abaixo disso fecha
-input bool   InpUsarInvalTend    = true;   // fecha posição no prejuízo quando a tendência ativa virou CONTRA ela
+input bool   InpUsarInvalTend    = false;  // fecha posição no prejuízo quando a tendência ativa virou CONTRA ela
 input double InpInvalTendPerda   = 0.0;   // prejuízo mínimo em preço p/ acionar (0 = qualquer prejuízo)
 
 input group "=== Score ==="
@@ -97,9 +105,9 @@ input group "=== RISCO: Exposicao Aberta (sem SL) ==="
 input int    InpMaxPosicoes      = 3;      // máx. posições simultâneas (sem piramidagem além disto)
 input bool   InpUsarPerdaPos     = false;  // fecha a posição se o flutuante dela passar do limite
 input double InpPerdaPosUSD      = 5.0;    // USD por posição
-input bool   InpUsarPerdaFlutTot = true;   // fecha tudo e pausa se o flutuante total passar do limite
+input bool   InpUsarPerdaFlutTot = false;  // fecha tudo e pausa se o flutuante total passar do limite
 input double InpPerdaFlutTotUSD  = 10.0;   // USD total flutuante
-input bool   InpUsarTempoMax     = true;   // fecha posição aberta há mais que o limite
+input bool   InpUsarTempoMax     = false;  // fecha posição aberta há mais que o limite
 input int    InpTempoMaxMin      = 30;     // minutos
 input bool   InpCancelaOposta    = true;   // ao encher um lado, cancela pendentes do lado oposto
 input int    InpExpiraPendMin    = 15;     // expiração das pendentes (min); 0 = GTC
@@ -123,10 +131,13 @@ input int    InpCooldownTravaMin = 15;
 input group "=== Telemetria ==="
 input bool   InpLogCSV           = true;
 
-input group "=== Sessao ==="
-input bool   InpUsarSessao       = false;
-input int    InpSessaoIniHora    = 8;
-input int    InpSessaoFimHora    = 18;
+input group "=== Sessao (hora do SERVIDOR; janelas A e B) ==="
+input bool   InpUsarSessao       = true;   // liga o controle de janelas: so cria pendentes dentro delas (posicao aberta segue ate o TP)
+input int    InpSessaoIniHora    = 3;      // Janela A: inicio (hora cheia, inclusive 0..23)
+input int    InpSessaoFimHora    = 6;      // Janela A: fim (hora cheia, exclusive 0..24; ini > fim cruza a meia-noite)
+input bool   InpUsarSessaoB      = true;   // [true/false] Janela B ligada (08 a 11: secundaria, pouca amostra nos CSV)
+input int    InpSessaoBIniHora   = 8;      // Janela B: inicio (hora cheia, inclusive 0..23)
+input int    InpSessaoBFimHora   = 11;     // Janela B: fim (hora cheia, exclusive 0..24)
 
 input group "=== News ==="
 input bool   InpFiltroNews       = true;
@@ -331,7 +342,7 @@ void P_Draw(double spread_preco)
    // ===== Header =====
    color sc = EstadoCor(g_estado);
    P_Lbl("title", PX + 16, PY + 8, "HFT XAU", CLR_TEXT, 11, "Segoe UI Semibold");
-   P_Lbl("ver",   PX + PW - 66, PY + 11, "v1.08", CLR_MUTED, 8, "Consolas");
+   P_Lbl("ver",   PX + PW - 66, PY + 11, "v1.10", CLR_MUTED, 8, "Consolas");
    // status dot em duas camadas (efeito de glow sutil)
    P_Rect("dot_out", PX + PW - 26, PY + 14, 10, 10, CLR_BG_HDR, sc);
    P_Rect("dot_in",  PX + PW - 24, PY + 16,  6,  6, sc, sc);
@@ -391,8 +402,8 @@ void P_Draw(double spread_preco)
 
    color plClr = (g_pl_dia >= 0 ? CLR_GREEN : CLR_RED);
    string plStr = (g_pl_dia >= 0 ? "+" : "") + DoubleToString(g_pl_dia, 2) + " USD";
-   string metaStr = DoubleToString(InpMetaLucroDiaria, 0) + " / " +
-                    DoubleToString(InpPerdaMaxDiaria, 0);
+   string metaStr = (InpMetaLucroDiaria > 0 ? DoubleToString(InpMetaLucroDiaria, 0) : "OFF") + " / " +
+                    (InpPerdaMaxDiaria > 0 ? DoubleToString(InpPerdaMaxDiaria, 0) : "OFF");
 
    P_Row2(y,
       "Total", plStr, plClr,
@@ -418,6 +429,8 @@ void P_Clear()
 //==================================================================//
 int OnInit()
 {
+   string erro_sessao = ValidaSessao();
+   if(erro_sessao != "") { Print("[EA_HFT] ", erro_sessao); return INIT_FAILED; }
    trade.SetExpertMagicNumber(InpMagico);
    trade.SetDeviationInPoints(InpSlippage);
    trade.SetTypeFillingBySymbol(_Symbol);
@@ -458,7 +471,7 @@ int OnInit()
    P_Clear();
    P_Draw(sym.Ask() - sym.Bid());
 
-   PrintFormat("EA HFT XAU v1.08 OK |Ponto=%.5f Dig=%d TickVal=%.4f ValPonto=%.4f | ATRmed=%.5f | Score=%.3f Dir=%d",
+   PrintFormat("EA HFT XAU v1.10 OK |Ponto=%.5f Dig=%d TickVal=%.4f ValPonto=%.4f | ATRmed=%.5f | Score=%.3f Dir=%d",
                g_ponto, g_digitos, tick_val, g_valor_por_ponto,
                g_atr_med, g_score_ultimo, g_dir_ultimo);
    PrintFormat("PARAMS | Lote=%.2f MaxPos=%d PerdaPos=%s/%.2f PerdaFlutTot=%s/%.2f TempoMax=%s/%dmin Meta=%.2f PerdaDia=%.2f SL=%s/%.2f ExpiraPend=%dmin CancelaOposta=%s",
@@ -471,11 +484,11 @@ int OnInit()
    PrintFormat("TENDENCIA | janela=%d ERmin=%.2f PassoMinATR=%.2f DriftATR=%.2f CancelaOposta=%s",
                InpTendJanela, InpTendERMin, InpPassoMinATR, InpDriftRecenterATR,
                (InpCancelaOposta ? "ON" : "OFF"));
-   PrintFormat("v1.08 | TendExigeAtiva=%s ERmin=%.2f ERsai=%.2f VetaLock=%s SemProgresso=%s/%ds/%.2f InvalTend=%s/%.2f ativa=%s dir=%d er=%.3f",
+   PrintFormat("v1.09 | TendExigeAtiva=%s ERmin=%.2f ERsai=%.2f VetaLock=%s SemProgresso=%s/%ds/%.2f InvalTend=%s/%.2f ativa=%s dir=%d er=%.3f",
                (InpTendExigeAtiva ? "ON" : "OFF"), InpTendERMin, InpTendERSai, (InpVetaLock ? "ON" : "OFF"),
                (InpUsarSemProgresso ? "ON" : "OFF"), InpSemProgressoSeg, InpSemProgressoMin,
                (InpUsarInvalTend ? "ON" : "OFF"), InpInvalTendPerda, (g_tend_ativa ? "S" : "N"), g_dir_ultimo, g_tend_er);
-   LogEvento("INIT", 0, "", 0, 0, "v1.08");
+   LogEvento("INIT", 0, "", 0, 0, "v1.10");
    // inputs efetivos no CSV (a análise anterior não conseguia saber se TEMPO_MAX/PERDA_FLUT estavam ligados)
    LogEvento("PARAMS", 0, "", 0, InpLote,
              "lote=" + DoubleToString(InpLote, 2) + " maxpos=" + IntegerToString(InpMaxPosicoes) +
@@ -487,7 +500,9 @@ int OnInit()
              " ERmin=" + DoubleToString(InpTendERMin, 2) + " ERsai=" + DoubleToString(InpTendERSai, 2) +
              " exigeAtiva=" + (InpTendExigeAtiva ? "ON" : "OFF") + " vetaLock=" + (InpVetaLock ? "ON" : "OFF") +
              " semProg=" + (InpUsarSemProgresso ? "ON/" : "OFF/") + IntegerToString(InpSemProgressoSeg) + "s/" + DoubleToString(InpSemProgressoMin, 2) +
-             " invalTend=" + (InpUsarInvalTend ? "ON/" : "OFF/") + DoubleToString(InpInvalTendPerda, 2));
+             " invalTend=" + (InpUsarInvalTend ? "ON/" : "OFF/") + DoubleToString(InpInvalTendPerda, 2) +
+             " sessao=" + JanelasTexto());
+   PrintFormat("SESSAO | janelas=%s (hora do servidor; so impede pendentes novas, posicao aberta segue ate o TP)", JanelasTexto());
    return INIT_SUCCEEDED;
 }
 
@@ -695,6 +710,7 @@ void VerificarRiscoPosicoes()
 
          // tese invalidada: tendência ativa virou contra a posição e ela está no prejuízo
          if(InpUsarInvalTend && g_tend_ativa && lucro_p < 0 && -lucro_p >= InpInvalTendPerda &&
+            StringFind(PositionGetString(POSITION_COMMENT), "HF_CTR") != 0 &&      // CTR nasce contra a tendencia
             ((eh_buy && g_dir_ultimo < 0) || (!eh_buy && g_dir_ultimo > 0)))
          { FecharPosicao(tk, "INVAL_TEND"); continue; }
 
@@ -797,6 +813,8 @@ void OnTick()
    if(motivo == "" && InpUsarSessao && !PassouFiltroSessao()) motivo = "FORA_SESSAO";
    if(motivo == "" && InpTravaAtiva && TimeCurrent() < g_trava_ate)
    { g_estado = EST_PAUSA; motivo = "TRAVA_ATIVA"; }
+   if(motivo == "" && (!TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) || !MQLInfoInteger(MQL_TRADE_ALLOWED)))
+      motivo = "AUTOTRADING_OFF";
    if(motivo == "" && !PassouFiltroNews()) motivo = "NEWS_PAUSA";
    if(motivo == "" && spread_preco > InpSpreadMaxPreco) motivo = "SPREAD_ALTO";
    if(motivo == "" && g_n_pos >= InpMaxPosicoes) motivo = "MAX_POSICOES";
@@ -981,14 +999,42 @@ void CalcularSinal()
    }
 }
 
+//--- hora h em [ini, fim); ini > fim cruza a meia-noite; ini == fim = janela vazia
+bool HoraNaJanela(const int h, const int ini, const int fim)
+{
+   if(ini == fim) return false;
+   if(ini < fim) return (h >= ini && h < fim);
+   return (h >= ini || h < fim);
+}
+
 bool PassouFiltroSessao()
 {
    if(!InpUsarSessao) return true;
    MqlDateTime dt; TimeToStruct(TimeCurrent(), dt);
    int h = dt.hour;
-   if(InpSessaoIniHora <= InpSessaoFimHora)
-      return (h >= InpSessaoIniHora && h < InpSessaoFimHora);
-   return (h >= InpSessaoIniHora || h < InpSessaoFimHora);
+   if(HoraNaJanela(h, InpSessaoIniHora, InpSessaoFimHora)) return true;
+   if(InpUsarSessaoB && HoraNaJanela(h, InpSessaoBIniHora, InpSessaoBFimHora)) return true;
+   return false;
+}
+
+//--- texto das janelas para log
+string JanelasTexto()
+{
+   if(!InpUsarSessao) return "OFF";
+   string r = StringFormat("A %02d-%02d", InpSessaoIniHora, InpSessaoFimHora);
+   if(InpUsarSessaoB) r += StringFormat(", B %02d-%02d", InpSessaoBIniHora, InpSessaoBFimHora);
+   return r + " servidor";
+}
+
+//--- valida as janelas; "" = ok
+string ValidaSessao()
+{
+   if(!InpUsarSessao) return "";
+   if(InpSessaoIniHora < 0 || InpSessaoIniHora > 23 || InpSessaoFimHora < 0 || InpSessaoFimHora > 24 || InpSessaoIniHora == InpSessaoFimHora)
+      return "janela A: inicio 0..23, fim 0..24 e inicio diferente do fim";
+   if(InpUsarSessaoB && (InpSessaoBIniHora < 0 || InpSessaoBIniHora > 23 || InpSessaoBFimHora < 0 || InpSessaoBFimHora > 24 || InpSessaoBIniHora == InpSessaoBFimHora))
+      return "janela B: inicio 0..23, fim 0..24 e inicio diferente do fim";
+   return "";
 }
 
 bool PassouFiltroNews()
@@ -1056,6 +1102,20 @@ bool NivelPertoDePosicao(ENUM_ORDER_TYPE tipo_stop, double preco, double passo)
       if(MathAbs(preco - PositionGetDouble(POSITION_PRICE_OPEN)) < passo) return true;
    }
    return false;
+}
+
+//+------------------------------------------------------------------+
+//| Falhas de ordem: registra 1x por 60 s por retcode (antes: ate     |
+//| 570 linhas/min com AutoTrading desligado)                         |
+//+------------------------------------------------------------------+
+datetime g_falha_log_t = 0;
+int      g_falha_log_ret = 0;
+bool DeveLogarFalha(const int ret)
+{
+   datetime n = TimeCurrent();
+   if(ret == g_falha_log_ret && n - g_falha_log_t < 60) return false;
+   g_falha_log_ret = ret; g_falha_log_t = n;
+   return true;
 }
 
 //+------------------------------------------------------------------+
@@ -1162,10 +1222,13 @@ void GerenciarPendentes(double mid, double spread_pontos)
       if(!trade.OrderOpen(_Symbol, tipo_fav, InpLote, 0.0, preco, 0.0, 0.0,
                           tipo_exp, expira, "HF_FAV_" + IntegerToString(k+1)))
       {
-         PrintFormat("Falha FAV k=%d preco=%.5f ret=%d %s",
-                     k, preco, trade.ResultRetcode(), trade.ResultRetcodeDescription());
-         LogEvento("ORDER_FAIL", 0, EnumToString(tipo_fav), preco, InpLote,
-                   "FAV k=" + IntegerToString(k) + " ret=" + IntegerToString(trade.ResultRetcode()));
+         if(DeveLogarFalha((int)trade.ResultRetcode()))
+         {
+            PrintFormat("Falha FAV k=%d preco=%.5f ret=%d %s",
+                        k, preco, trade.ResultRetcode(), trade.ResultRetcodeDescription());
+            LogEvento("ORDER_FAIL", 0, EnumToString(tipo_fav), preco, InpLote,
+                      "FAV k=" + IntegerToString(k) + " ret=" + IntegerToString(trade.ResultRetcode()));
+         }
       }
       else
          LogEvento("ORDER_SENT", trade.ResultOrder(), EnumToString(tipo_fav), preco, InpLote,
@@ -1186,10 +1249,13 @@ void GerenciarPendentes(double mid, double spread_pontos)
       if(!trade.OrderOpen(_Symbol, tipo_ctr, InpLote, 0.0, preco, 0.0, 0.0,
                           tipo_exp, expira, "HF_CTR_" + IntegerToString(k+1)))
       {
-         PrintFormat("Falha CTR k=%d preco=%.5f ret=%d %s",
-                     k, preco, trade.ResultRetcode(), trade.ResultRetcodeDescription());
-         LogEvento("ORDER_FAIL", 0, EnumToString(tipo_ctr), preco, InpLote,
-                   "CTR k=" + IntegerToString(k) + " ret=" + IntegerToString(trade.ResultRetcode()));
+         if(DeveLogarFalha((int)trade.ResultRetcode()))
+         {
+            PrintFormat("Falha CTR k=%d preco=%.5f ret=%d %s",
+                        k, preco, trade.ResultRetcode(), trade.ResultRetcodeDescription());
+            LogEvento("ORDER_FAIL", 0, EnumToString(tipo_ctr), preco, InpLote,
+                      "CTR k=" + IntegerToString(k) + " ret=" + IntegerToString(trade.ResultRetcode()));
+         }
       }
       else
          LogEvento("ORDER_SENT", trade.ResultOrder(), EnumToString(tipo_ctr), preco, InpLote,

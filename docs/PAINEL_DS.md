@@ -46,3 +46,6 @@ Primeiro uso: `VEGAR` (`Vegar_Panel.mqh`). Arquivo continua ASCII-only.
 Tokens novos: `LZ_SELL` (vendedor, laranja), `LZ_FONT_HEAD` (Bahnschrift SemiBold; o Windows substitui se faltar), `LZ_Mix(a,b,alpha)` para tons apagados de borda/fundo.
 
 Limites: não validado visualmente em gráfico real; escala e opacidade respeitam os inputs `InpEscalaPainelPct` / `InpOpacidadePainelPercent` do Vegar.
+
+## Modelos laterais M1/M2
+Painéis laterais com lucro líquido dia/semana/mês/ano, win/loss, pausar e fechar tudo: ver `docs/PAINEL_M1_M2.md` (`LZPanelM1.mqh`, `LZPanelM2.mqh`).

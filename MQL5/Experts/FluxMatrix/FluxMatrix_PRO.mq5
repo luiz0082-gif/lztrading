@@ -2981,7 +2981,7 @@ bool PreflightOrder(ENUM_ORDER_TYPE type,double volume,double price,string &reas
    volume=NormalizeVolume(volume);
    double minLot=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MIN),maxLot=SymbolInfoDouble(_Symbol,SYMBOL_VOLUME_MAX);
    if(volume<minLot || (maxLot>0.0 && volume>maxLot)) { reason="INVALID_VOLUME"; return false; }
-   if(InpMaxBasketVolume>0.0 && gBasket.totalVolume+volume>InpMaxBasketVolume) { reason="MAX_BASKET_VOLUME"; return false; }
+   if(InpMaxBasketVolume>0.0 && gBasket.totalVolume+volume>InpMaxBasketVolume+1e-9) { reason="MAX_BASKET_VOLUME"; return false; }
 
    double marginNew=0.0;
    if(!OrderCalcMargin(type,_Symbol,volume,price,marginNew)) { reason="ORDER_CALC_MARGIN_FAILED"; return false; }

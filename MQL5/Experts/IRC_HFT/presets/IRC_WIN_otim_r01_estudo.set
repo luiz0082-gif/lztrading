@@ -1,0 +1,24 @@
+; IRC HFT WIN - otimizacao genetica OPT1 (21/10-04/11), passe 4243. ESTUDO: cauda de perda de ate -R$360 por operacao sem SL.
+InpEnableTrading=true
+InpAllowLiveAccount=false
+InpUseStopLoss=false
+InpEnableContinuation=false
+InpImpulseWindowMs=300
+InpMinImpulseDisplacementTicks=4
+InpMinImpulsePathTicks=8
+InpMinImpulseVelocityTicksPerSecond=10
+InpMinRelativeVelocity=1.0
+InpMinDirectionalEfficiency=0.3
+InpMaxImpulseTicks=40
+InpPauseMinMs=100
+InpPauseMaxMs=800
+InpMinRetracementTicks=1
+InpMinCounterRatio=0.70
+InpMinCounterEvents=4
+InpMinCounterVelocityTicksPerSecond=2
+InpContinuationWindowMs=4500
+InpTrailActivationTicks=12
+InpGivebackTicks=3
+InpProfitStallMs=750
+InpMinProfitToCloseTicks=3
+InpUseCounterPressureExit=false

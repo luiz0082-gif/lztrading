@@ -1,0 +1,69 @@
+C:\Users\luiz_\OneDrive\Área de Trabalho Luiz\EA & INDICADOR\EA MT5\lztrading\tools\mba\mba_b3_sustenta.py:108: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  rho, pr = stats.spearmanr(X[fe], X.brl, nan_policy='omit')
+C:\Users\luiz_\OneDrive\Área de Trabalho Luiz\EA & INDICADOR\EA MT5\lztrading\tools\mba\mba_b3_sustenta.py:108: ConstantInputWarning: An input array is constant; the correlation coefficient is not defined.
+  rho, pr = stats.spearmanr(X[fe], X.brl, nan_policy='omit')
+WINZ26 WIN so TP+recuo: 400 trades; entrada errada (MAE >= 60.0 pts): 38.0% ; features 53
+limiar da permutacao (95%) para o maior |AUC-0,5| entre 53 features: 0.119
+                       feature   n  auc_bad     p  q_bh  auc_desc  auc_valid  p_valid  spearman_brl             sentido  sustenta
+              pos_no_range_dia 400    0.450 0.096 0.988     0.447      0.445    0.298         0.114 maior => menos erro     False
+          deriva_5m_na_direcao 400    0.546 0.121 0.988     0.559      0.516    0.757         0.005  maior => mais erro     False
+fora_range_abertura_na_direcao 400    0.530 0.152 0.988     0.519      0.554    0.067         0.033  maior => mais erro     False
+                  room_max_ant 196    0.444 0.194 0.988     0.421      0.480    0.793        -0.105 maior => menos erro     False
+                       impulso 400    0.535 0.231 0.988     0.529      0.549    0.337        -0.086  maior => mais erro     False
+                        spread 400    0.519 0.237 0.988     0.512      0.533    0.227        -0.053  maior => mais erro     False
+                  room_min_ant 166    0.446 0.241 0.988     0.414      0.490    0.903        -0.009 maior => menos erro     False
+                      range_5m 400    0.535 0.243 0.988     0.529      0.582    0.121         0.021  maior => mais erro     False
+            dist_pivo_m5_atras 351    0.535 0.276 0.988     0.521      0.570    0.199         0.040  maior => mais erro     False
+      dist_fech_ant_na_direcao 362    0.530 0.345 0.988     0.544      0.518    0.737         0.096  maior => mais erro     False
+           fluxo_1s_na_direcao 400    0.474 0.374 0.988     0.463      0.496    0.945        -0.019 maior => menos erro     False
+                  room_redondo 400    0.524 0.420 0.988     0.527      0.520    0.704         0.014  maior => mais erro     False
+         dentro_range_abertura 400    0.480 0.421 0.988     0.491      0.457    0.217         0.004 maior => menos erro     False
+        room_pivo_m15_a_frente 299    0.527 0.426 0.988     0.535      0.514    0.801        -0.021  maior => mais erro     False
+       n_zonas_opostas_frescas 400    0.516 0.460 0.988     0.498      0.565    0.113        -0.050  maior => mais erro     False
+                     ticks_60s 400    0.521 0.483 0.988     0.523      0.528    0.598         0.010  maior => mais erro     False
+           room_range_abertura 400    0.479 0.491 0.988     0.496      0.421    0.135        -0.067 maior => menos erro     False
+          twap_dist_na_direcao 400    0.520 0.508 0.988     0.511      0.541    0.436         0.112  maior => mais erro     False
+
+TAXA DE ENTRADA ERRADA POR TERCIL (top 8 por p)
+pos_no_range_dia
+                    n   erro   brl  faixa_lo  faixa_hi
+pos_no_range_dia                                      
+baixo             134  42.54 -1.22      0.00      0.45
+medio             133  35.34  4.35      0.45      0.80
+alto              133  36.09  3.42      0.81      1.10
+deriva_5m_na_direcao
+                        n   erro   brl  faixa_lo  faixa_hi
+deriva_5m_na_direcao                                      
+baixo                 134  35.82  3.20   -1180.0      60.0
+medio                 133  34.59  2.08      60.0     275.0
+alto                  133  43.61  1.24     275.0    1255.0
+room_max_ant
+               n   erro   brl  faixa_lo  faixa_hi
+room_max_ant                                     
+baixo         66  40.91  2.05   -1440.0      50.0
+medio         65  35.38  1.95      50.0    2075.0
+alto          65  29.23  3.04    2075.0    5235.0
+impulso
+           n   erro   brl  faixa_lo  faixa_hi
+impulso                                      
+baixo    134  36.57  5.82      50.0      55.0
+medio    133  36.09 -0.23      55.0      60.0
+alto     133  41.35  0.91      60.0     240.0
+spread
+          n   erro   brl  faixa_lo  faixa_hi
+spread                                      
+baixo   134  39.55  2.99       5.0       5.0
+medio   133  35.34  1.99       5.0       5.0
+alto    133  39.10  1.55       5.0      50.0
+room_min_ant
+               n   erro   brl  faixa_lo  faixa_hi
+room_min_ant                                     
+baixo         56  44.64  0.68   -1810.0    1245.0
+medio         55  43.64  4.35    1250.0    2680.0
+alto          55  36.36  1.12    2695.0    4635.0
+range_5m
+            n   erro   brl  faixa_lo  faixa_hi
+range_5m                                      
+baixo     134  34.33  2.83      50.0     355.0
+medio     133  37.59  1.05     355.0     580.0
+alto      133  42.11  2.65     580.0    1300.0

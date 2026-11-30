@@ -33,5 +33,5 @@ G = O.groupby('h').agg(n=('hit', 'size'), hit8h=('hit', 'mean'), t_med=('min', '
 for c in ('p_1m', 'p_5m', 'p_30m', 'p_120m'): G[c] = 100 * G[c] / G.n
 G['hit8h'] *= 100
 G['preso_2h'] = 100 - G.p_120m
-G.to_csv('docs/relatorios/mba/xau_horarios/hftretail_fit_horas.csv')
+G.to_csv('docs/relatorios/mba/xau_horarios/hftretail_fit_horas.csv' if int(TP) == 70 else f'docs/relatorios/mba/xau_horarios/hftretail_fit_horas_tp{int(TP)}.csv')
 pd.set_option('display.width', 250); print(f'TP {TP:.0f} pts | spread {SP} | entradas {len(O)}'); print(G.round(1).to_string())

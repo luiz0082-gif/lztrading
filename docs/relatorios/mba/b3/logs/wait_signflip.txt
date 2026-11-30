@@ -1,0 +1,8 @@
+espera 1d COMPRA alvo 200: real      0.6 | flip de sinais (media de 6)    -13.8
+espera 1d COMPRA alvo 500: real     13.7 | flip de sinais (media de 6)    -23.6
+espera 1d VENDA  alvo 200: real    -48.3 | flip de sinais (media de 6)    -41.2
+espera 1d VENDA  alvo 500: real    -65.5 | flip de sinais (media de 6)    -53.5
+espera 5d COMPRA alvo 200: real      8.7 | flip de sinais (media de 6)    -15.2
+espera 5d COMPRA alvo 500: real     49.6 | flip de sinais (media de 6)    -35.1
+espera 5d VENDA  alvo 200: real    -75.4 | flip de sinais (media de 6)    -52.4
+espera 5d VENDA  alvo 500: real   -105.8 | flip de sinais (media de 6)   -100.3

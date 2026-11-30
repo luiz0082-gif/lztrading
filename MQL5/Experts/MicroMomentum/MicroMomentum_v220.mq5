@@ -840,8 +840,8 @@ bool SendMarket(const int dir, const double vol, const SSig &s)
       if(use_stops) BuildStops(dir, price, vol, sl, tp);
 
       ulong t0 = GetMicrosecondCount();
-      bool sent = (dir > 0) ? m_trade.Buy(vol, _Symbol, price, sl, tp, "MMX_BUY")
-                            : m_trade.Sell(vol, _Symbol, price, sl, tp, "MMX_SELL");
+      bool sent = (dir > 0) ? m_trade.Buy(vol, _Symbol, price, sl, tp, "MM220 ENT BUY")
+                            : m_trade.Sell(vol, _Symbol, price, sl, tp, "MM220 ENT SELL");
       ulong lat = GetMicrosecondCount() - t0;
       uint  rc  = m_trade.ResultRetcode();
       bool  done = (rc == TRADE_RETCODE_DONE || rc == TRADE_RETCODE_DONE_PARTIAL || rc == TRADE_RETCODE_PLACED);

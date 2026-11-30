@@ -1,0 +1,9 @@
+PLACEBO (ordem dos dias embaralhada, 20x) - resultado liquido medio por trade, REAL vs PLACEBO(media, desvio):
+  espera 1d COMPRA alvo 3: real     -0.9 | placebo     -1.2 +-    0.2  (z=  2.0)
+  espera 1d COMPRA alvo 10: real     -1.6 | placebo     -1.7 +-    0.3  (z=  0.6)
+  espera 1d VENDA  alvo 3: real     -1.0 | placebo     -1.1 +-    0.2  (z=  0.5)
+  espera 1d VENDA  alvo 10: real     -1.1 | placebo     -1.4 +-    0.4  (z=  0.7)
+  espera 5d COMPRA alvo 3: real     -1.0 | placebo     -1.3 +-    0.4  (z=  0.8)
+  espera 5d COMPRA alvo 10: real     -2.2 | placebo     -2.0 +-    1.0  (z= -0.2)
+  espera 5d VENDA  alvo 3: real     -0.3 | placebo     -1.0 +-    0.3  (z=  2.0)
+  espera 5d VENDA  alvo 10: real      1.0 | placebo     -1.1 +-    0.6  (z=  3.4)

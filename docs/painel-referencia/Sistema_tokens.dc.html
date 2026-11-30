@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LZ Panel Sistema</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1180px; box-sizing: border-box; padding: 56px; background: #07090D; color: #E8E6DF; font-family: Bahnschrift, 'Segoe UI', system-ui, sans-serif; display: flex; flex-direction: column; gap: 40px">
+
+  <div>
+    <div style="font-size: 11px; letter-spacing: 0.2em; color: #D4AF6A">LZ TRADING · PADRÃO DO PROJETO</div>
+    <h1 style="margin: 8px 0 0; font-size: 40px; font-weight: 700; letter-spacing: 0.04em; color: #F4F1E8">LZ Panel — sistema visual</h1>
+    <p style="margin: 10px 0 0; max-width: 820px; font-size: 15px; line-height: 1.5; color: #A3AAB6">Preto profundo, ouro como assinatura, ciano-verde para ganho e coral para perda. Tudo plano e retangular: o que aqui está desenhado se reproduz com objetos nativos do MetaTrader, sem imagens, gradientes ou transparência.</p>
+  </div>
+
+  <!-- cores -->
+  <div>
+    <div style="font-size: 11px; letter-spacing: 0.18em; color: #D4AF6A; margin-bottom: 14px">01 · CORES (TOKENS)</div>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{colors}}" as="c" hint-placeholder-count="12">
+        <div style="border: 1px solid #1B212B; background: #0B0F15">
+          <div style="height: 56px; background: {{c.hex}}"></div>
+          <div style="padding: 8px 10px">
+            <div style="font-size: 12px; font-weight: 700; color: #F4F1E8">{{c.name}}</div>
+            <div style="font-family: Consolas, monospace; font-size: 11px; color: #A3AAB6">{{c.hex}} · {{c.mql}}</div>
+            <div style="font-size: 11px; color: #8B93A1; margin-top: 2px">{{c.use}}</div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px">
+    <!-- tipografia -->
+    <div>
+      <div style="font-size: 11px; letter-spacing: 0.18em; color: #D4AF6A; margin-bottom: 14px">02 · TIPOGRAFIA</div>
+      <div style="border: 1px solid #1B212B; background: #0B0F15">
+        <sc-for list="{{types}}" as="t" hint-placeholder-count="5">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #141A22">
+            <span style="font-family: {{t.family}}; font-size: {{t.size}}px; font-weight: 700; color: #F4F1E8; letter-spacing: {{t.ls}}">{{t.sample}}</span>
+            <span style="font-size: 11px; color: #8B93A1; text-align: right; flex-shrink: 0">{{t.spec}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <p style="margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #8B93A1">Fontes seguras no Windows/MT5: <span style="font-family: Consolas, monospace; color: #A3AAB6">Bahnschrift</span> (rótulos e títulos, com <span style="font-family: Consolas, monospace; color: #A3AAB6">Segoe UI</span> de reserva) e <span style="font-family: Consolas, monospace; color: #A3AAB6">Consolas</span> para números, que mantém as colunas alinhadas.</p>
+    </div>
+
+    <!-- grade e espaço -->
+    <div>
+      <div style="font-size: 11px; letter-spacing: 0.18em; color: #D4AF6A; margin-bottom: 14px">03 · GRADE E ESPAÇO</div>
+      <div style="border: 1px solid #1B212B; background: #0B0F15; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{specs}}" as="s" hint-placeholder-count="6">
+          <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; border-bottom: 1px solid #141A22; padding-bottom: 8px">
+            <span style="color: #A3AAB6">{{s.k}}</span>
+            <span style="font-family: Consolas, monospace; color: #F4F1E8; text-align: right">{{s.v}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- componentes -->
+  <div>
+    <div style="font-size: 11px; letter-spacing: 0.18em; color: #D4AF6A; margin-bottom: 14px">04 · COMPONENTES</div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+      <div style="border: 1px solid #1B212B; background: #0B0F15; padding: 14px">
+        <div style="font-size: 10px; letter-spacing: 0.16em; color: #8B93A1; margin-bottom: 10px">KPI HERÓI</div>
+        <div style="font-size: 10px; letter-spacing: 0.16em; color: #D4AF6A">LUCRO DO DIA</div>
+        <div style="font-family: Consolas, monospace; font-size: 30px; font-weight: 700; color: #4FE3C1">+R$ 1.284,50</div>
+        <div style="font-size: 11px; color: #8B93A1; margin-top: 8px">Rótulo ouro 10 px · valor 30–34 px · cor pelo sinal</div>
+      </div>
+      <div style="border: 1px solid #1B212B; background: #0B0F15; padding: 14px">
+        <div style="font-size: 10px; letter-spacing: 0.16em; color: #8B93A1; margin-bottom: 10px">KPI SECUNDÁRIO</div>
+        <div style="font-size: 10px; letter-spacing: 0.16em; color: #8B93A1">SEMANA</div>
+        <div style="font-family: Consolas, monospace; font-size: 14px; font-weight: 700; color: #4FE3C1">+R$ 4.210,80</div>
+        <div style="font-size: 10px; letter-spacing: 0.16em; color: #8B93A1; margin-top: 10px">ASSERTIVIDADE</div>
+        <div style="display: flex; height: 8px; margin-top: 6px; background: #1B212B"><div style="width: 71.4%; background: #4FE3C1"></div><div style="width: 28.6%; background: #FF6B81"></div></div>
+      </div>
+      <div style="border: 1px solid #1B212B; background: #0B0F15; padding: 14px">
+        <div style="font-size: 10px; letter-spacing: 0.16em; color: #8B93A1; margin-bottom: 10px">BOTÕES · 44 px</div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="height: 40px; border: 1px solid #D4AF6A; color: #D4AF6A; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; letter-spacing: 0.1em">PAUSAR · neutro</div>
+          <div style="height: 40px; border: 1px solid #FF6B81; color: #FF6B81; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; letter-spacing: 0.1em">FECHAR TUDO · perigo</div>
+        </div>
+      </div>
+      <div style="border: 1px solid #1B212B; background: #0B0F15; padding: 14px">
+        <div style="font-size: 10px; letter-spacing: 0.16em; color: #8B93A1; margin-bottom: 10px">ESTADO</div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 8px"><div style="width: 8px; height: 8px; background: #4FE3C1"></div><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: #4FE3C1">ATIVO</span></div>
+          <div style="display: flex; align-items: center; gap: 8px"><div style="width: 8px; height: 8px; background: #F0B64A"></div><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: #F0B64A">PAUSADO / BLOQUEADO</span></div>
+          <div style="display: flex; align-items: center; gap: 8px"><div style="width: 8px; height: 8px; background: #FF6B81"></div><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.14em; color: #FF6B81">FALHA CRÍTICA</span></div>
+          <div style="font-size: 11px; color: #8B93A1">Sempre com linha de motivo abaixo.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- mapa MQL5 -->
+  <div>
+    <div style="font-size: 11px; letter-spacing: 0.18em; color: #D4AF6A; margin-bottom: 14px">05 · MAPA PARA MQL5 (PRÓXIMO PASSO)</div>
+    <div style="border: 1px solid #1B212B; background: #0B0F15">
+      <sc-for list="{{mapping}}" as="m" hint-placeholder-count="6">
+        <div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 280px; gap: 16px; padding: 10px 14px; border-bottom: 1px solid #141A22; font-size: 13px">
+          <span style="color: #F4F1E8; font-weight: 700">{{m.elem}}</span>
+          <span style="color: #A3AAB6">{{m.how}}</span>
+          <span style="font-family: Consolas, monospace; font-size: 12px; color: #D4AF6A">{{m.obj}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      colors: [
+        { name: 'Fundo do gráfico', hex: '#05070A', mql: 'C\'5,7,10\'', use: 'chart background' },
+        { name: 'Painel', hex: '#0B0F15', mql: 'C\'11,15,21\'', use: 'corpo do painel' },
+        { name: 'Faixa', hex: '#0F141B', mql: 'C\'15,20,27\'', use: 'status e ações' },
+        { name: 'Linha fina', hex: '#1B212B', mql: 'C\'27,33,43\'', use: 'divisores 1 px' },
+        { name: 'Ouro', hex: '#D4AF6A', mql: 'C\'212,175,106\'', use: 'assinatura, rótulos' },
+        { name: 'Ouro claro', hex: '#F0D28A', mql: 'C\'240,210,138\'', use: 'foco e destaque' },
+        { name: 'Ganho', hex: '#4FE3C1', mql: 'C\'79,227,193\'', use: 'lucro, win, ativo' },
+        { name: 'Perda', hex: '#FF6B81', mql: 'C\'255,107,129\'', use: 'prejuízo, loss, fechar' },
+        { name: 'Alerta', hex: '#F0B64A', mql: 'C\'240,182,74\'', use: 'pausa, bloqueio' },
+        { name: 'Texto', hex: '#E8E6DF', mql: 'C\'232,230,223\'', use: 'valores neutros' },
+        { name: 'Texto forte', hex: '#F4F1E8', mql: 'C\'244,241,232\'', use: 'títulos, relógio' },
+        { name: 'Texto apagado', hex: '#8B93A1', mql: 'C\'139,147,161\'', use: 'rótulos secundários' }
+      ],
+      types: [
+        { sample: 'LUCRO DO DIA', family: 'Consolas, monospace', size: 30, ls: '0', spec: 'Consolas 34 · Bold' },
+        { sample: 'LZ SCALPER', family: "Bahnschrift, 'Segoe UI', sans-serif", size: 16, ls: '0.12em', spec: 'Bahnschrift 14 · Bold · +120' },
+        { sample: '+R$ 4.210,80', family: 'Consolas, monospace', size: 15, ls: '0', spec: 'Consolas 13 · Bold' },
+        { sample: 'ASSERTIVIDADE', family: "Bahnschrift, 'Segoe UI', sans-serif", size: 11, ls: '0.16em', spec: 'Bahnschrift 10 · caixa alta · +160' },
+        { sample: 'Spread 5 pts', family: "Bahnschrift, 'Segoe UI', sans-serif", size: 13, ls: '0', spec: 'Bahnschrift 12 · Regular' }
+      ],
+      specs: [
+        { k: 'Largura do painel', v: '340 px (compacto 300 · largo 380)' },
+        { k: 'Ancoragem', v: 'canto superior esquerdo, margem 16 px' },
+        { k: 'Padding interno', v: '14 px horizontal · 12 px vertical' },
+        { k: 'Divisores', v: '1 px · #1B212B' },
+        { k: 'Cantos', v: 'retos (MT5 não arredonda)' },
+        { k: 'Altura minimizado', v: '≈ 96 px (cabeçalho + status + dia)' },
+        { k: 'Escala de espaço', v: '4 · 8 · 12 · 14 · 16 px' }
+      ],
+      mapping: [
+        { elem: 'Fundo e bordas', how: 'Retângulo por seção, borda de 1 px na cor do divisor', obj: 'OBJ_RECTANGLE_LABEL' },
+        { elem: 'Rótulos e valores', how: 'Texto atualizado só quando o valor muda; cor definida pelo sinal', obj: 'OBJ_LABEL' },
+        { elem: 'Barra de assertividade', how: 'Dois retângulos cuja largura é proporcional ao acerto', obj: 'OBJ_RECTANGLE_LABEL ×2' },
+        { elem: 'Pausar · Fechar tudo', how: 'Botões 44 px; fechar pede segunda confirmação no próprio painel', obj: 'OBJ_BUTTON' },
+        { elem: 'Minimizar / maximizar', how: 'Oculta o corpo e mantém o cabeçalho; estado guardado em variável global', obj: 'OBJ_BUTTON + ObjectSetInteger' },
+        { elem: 'Lucro líquido do dia/semana/mês/ano', how: 'Soma de deals fechados (lucro + comissão + swap) por magic e símbolo, sem flutuante', obj: 'HistorySelect + HistoryDealGet*' },
+        { elem: 'Horário da corretora', how: 'TimeCurrent() no OnTimer de 1 s, com fuso do servidor no rótulo', obj: 'OnTimer + OBJ_LABEL' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

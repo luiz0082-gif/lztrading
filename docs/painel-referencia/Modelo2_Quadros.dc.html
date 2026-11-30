@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LZ Panel Modelo 02</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 780px; overflow: hidden; background: #0A0B10; font-family: 'Segoe UI', system-ui, sans-serif; color: #ECEEF5">
+
+  <!-- gráfico de fundo -->
+  <div style="position: absolute; left: 452px; top: 0; right: 0; bottom: 0">
+    <div style="position: absolute; left: 0; right: 0; top: 160px; height: 1px; background: #14161E"></div>
+    <div style="position: absolute; left: 0; right: 0; top: 340px; height: 1px; background: #14161E"></div>
+    <div style="position: absolute; left: 0; right: 0; top: 520px; height: 1px; background: #14161E"></div>
+    <sc-for list="{{candles}}" as="c" hint-placeholder-count="10">
+      <div style="position: absolute; left: {{c.x}}px; top: {{c.wickTop}}px; width: 1px; height: {{c.wickH}}px; background: {{c.color}}; opacity: 0.5"></div>
+      <div style="position: absolute; left: {{c.bx}}px; top: {{c.top}}px; width: 7px; height: {{c.h}}px; background: {{c.color}}; opacity: 0.5"></div>
+    </sc-for>
+    <div style="position: absolute; right: 12px; top: 12px; font-family: Consolas, monospace; font-size: 12px; color: #596072">WINZ26 · M5</div>
+  </div>
+
+  <!-- PAINEL EM QUADROS -->
+  <div style="position: absolute; left: 16px; top: 16px; width: 420px; background: #12141C; padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+
+    <!-- topo -->
+    <div style="display: flex; align-items: center; gap: 10px">
+      <div style="width: 34px; height: 34px; background: {{accent}}; color: #0A0B10; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; flex-shrink: 0">LZ</div>
+      <div style="flex-grow: 1; min-width: 0">
+        <div style="font-size: 15px; font-weight: 700; color: #FFFFFF">LZ Scalper</div>
+        <div style="font-size: 11px; color: #9096A8; font-family: Consolas, monospace">v1.00 · magic 20260101</div>
+      </div>
+      <div style="height: 28px; padding: 0 12px; background: {{stateBg}}; color: {{stateFg}}; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; display: flex; align-items: center">{{stateLabel}}</div>
+      <button type="button" onClick="{{toggleMin}}" aria-label="{{minLabel}}" style="width: 34px; height: 34px; background: #1C1F2A; border: 0; color: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0">
+        <sc-if value="{{notMin}}" hint-placeholder-val="{{ true }}">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7 H12"/></svg>
+        </sc-if>
+        <sc-if value="{{isMin}}" hint-placeholder-val="{{ false }}">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7 H12 M7 2 V12"/></svg>
+        </sc-if>
+      </button>
+    </div>
+
+    <!-- minimizado -->
+    <sc-if value="{{isMin}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: #1A1D28">
+        <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #9096A8">DIA LÍQUIDO</span>
+        <span style="font-family: Consolas, monospace; font-size: 22px; font-weight: 700; color: {{dayColor}}">{{dayValue}}</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{notMin}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+
+        <!-- herói -->
+        <div style="display: flex; gap: 12px; padding: 14px; background: #1A1D28; align-items: stretch">
+          <div style="flex-grow: 1; min-width: 0">
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #9096A8">DIA · LÍQUIDO REALIZADO</div>
+            <div style="font-family: Consolas, monospace; font-size: 34px; font-weight: 700; color: {{dayColor}}; margin-top: 6px; letter-spacing: -0.02em">{{dayValue}}</div>
+          </div>
+          <div style="display: flex; align-items: flex-end; gap: 3px; height: 62px; flex-shrink: 0" aria-label="Resultado diário dos últimos 14 dias" role="img">
+            <sc-for list="{{spark}}" as="b" hint-placeholder-count="14">
+              <div style="width: 7px; height: {{b.h}}px; background: {{b.color}}"></div>
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- semana / mês / ano -->
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{periods}}" as="p" hint-placeholder-count="3">
+            <div style="background: #1A1D28; padding: 10px 12px; border-top: 2px solid {{p.color}}">
+              <div style="font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: #9096A8">{{p.label}}</div>
+              <div style="font-family: Consolas, monospace; font-size: 13px; font-weight: 700; color: {{p.color}}; margin-top: 4px">{{p.value}}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <!-- assertividade + win/loss -->
+        <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px">
+          <div style="background: #1A1D28; padding: 12px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline">
+              <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: #9096A8">ASSERTIVIDADE</span>
+              <span style="font-family: Consolas, monospace; font-size: 22px; font-weight: 700; color: #FFFFFF">71,4%</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; margin-top: 10px" aria-label="Últimas 20 operações" role="img">
+              <sc-for list="{{ticks}}" as="t" hint-placeholder-count="20">
+                <div style="height: 10px; background: {{t.color}}"></div>
+              </sc-for>
+            </div>
+            <div style="font-size: 10px; color: #9096A8; margin-top: 6px">Últimas 20 operações</div>
+          </div>
+          <div style="background: #1A1D28; padding: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: center">
+            <div><div style="font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: #9096A8">WIN</div><div style="font-family: Consolas, monospace; font-size: 26px; font-weight: 700; color: #C6F25B">25</div></div>
+            <div><div style="font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: #9096A8">LOSS</div><div style="font-family: Consolas, monospace; font-size: 26px; font-weight: 700; color: #FF4D8D">10</div></div>
+          </div>
+        </div>
+
+        <!-- relógio + flutuante -->
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <div style="background: #1A1D28; padding: 10px 12px">
+            <div style="font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: #9096A8">HORÁRIO DA CORRETORA</div>
+            <div style="font-family: Consolas, monospace; font-size: 20px; font-weight: 700; color: #FFFFFF; margin-top: 2px">{{clock}}</div>
+            <div style="font-size: 10px; color: #9096A8">Servidor · ter 17/11</div>
+          </div>
+          <div style="background: #1A1D28; padding: 10px 12px">
+            <div style="font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: #9096A8">FLUTUANTE (À PARTE)</div>
+            <div style="font-family: Consolas, monospace; font-size: 20px; font-weight: 700; color: {{floatColor}}; margin-top: 2px">{{floatValue}}</div>
+            <div style="font-size: 10px; color: #9096A8">Não entra no lucro do dia</div>
+          </div>
+        </div>
+
+        <!-- módulo do EA em mini-quadros -->
+        <div>
+          <div style="font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: {{accent}}; margin: 4px 0 6px">{{moduleTitle}}</div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+              <div style="background: #1A1D28; padding: 8px 10px">
+                <div style="font-size: 10px; color: #9096A8">{{r.k}}</div>
+                <div style="font-family: Consolas, monospace; font-size: 12px; font-weight: 700; color: {{r.color}}; margin-top: 2px">{{r.v}}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- estado/motivo + ações -->
+        <div style="font-size: 12px; color: #C4C8D6; padding: 2px 2px 0">{{stateReason}}</div>
+        <sc-if value="{{noAsk}}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <button type="button" onClick="{{togglePause}}" style="height: 46px; background: #1C1F2A; border: 0; color: {{accent}}; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; display: flex; align-items: center; justify-content: center; gap: 8px">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3" height="10"/><rect x="8" y="2" width="3" height="10"/></svg>
+              {{pauseLabel}}
+            </button>
+            <button type="button" onClick="{{askCloseFn}}" style="height: 46px; background: #1C1F2A; border: 0; color: #FF4D8D; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; display: flex; align-items: center; justify-content: center; gap: 8px">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3 L11 11 M11 3 L3 11"/></svg>
+              FECHAR TUDO
+            </button>
+          </div>
+        </sc-if>
+        <sc-if value="{{askClose}}" hint-placeholder-val="{{ false }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <button type="button" onClick="{{cancelClose}}" style="height: 46px; background: #1C1F2A; border: 0; color: #C4C8D6; font-size: 13px; font-weight: 800; letter-spacing: 0.1em">CANCELAR</button>
+            <button type="button" onClick="{{doClose}}" style="height: 46px; background: #FF4D8D; border: 0; color: #1A0510; font-size: 13px; font-weight: 800; letter-spacing: 0.1em">CONFIRMAR FECHAMENTO</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tipo":{"editor":"enum","default":"scalper","options":["scalper","grid","agendado"]},"accent":{"editor":"color","default":"#8B7CFF","options":["#8B7CFF","#5BC8FF","#FFB547"]},"$preview":{"width":1280,"height":780}}'>
+class Component extends DCLogic {
+  state = { minimized: false, paused: false, confirm: false, flat: false, t: 38528 };
+
+  componentDidMount() {
+    this._iv = setInterval(() => this.setState({ t: this.state.t + 1 }), 1000);
+  }
+  componentWillUnmount() { clearInterval(this._iv); }
+
+  renderVals() {
+    const s = this.state;
+    const POS = '#C6F25B', NEG = '#FF4D8D', NEU = '#ECEEF5', WARN = '#FFB547';
+    const nf = (n) => Math.abs(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const money = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + 'R$ ' + nf(n);
+    const tone = (n) => (n > 0 ? POS : n < 0 ? NEG : NEU);
+    const p2 = (n) => String(n).padStart(2, '0');
+    const t = s.t % 86400;
+    const clock = p2(Math.floor(t / 3600)) + ':' + p2(Math.floor((t % 3600) / 60)) + ':' + p2(t % 60);
+    const accent = this.props.accent ?? '#8B7CFF';
+
+    const floating = s.flat ? 0 : -112.30;
+    const day = s.flat ? 1172.20 : 1284.50;
+    const adj = s.flat ? 112.30 : 0;
+
+    let stateLabel = 'ATIVO', stateBg = POS, stateFg = '#10150A', stateReason = 'Operando · sem bloqueios · aguardando sinal';
+    if (s.flat) { stateLabel = 'PAUSADO'; stateBg = WARN; stateFg = '#1A1203'; stateReason = 'Posições encerradas manualmente · novas entradas bloqueadas'; }
+    else if (s.paused) { stateLabel = 'PAUSADO'; stateBg = WARN; stateFg = '#1A1203'; stateReason = 'Pausa do usuário · novas entradas bloqueadas'; }
+
+    const tipo = this.props.tipo ?? 'scalper';
+    const posTxt = s.flat ? 'FLAT' : '3 ctr C';
+    let moduleTitle = 'SCALPER / HFT', rows;
+    if (tipo === 'grid') {
+      moduleTitle = 'GRID / CESTA';
+      rows = [
+        { k: 'Nível', v: s.flat ? '0 / 5' : '3 / 5', color: NEU },
+        { k: 'Lote total', v: s.flat ? '0,00' : '0,07', color: NEU },
+        { k: 'Preço médio', v: s.flat ? '—' : '2.648,40', color: NEU },
+        { k: 'Exposição', v: s.flat ? 'R$ 0' : 'R$ 740', color: s.flat ? NEU : WARN },
+        { k: 'Próximo nível', v: s.flat ? '—' : '−120 pts', color: NEU },
+        { k: 'Teto da cesta', v: 'R$ 1.500', color: NEU }
+      ];
+    } else if (tipo === 'agendado') {
+      moduleTitle = 'AGENDADO';
+      rows = [
+        { k: 'Próximo horário', v: '10:45:00', color: NEU },
+        { k: 'Ordens hoje', v: '4 / 7', color: NEU },
+        { k: 'Posição', v: posTxt, color: s.flat ? NEU : POS },
+        { k: 'Alvo (TP)', v: '160 pts', color: NEU },
+        { k: 'Meta diária', v: '64%', color: POS },
+        { k: 'Encerra às', v: '17:30', color: NEU }
+      ];
+    } else {
+      rows = [
+        { k: 'Símbolo', v: 'WINZ26', color: NEU },
+        { k: 'Spread', v: '5 pts', color: NEU },
+        { k: 'Posição', v: posTxt, color: s.flat ? NEU : POS },
+        { k: 'Exposição', v: s.flat ? 'R$ 0' : 'R$ 180', color: NEU },
+        { k: 'Sinal', v: s.paused || s.flat ? 'BLOQUEADO' : 'AGUARDA', color: s.paused || s.flat ? WARN : NEU },
+        { k: 'Latência', v: '38 ms', color: NEU }
+      ];
+    }
+
+    const sparkVals = [-120, 310, 540, -80, 220, 690, 410, -240, 150, 380, 720, -60, 490, 1284];
+    const maxA = 1284;
+    const spark = sparkVals.map((v) => ({ h: Math.max(3, Math.round(Math.abs(v) / maxA * 56)), color: v >= 0 ? POS : NEG }));
+    const pattern = [1,1,0,1,1,1,0,1,1,1,1,0,1,1,0,1,1,1,0,1];
+    const ticks = pattern.map((w) => ({ color: w ? POS : NEG }));
+
+    let seed = 11, price = 380;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const candles = [];
+    for (let i = 0; i < 58; i++) {
+      const open = price;
+      const close = open + (rnd() - 0.47) * 34;
+      const hi = Math.max(open, close) + rnd() * 16;
+      const lo = Math.min(open, close) - rnd() * 16;
+      price = close;
+      const x = 24 + i * 14;
+      candles.push({ x: x + 3, bx: x, color: close >= open ? POS : NEG,
+        top: Math.round(Math.min(open, close)), h: Math.max(2, Math.round(Math.abs(close - open))),
+        wickTop: Math.round(lo), wickH: Math.round(hi - lo) });
+    }
+
+    return {
+      candles, accent, clock, stateLabel, stateBg, stateFg, stateReason,
+      dayValue: money(day), dayColor: tone(day),
+      floatValue: money(floating), floatColor: tone(floating),
+      periods: [
+        { label: 'SEMANA', value: money(4210.80 - adj), color: POS },
+        { label: 'MÊS', value: money(11936.20 - adj), color: POS },
+        { label: 'ANO', value: money(86412.05 - adj), color: POS }
+      ],
+      spark, ticks, moduleTitle, rows,
+      isMin: s.minimized, notMin: !s.minimized,
+      minLabel: s.minimized ? 'Maximizar painel' : 'Minimizar painel',
+      toggleMin: () => this.setState({ minimized: !s.minimized, confirm: false }),
+      pauseLabel: s.paused || s.flat ? 'RETOMAR' : 'PAUSAR',
+      togglePause: () => this.setState({ paused: !(s.paused || s.flat), flat: false }),
+      askClose: s.confirm, noAsk: !s.confirm,
+      askCloseFn: () => this.setState({ confirm: true }),
+      cancelClose: () => this.setState({ confirm: false }),
+      doClose: () => this.setState({ confirm: false, flat: true, paused: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

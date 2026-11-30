@@ -1,0 +1,12 @@
+  COMPRA pronto
+  VENDA pronto
+WDO$N: custo 0.135; grade 1 min; linhas 10220
+               estaveis  placebo
+lado   nivel                    
+COMPRA alto           0      0.0
+       medio          0      0.1
+       minimo         7      8.0
+VENDA  alto           0      0.0
+       medio          0      0.2
+       minimo         9      9.2
+TOTAL estaveis (espera 1 pregao): 16 | placebo medio: 17.4

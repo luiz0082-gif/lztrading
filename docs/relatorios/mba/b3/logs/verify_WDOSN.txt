@@ -1,0 +1,1 @@
+WDO$N: 400 entradas aleatorias, 9699 comparacoes, divergencias = 0

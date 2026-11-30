@@ -1,0 +1,41 @@
+cenario,ativo,familia,testes,estaveis_real,placebo_media
+A,WIN$N,horario 1min,10220,2,2.6
+A,WIN$N,horario 5min,2060,0,0.7
+A,WIN$N,horario 15min,700,0,0.2
+A,WIN$N,horario 30min,360,0,0.1
+A,WIN$N,horario 60min,180,0,0.0
+A,WIN$N,espera 1 pregao (15min),700,0,0.1
+A,WIN$N,condicoes M5,464700,3205,3293.0
+A,WIN$N,condicoes M15,516340,1168,1432.0
+A,WIN$N,condicoes M30,439760,979,1291.0
+A,WIN$N,condicoes H1,317560,785,912.0
+A,WDO$N,horario 1min,10220,33,38.2
+A,WDO$N,horario 5min,2060,6,8.2
+A,WDO$N,horario 15min,700,1,2.2
+A,WDO$N,horario 30min,360,0,0.5
+A,WDO$N,horario 60min,180,0,0.3
+A,WDO$N,espera 1 pregao (15min),700,1,0.4
+A,WDO$N,condicoes M5,455940,6154,6042.0
+A,WDO$N,condicoes M15,517045,4013,3201.0
+A,WDO$N,condicoes M30,430666,3049,2398.0
+A,WDO$N,condicoes H1,316147,1764,1587.0
+B,WIN$N,horario 1min,10220,1,0.5
+B,WIN$N,horario 5min,2060,0,0.2
+B,WIN$N,horario 15min,700,0,0.0
+B,WIN$N,horario 30min,360,0,0.0
+B,WIN$N,horario 60min,180,0,0.0
+B,WIN$N,espera 1 pregao (15min),700,0,0.0
+B,WIN$N,condicoes M5,464700,2500,2619.0
+B,WIN$N,condicoes M15,516340,863,1099.0
+B,WIN$N,condicoes M30,439760,701,981.0
+B,WIN$N,condicoes H1,317560,566,671.0
+B,WDO$N,horario 1min,10220,0,0.1
+B,WDO$N,horario 5min,2060,0,0.0
+B,WDO$N,horario 15min,700,0,0.0
+B,WDO$N,horario 30min,360,0,0.0
+B,WDO$N,horario 60min,180,0,0.0
+B,WDO$N,espera 1 pregao (15min),700,0,0.0
+B,WDO$N,condicoes M5,455940,2202,1876.0
+B,WDO$N,condicoes M15,517045,1480,942.0
+B,WDO$N,condicoes M30,430666,1125,718.0
+B,WDO$N,condicoes H1,316147,699,500.0

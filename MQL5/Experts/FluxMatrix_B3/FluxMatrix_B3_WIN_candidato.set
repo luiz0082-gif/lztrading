@@ -1,0 +1,45 @@
+﻿; FluxMatrix B3 v3.00 - WIN CANDIDATO (pesquisa, NAO e' recomendacao). Simulado em ticks reais WINZ26 (06/08 a 30/10/2026, 56 pregoes).
+; 1 contrato, SEM martingale, SEM filtro de tendencia, TP 160 pts (R$ 32), sem trailing, sem stop. Fecha o cesto 5 min antes do fim do pregao
+; (a simulacao fecha o que sobra no fim do dia; sem isso o resultado nao vale).
+; Na simulacao (derrapagem 1 tick + latencia 200 ms): +R$ 3.2 mil em 56 dias, 518 operacoes, pior cesto -R$ 1.1 mil, drawdown R$ 1.2 mil, positivo nas duas metades.
+; Escolhido entre 60 mil combinacoes em amostra curta: pode ser sorte. Valide em demo antes de qualquer coisa.
+InpAllowedSymbols=WIN,WDO
+InpMagicNumber=26103003
+InpAllowBuy=true
+InpAllowSell=true
+InpFillingPolicy=0
+InpUnitMode=0
+InpBlockEntriesNearExpiry=true
+InpExpiryBlockDays=1.0
+InpSessionWarnMinutes=0
+InpTrendFilterMode=2
+InpMinEntryLiquidityScore=30
+InpMinFlowScore=60
+InpFlowDominance=10
+InpMinCombinedScore=55
+InpInitialLot=1
+InpMultiplier=1.0
+InpMaxRecoveryLevels=0
+InpTakeProfitEnabled=true
+InpTakeProfitUnit=0
+InpInitialTakeProfitPoints=160
+InpBasketTakeProfitPoints=160
+InpTrailingStopEnabled=false
+InpMinMarginLevelPct=0
+InpMaxBasketVolume=0
+InpMaxSpreadATRPercent=25
+InpUseBasketLossAlert=false
+InpUseRecoveryBlockOnLoss=false
+InpUseBasketLossClosePct=false
+InpUseBasketLossCloseMoney=false
+InpUseBasketMaxAgeClose=false
+InpUseTradingDays=false
+InpUseTradingHours=false
+InpUseSessionFilter=true
+InpBlockMinutesAfterOpen=15
+InpBlockMinutesBeforeClose=30
+InpForceCloseBeforeSessionEnd=true
+InpForceCloseMinutesBefore=5
+InpDailyProfitTarget=0
+InpUseNewsFilter=false
+InpRecoveryNewsGuardEnabled=false

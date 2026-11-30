@@ -774,3 +774,15 @@ O CSV não é um log mais bonito.
 Ele é a interface de dados do EA com o mundo externo.
 
 Se uma decisão importante não pode ser reconstruída pelo CSV, a observabilidade do EA está incompleta.
+
+# 12. Implementação padrão: LZAuto (21/11/2026)
+
+`MQL5/Include/LZ/LZAuto_Begin.mqh` + `LZAuto_End.mqh` gravam, para qualquer EA em que forem incluídos, em `MQL5/Files/LZTrading/<EA>/`:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `events/<EA>_events_YYYY-MM.csv` | INIT, DEINIT, ORDER_SEND, ORDER_REJECTED, POSITION_MODIFY, BLOCK (pausa), POSITION_CLOSE, PAUSE/RESUME, KILL_SWITCH (fechar tudo), DAY_RESET, HEARTBEAT (15 min), WARNING. Colunas CORE de identidade, mercado (bid/ask/spread), conta, posição e execução (ação, tipo, volume, preço, SL/TP, desvio, retcode + descrição, ordem, deal, preço/volume executado, latência em ms). |
+| `trades/<EA>_trades_YYYY-MM.csv` | 1 linha por posição fechada: entrada/saída, duração, volume, preços médios, SL/TP inicial e final, bruto, comissão, swap, taxa, líquido, MFE/MAE em pontos e preço, `exit_reason` (TP/SL/EMERGENCY/MANUAL/UNKNOWN) e `deal_reason` bruto. Saída feita pelo próprio EA aparece como `UNKNOWN` + `deal_reason=EXPERT` (o motivo fica no log do EA). |
+| `ticks/<EA>_<SIMB>_ticks_YYYY-MM-DD.csv` | **Ticks reais** (`CopyTicks COPY_TICKS_ALL` desde o último gravado, sem perder ticks entre chamadas): `time_msc;server_time;bid;ask;last;volume;volume_real;flags;spread_points`. Só com `InpLzaTicks=true` (desligado por padrão: o WIN passa de 1 milhão de ticks por dia). |
+
+`schema_version = LZA-1.0`, separador `;`, datas `YYYY-MM-DD HH:MM:SS` (hora do servidor, com `timestamp_utc` ao lado). MFE/MAE só existem para posições acompanhadas desde a abertura (posição aberta antes de recarregar o EA fica com MFE/MAE vazio).

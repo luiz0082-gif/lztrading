@@ -1,0 +1,38 @@
+
+=== WIN$N: GAP (sem rolagem): probabilidade de voltar ao fechamento anterior vs passeio aleatorio de mesma volatilidade
+  sym     gap      direcao   n  pct_fecha_no_dia  pct_passeio_aleatorio_dia  pct_fecha_1h  pct_passeio_aleatorio_1h  gap_mediano
+WIN$N pequeno  gap de ALTA  90              94.4                       91.4          86.7                      75.8         80.0
+WIN$N pequeno gap de BAIXA  97              93.8                       91.5          88.7                      75.6         90.0
+WIN$N   medio  gap de ALTA  86              88.4                       79.8          75.6                      45.0        250.0
+WIN$N   medio gap de BAIXA  88              80.7                       80.6          67.0                      47.0        225.0
+WIN$N  grande  gap de ALTA 162              61.1                       58.2          32.1                      17.7        602.5
+WIN$N  grande gap de BAIXA 134              67.2                       58.2          32.1                      16.5        672.5
+WIN$N   todos  gap de ALTA 338              76.9                       72.5          57.7                      40.3        320.0
+WIN$N   todos gap de BAIXA 319              79.0                       74.5          58.9                      43.0        270.0
+WIN$N VOLATILIDADE: correlacao de postos amplitude(dia) x amplitude(dia anterior) = 0.39; x media 5 dias anteriores = 0.56
+   amplitude media do dia por tercil da media dos 5 dias anteriores: {0: 1610.9, 1: 1880.9, 2: 3080.9}
+
+=== WDO$N: GAP (sem rolagem): probabilidade de voltar ao fechamento anterior vs passeio aleatorio de mesma volatilidade
+  sym     gap      direcao   n  pct_fecha_no_dia  pct_passeio_aleatorio_dia  pct_fecha_1h  pct_passeio_aleatorio_1h  gap_mediano
+WDO$N pequeno  gap de ALTA  99              97.0                       91.8          90.9                      76.7          2.5
+WDO$N pequeno gap de BAIXA  98              90.8                       91.5          84.7                      75.9          2.5
+WDO$N   medio  gap de ALTA  94              83.0                       78.3          63.8                      42.2          8.0
+WDO$N   medio gap de BAIXA 135              76.3                       77.3          54.8                      40.6          8.5
+WDO$N  grande  gap de ALTA 101              59.4                       54.0          26.7                      12.6         21.0
+WDO$N  grande gap de BAIXA 107              57.0                       53.5          27.1                      11.7         20.0
+WDO$N   todos  gap de ALTA 294              79.6                       74.5          60.2                      44.2          8.0
+WDO$N   todos gap de BAIXA 340              74.4                       73.7          54.7                      41.3          8.5
+WDO$N VOLATILIDADE: correlacao de postos amplitude(dia) x amplitude(dia anterior) = 0.40; x media 5 dias anteriores = 0.51
+   amplitude media do dia por tercil da media dos 5 dias anteriores: {0: 43.9, 1: 55.8, 2: 72.1}
+
+SEQUENCIAS M5: hipoteses 96; FAIXA A 0; FAIXA B 0
+  sym                                 regra  direcao horizonte  n_d  liq_d   t_d  n_v   liq_v    t_v  q_d
+WIN$N 4 barras iguais, so o 1o sinal do dia   SEGUIR     30min  402 27.413 1.628  270  16.944  0.510  1.0
+WIN$N 5 barras iguais, so o 1o sinal do dia   SEGUIR     30min  373 23.137 1.350  254 -44.272 -1.393  1.0
+WIN$N 3 barras iguais, so o 1o sinal do dia   SEGUIR     30min  403 16.526 1.004  270  -3.833 -0.121  1.0
+WIN$N 5 barras iguais, so o 1o sinal do dia   SEGUIR     15min  373  7.198 0.563  254 -50.945 -1.998  1.0
+WIN$N 4 barras iguais, so o 1o sinal do dia   SEGUIR     15min  402  6.430 0.536  270  -5.074 -0.225  1.0
+WDO$N      6 barras iguais, todos os sinais   SEGUIR     30min  615  0.298 0.497  328  -0.858 -1.073  1.0
+WIN$N 6 barras iguais, so o 1o sinal do dia REVERTER      5min  295  3.458 0.367  200  -8.300 -0.702  1.0
+WIN$N 3 barras iguais, so o 1o sinal do dia   SEGUIR     15min  403  2.295 0.209  270 -14.130 -0.682  1.0
+corr(liq descoberta, liq validacao): -0.037

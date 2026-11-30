@@ -1,0 +1,8 @@
+WIN$N M5: eventos 35779 (desc 8240/val 27539); niveis 149; saidas 30; preparo 5s
+   hipoteses 232,350; triagem 13641; ESTAVEIS (criterio do usuario) real = 1329 (com FDR 872) | placebo media 1334.0 max 2766  [383s]
+WIN$N M15: eventos 22882 (desc 13702/val 9180); niveis 150; saidas 30; preparo 3s
+   hipoteses 258,170; triagem 6907; ESTAVEIS (criterio do usuario) real = 470 (com FDR 212) | placebo media 557.8 max 888  [148s]
+WIN$N M30: eventos 11435 (desc 6845/val 4590); niveis 149; saidas 30; preparo 1s
+   hipoteses 219,880; triagem 4204; ESTAVEIS (criterio do usuario) real = 406 (com FDR 137) | placebo media 499.9 max 813  [64s]
+WIN$N H1: eventos 5384 (desc 3224/val 2160); niveis 135; saidas 30; preparo 1s
+   hipoteses 158,780; triagem 2295; ESTAVEIS (criterio do usuario) real = 302 (com FDR 81) | placebo media 352.1 max 591  [25s]

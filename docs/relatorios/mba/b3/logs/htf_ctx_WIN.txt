@@ -1,0 +1,17 @@
+
+== WINZ26 WIN so TP+recuo: 400 trades; cauda = trade pior que -R$ 100
+   tf     ctx   n  total  medio  cauda  pct_cauda  mae_med  pct_tp  dias_neg
+ 5min a favor 148  287.0   1.94      3       2.03      7.0   17.57         0
+ 5min  neutro 173  599.5   3.47      1       0.58      6.0   15.03         0
+ 5min  CONTRA  79  -15.5  -0.20      1       1.27      7.0   15.19         0
+15min a favor 139  -18.5  -0.13      4       2.88      7.0   19.42         0
+15min  neutro 175  599.5   3.43      1       0.57      7.0   13.71         0
+15min  CONTRA  86  290.0   3.37      0       0.00      5.5   15.12         0
+   1h a favor 171  153.5   0.90      4       2.34      7.0   22.22         0
+   1h  neutro  95  429.5   4.52      0       0.00      7.0    7.37         0
+   1h  CONTRA 134  288.0   2.15      1       0.75      7.0   14.18         0
+  contra M15 e H1    n=  59 total=    172 medio=  2.92 cauda=0 (0.0%) pior=-80 dias+= 6/8
+  contra M15 ou H1   n= 161 total=    406 medio=  2.52 cauda=1 (0.6%) pior=-240 dias+= 6/8
+  nenhum contra      n= 239 total=    466 medio=  1.95 cauda=4 (1.7%) pior=-302 dias+= 5/8
+  desc: contra M15|H1 n=109 medio=3.81 cauda%=0.0 | nenhum contra n=163 medio=1.89 cauda%=1.8
+  valid: contra M15|H1 n=52 medio=-0.19 cauda%=1.9 | nenhum contra n=76 medio=2.08 cauda%=1.3

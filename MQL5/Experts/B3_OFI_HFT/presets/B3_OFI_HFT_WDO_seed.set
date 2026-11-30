@@ -1,0 +1,70 @@
+; B3_OFI_HFT - preset de PESQUISA para WDO (mini-dolar B3)
+; Valores sao sementes iniciais de engenharia, NAO parametros validados.
+; Preencher o nome exato do contrato vigente no grafico antes de carregar (ex.: WDOZ26).
+; InpAllowLiveTrading=true SO para uso no Strategy Tester (dinheiro virtual).
+; Antes de anexar em conta demo/real, volte este input para false manualmente.
+; InpRequireDOM=false + InpAllowDegradedTickMode=true: o Strategy Tester padrao
+; nao gera OnBookEvent (sem DOM real), entao sem isso o EA ficaria preso em
+; WARMUP para sempre. Em conta real/demo com DOM de fato disponivel, reavalie.
+; InpMinFeatureCoverage=0.25 (em vez de 0.60): sem DOM, OFI/Depth Imbalance/
+; Microprice (peso 0.70) ficam sempre indisponiveis - a cobertura maxima
+; alcancavel em modo degradado e 0.30 (so Aggressor Delta + Tick Momentum).
+; Com esse valor o EA deixa de ser "OFI completo" e vira uma estrategia de
+; momentum + fluxo agressor por tick, SO para teste/validacao de execucao e
+; risco. Nao e o produto final nem prova de edge - documentar nos resultados.
+InpMagicNumber=530102
+InpOrderComment=B3OFIHFT_WDO
+InpRequireDOM=false
+InpAllowDegradedTickMode=true
+InpDepthLevels=5
+InpWarmupSnapshots=50
+InpWarmupTicks=100
+InpOfiWindowMs=1500
+InpWeightOFI=0.35
+InpWeightDepthImbalance=0.20
+InpWeightMicroprice=0.15
+InpWeightAggressorDelta=0.20
+InpWeightTickMomentum=0.10
+InpLongScoreThreshold=0.72
+InpShortScoreThreshold=0.72
+InpMinDirectionalEdge=0.08
+InpMinFeatureCoverage=0.25
+InpSignalCooldownMs=1200
+InpMaxReentries=2
+InpMaxSpreadTicks=2.0
+InpMinVolatilityTicks=0.2
+InpMaxVolatilityTicks=12.0
+InpMinEventsInWindow=5
+InpMaxTickAgeMs=3000
+InpMaxBookAgeMs=3000
+InpShockVelocityTicksSec=20.0
+InpVacuumDepthDropPct=0.6
+InpManualWindowStart=
+InpManualWindowEnd=
+InpEnableForceFlat=true
+InpForceFlatTimeServer=17:30
+InpUseAsyncOrders=false
+InpMaxSlippageTicks=2.0
+InpOrderDedupWindowMs=300
+InpAllowLiveTrading=true
+InpMaxOpenPositions=1
+InpMaxPendingEntryOrders=1
+InpMaxContracts=1.0
+InpMaxConsecutiveExecutionErrors=3
+InpUseStopLoss=false
+InpStopLossTicks=30.0
+InpExitMode=3
+InpNetTargetTicks=4.0
+InpTimeStopSeconds=90
+InpMomentumFadeThreshold=0.30
+InpEnableDailyLossGuard=true
+InpMaxDailyLossPct=2.0
+InpMaxDailyLossMoney=0.0
+InpMaxTradesPerDay=0
+InpEnablePanel=true
+InpWriteTelemetry=true
+InpHealthLogPeriodMs=1000
+InpEnableFibonacciContext=false
+InpFibMinSwingTicks=10.0
+InpVerboseInit=true
+InpTimerPeriodMs=100

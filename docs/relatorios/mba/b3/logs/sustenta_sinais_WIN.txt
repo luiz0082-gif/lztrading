@@ -1,0 +1,65 @@
+WINZ26 sinais: 4940 trades; entrada errada (MAE >= 60.0 pts): 60.5% ; features 53
+limiar da permutacao (95%) para o maior |AUC-0,5| entre 53 features: 0.032
+                       feature    n  auc_bad     p  q_bh  auc_desc  auc_valid  p_valid  spearman_brl             sentido  sustenta
+              room_zona_oposta 1464    0.426 0.000 0.000     0.410      0.407    0.003         0.126 maior => menos erro      True
+fora_range_abertura_na_direcao 4940    0.528 0.000 0.000     0.524      0.541    0.005        -0.061  maior => mais erro      True
+          deriva_1m_na_direcao 4940    0.536 0.000 0.000     0.533      0.545    0.011        -0.061  maior => mais erro      True
+           room_range_abertura 4940    0.465 0.000 0.000     0.474      0.440    0.001         0.059 maior => menos erro      True
+            room_nivel_dia_ant 3423    0.461 0.000 0.001     0.465      0.462    0.054         0.067 maior => menos erro      True
+            dist_zona_de_apoio 1632    0.553 0.000 0.002     0.564      0.518    0.527        -0.090  maior => mais erro     False
+          deriva_5m_na_direcao 4940    0.530 0.000 0.003     0.524      0.555    0.002        -0.050  maior => mais erro      True
+         deriva_15m_na_direcao 4940    0.529 0.001 0.003     0.527      0.542    0.019        -0.049  maior => mais erro      True
+      dist_fech_ant_na_direcao 4083    0.531 0.001 0.005     0.535      0.526    0.138        -0.052  maior => mais erro      True
+         deriva_60m_na_direcao 4940    0.526 0.002 0.009     0.520      0.550    0.005        -0.044  maior => mais erro      True
+          twap_dist_na_direcao 4940    0.526 0.002 0.009     0.520      0.550    0.005        -0.044  maior => mais erro      True
+           dist_extremo_oposto 4940    0.526 0.002 0.009     0.522      0.543    0.015        -0.044  maior => mais erro      True
+              room_dia_extremo 4940    0.476 0.004 0.017     0.481      0.462    0.031         0.041 maior => menos erro      True
+                      prev_brl 4939    0.480 0.006 0.021     0.474      0.503    0.838         0.039 maior => menos erro     False
+                  room_max_ant 2076    0.467 0.012 0.040     0.463      0.454    0.066         0.055 maior => menos erro      True
+                n_trades_10min 4940    0.508 0.013 0.040     0.505      0.518    0.030        -0.036  maior => mais erro      True
+                  room_min_ant 2007    0.470 0.025 0.074     0.464      0.515    0.551         0.050 maior => menos erro     False
+           fluxo_5s_na_direcao 4940    0.518 0.033 0.093     0.510      0.541    0.022        -0.030  maior => mais erro      True
+
+TAXA DE ENTRADA ERRADA POR TERCIL (top 8 por p)
+room_zona_oposta
+                    n   erro    brl  faixa_lo  faixa_hi
+room_zona_oposta                                       
+baixo             488  65.78 -14.59      15.0     610.0
+medio             488  56.56  -1.68     610.0     975.0
+alto              488  53.28   2.91     975.0    3410.0
+deriva_1m_na_direcao
+                         n   erro    brl  faixa_lo  faixa_hi
+deriva_1m_na_direcao                                        
+baixo                 1647  55.98  -0.87   -1025.0      15.0
+medio                 1646  63.30 -11.13      15.0     140.0
+alto                  1647  62.36  -9.80     140.0    1135.0
+room_range_abertura
+                        n   erro    brl  faixa_lo  faixa_hi
+room_range_abertura                                        
+baixo                1647  64.78 -13.20   -1935.0     100.0
+medio                1646  58.57  -4.49     100.0     790.0
+alto                 1647  58.29  -4.10     790.0    3150.0
+room_nivel_dia_ant
+                       n   erro    brl  faixa_lo  faixa_hi
+room_nivel_dia_ant                                        
+baixo               1141  62.93 -10.60       5.0     685.0
+medio               1141  60.65  -7.41     685.0    1575.0
+alto                1141  55.74  -0.54    1580.0    3465.0
+dist_zona_de_apoio
+                      n   erro    brl  faixa_lo  faixa_hi
+dist_zona_de_apoio                                       
+baixo               544  52.57   3.90      80.0     685.0
+medio               544  59.56  -5.88     685.0    1105.0
+alto                544  64.52 -12.83    1105.0    3465.0
+deriva_5m_na_direcao
+                         n   erro    brl  faixa_lo  faixa_hi
+deriva_5m_na_direcao                                        
+baixo                 1647  57.01  -2.32   -1515.0     -45.0
+medio                 1646  61.85  -9.09     -45.0     225.0
+alto                  1647  62.78 -10.39     225.0    1560.0
+deriva_15m_na_direcao
+                          n   erro    brl  faixa_lo  faixa_hi
+deriva_15m_na_direcao                                        
+baixo                  1647  58.11  -3.85   -1710.0    -120.0
+medio                  1646  60.75  -7.55    -120.0     315.0
+alto                   1647  62.78 -10.39     315.0    1800.0

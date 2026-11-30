@@ -1,0 +1,56 @@
+
+===== WIN$N
+  (a) custo ZERO, janela 15 min: alvo A=0 B=0 | horizonte A=0 B=0
+  (a) custo ZERO, janela 30 min: alvo A=0 B=0 | horizonte A=0 B=0
+  (b) % de dias que o preco tocou +/-200 pts em 60 min (qualquer lado) por regime de volatilidade esperada (todas as janelas):
+regime          vol ALTA  vol BAIXA  vol MEDIA
+janela_entrada                                
+09:00-09:29         96.7       92.9       97.5
+09:30-09:59         99.8       98.1       99.7
+10:00-10:29        100.0       99.4       99.7
+10:30-10:59         99.7       98.6       98.9
+11:00-11:29         99.4       93.5       96.3
+11:30-11:59         98.5       87.2       92.0
+12:00-12:29         95.6       78.2       84.3
+12:30-12:59         91.5       71.9       77.8
+13:00-13:29         91.7       71.8       79.3
+13:30-13:59         92.0       70.6       81.2
+14:00-14:29         90.9       72.1       79.0
+14:30-14:59         89.1       68.0       73.3
+15:00-15:29         85.7       60.2       65.8
+15:30-15:59         84.4       53.9       60.4
+16:00-16:29         85.3       54.3       64.9
+16:30-16:55         82.7       46.9       57.8
+  (c) 17:55 -> ultimo negocio (18:24): retorno medio -8.35 pts (t=-0.87), n=673
+      SEGUIR a direcao do dia [descoberta]: liq medio -1.67 (t=-0.19, n=403)
+      SEGUIR a direcao do dia [validacao]: liq medio -10.54 (t=-0.53, n=270)
+      REVERTER a direcao do dia [descoberta]: liq medio -18.33 (t=-2.07, n=403)
+      REVERTER a direcao do dia [validacao]: liq medio -9.46 (t=-0.47, n=270)
+
+===== WDO$N
+  (a) custo ZERO, janela 15 min: alvo A=3 B=1 | horizonte A=0 B=0
+  (a) custo ZERO, janela 30 min: alvo A=3 B=0 | horizonte A=0 B=0
+  (b) % de dias que o preco tocou +/-4 pts em 60 min (qualquer lado) por regime de volatilidade esperada (todas as janelas):
+regime          vol ALTA  vol BAIXA  vol MEDIA
+janela_entrada                                
+09:00-09:29         99.7       99.4       99.8
+09:30-09:59        100.0       99.8      100.0
+10:00-10:29        100.0       99.8      100.0
+10:30-10:59        100.0       99.8      100.0
+11:00-11:29        100.0       99.3      100.0
+11:30-11:59        100.0       98.9       99.9
+12:00-12:29         99.9       96.9       99.8
+12:30-12:59        100.0       95.1       99.0
+13:00-13:29        100.0       93.5       99.0
+13:30-13:59         99.4       93.3       98.5
+14:00-14:29         99.3       92.8       98.1
+14:30-14:59         99.3       89.9       97.9
+15:00-15:29         98.5       88.0       97.8
+15:30-15:59         95.6       82.0       96.2
+16:00-16:29         95.3       78.4       95.4
+16:30-16:55         95.8       76.5       92.8
+  (c) 17:55 -> ultimo negocio (18:29): retorno medio +0.15 pts (t=+0.55), n=675
+      SEGUIR a direcao do dia [descoberta]: liq medio -0.57 (t=-1.62, n=401)
+      SEGUIR a direcao do dia [validacao]: liq medio -1.48 (t=-3.65, n=269)
+      REVERTER a direcao do dia [descoberta]: liq medio -1.43 (t=-4.02, n=401)
+      REVERTER a direcao do dia [validacao]: liq medio -0.52 (t=-1.28, n=269)

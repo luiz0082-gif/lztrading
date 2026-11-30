@@ -1,0 +1,27 @@
+=== WINZ26: dias 47 (contrato liquido), barras M1 22014; com ticks 22010
+  aggressor_status: {'OK': 21310, 'LOW_COVERAGE': 679, 'ONE_SIDED_SUSPECT': 21}
+  1) validacao: corr(delta_ratio da barra, close-open da barra) = +0.303  (n=21310)
+  3) book: 13242 snapshots, dias 1 (2026-10-20 10:10:10 .. 2026-10-20 14:10:35)
+=== WDOX26: dias 13 (contrato liquido), barras M1 6933; com ticks 6933
+  aggressor_status: {'OK': 6933}
+  1) validacao: corr(delta_ratio da barra, close-open da barra) = +0.546  (n=6933)
+  3) book: 13036 snapshots, dias 1 (2026-10-20 10:10:09 .. 2026-10-20 14:10:35)
+   sym            variavel h_barras     n  dias    beta    t_agrupado  beta_1a_metade     t_1  beta_2a_metade     t_2  ret_prox_quintil_topo  ret_prox_quintil_fundo    corr
+WINZ26       delta 1 barra        1 21263    47 -8.9353 -8.738800e+00         -9.4074 -7.0630         -8.2838 -5.2009                -8.9029                  9.6403 -0.0537
+WINZ26       delta 1 barra        5 21087    47 -7.4822 -2.815300e+00        -10.7000 -3.0990         -3.0708 -0.7670                -1.6785                 13.2849 -0.0213
+WINZ26       delta 1 barra       15 20626    47 -9.1754 -1.947600e+00        -10.9576 -1.8231         -6.5057 -0.8620                 7.0552                 19.6785 -0.0155
+WINZ26      delta 5 barras        1 18609    47 -2.8295 -1.564100e+00         -5.6490 -2.5821          1.0258  0.3524                -0.6582                  2.8681 -0.0105
+WINZ26      delta 5 barras        5 18452    47  3.9530  5.432000e-01         -2.4923 -0.2406         12.9110  1.3472                 9.0645                  3.8187  0.0068
+WINZ26      delta 5 barras       15 18044    47 -2.1604 -1.128000e-01         -3.9461 -0.1735          1.7548  0.0529                12.1037                 15.4393 -0.0021
+WINZ26 book imbalance top5      10s 13218     1 -2.4823 -6.689167e+15             NaN     NaN             NaN     NaN                    NaN                     NaN -0.0091
+WINZ26 book imbalance top5      30s 13180     1 16.3696  6.481441e+15             NaN     NaN             NaN     NaN                    NaN                     NaN  0.0354
+WINZ26 book imbalance top5      60s 13130     1 20.5011  5.016774e+16             NaN     NaN             NaN     NaN                    NaN                     NaN  0.0330
+WDOX26       delta 1 barra        1  6920    13  0.0058  1.415000e-01          0.0181  0.2174         -0.0029 -0.0761                 0.0083                  0.0307  0.0016
+WDOX26       delta 1 barra        5  6868    13 -0.0771 -1.385100e+00         -0.1103 -1.5741         -0.0538 -0.6765                -0.0713                  0.1641 -0.0104
+WDOX26       delta 1 barra       15  6738    13 -0.3503 -2.531400e+00         -0.5890 -4.6767         -0.1857 -0.9404                -0.1146                  0.4733 -0.0288
+WDOX26      delta 5 barras        1  6868    13 -0.0916 -2.466300e+00         -0.1288 -2.8630         -0.0643 -1.2160                -0.0429                  0.0517 -0.0158
+WDOX26      delta 5 barras        5  6816    13 -0.3660 -1.559500e+00         -0.4555 -1.4349         -0.3016 -0.9148                -0.1324                  0.1386 -0.0302
+WDOX26      delta 5 barras       15  6686    13 -0.8108 -1.950100e+00         -1.0704 -1.7808         -0.6347 -1.1327                -0.2027                  0.3031 -0.0407
+WDOX26 book imbalance top5      10s 13013     1  0.3442  1.053599e+16             NaN     NaN             NaN     NaN                    NaN                     NaN  0.1036
+WDOX26 book imbalance top5      30s 12980     1  0.5373  4.857066e+15             NaN     NaN             NaN     NaN                    NaN                     NaN  0.0981
+WDOX26 book imbalance top5      60s 12931     1  0.6410  2.206525e+16             NaN     NaN             NaN     NaN                    NaN                     NaN  0.0870

@@ -1,0 +1,65 @@
+; FX_AdaptiveTickMomentum_HFT - preset de PESQUISA para USDJPY
+; Valores sao sementes iniciais de engenharia, NAO parametros validados.
+; InpAllowLiveTrading=true SO para uso no Strategy Tester (dinheiro virtual).
+; Antes de anexar em conta demo/real, volte este input para false manualmente.
+; InpLongScoreThreshold/InpShortScoreThreshold=0.58 (em vez de 0.72): afrouxado
+; de proposito so para gerar mais operacoes de amostra no teste. Isso NAO e
+; um valor calibrado nem prova de edge - e so pra ter volume pra olhar.
+InpMagicNumber=540104
+InpOrderComment=FXATM_JPY
+InpWarmupTicks=300
+InpMinTicksPerSecond=1
+InpMaxTickAgeMs=3000
+InpMomentumWindowShortMs=300
+InpMomentumWindowMediumMs=3000
+InpWeightMomentumShort=0.25
+InpWeightMomentumMedium=0.15
+InpWeightAcceleration=0.20
+InpWeightEfficiency=0.15
+InpWeightPersistence=0.15
+InpWeightRegimeVol=0.10
+InpLongScoreThreshold=0.58
+InpShortScoreThreshold=0.58
+InpMinDirectionalEdge=0.08
+InpMinFeatureCoverage=0.60
+InpSignalCooldownMs=1000
+InpMaxReentries=2
+InpMaxSpreadPips=2.0
+InpMaxSpreadVolRatio=0.6
+InpMinVolatilityPips=0.4
+InpMaxVolatilityPips=6.0
+InpShockVolatilityPips=11.0
+InpShockReturnPips=7.0
+InpMinTicksInWindow=3
+InpForceCloseBeforeWeekend=true
+InpWeekendCloseTimeServer=20:45
+InpEnableManualNewsFilter=false
+InpManualNewsFile=FX_AdaptiveTickMomentum_HFT\manual_news.csv
+InpUseAsyncOrders=false
+InpMaxSlippagePips=1.2
+InpOrderDedupWindowMs=300
+InpAllowLiveTrading=true
+InpMaxOpenPositions=1
+InpMaxPendingOrders=1
+InpLotSize=0.01
+InpMaxConsecutiveErrors=3
+InpUseStopLoss=false
+InpStopLossPips=12.0
+InpExitMode=5
+InpTargetPipsFixed=2.5
+InpTargetAtrMultiple=1.5
+InpTargetCeilingPips=10.0
+InpTargetFloorPips=1.8
+InpMaxHoldingSeconds=90
+InpMomentumFadeThreshold=0.30
+InpEnableDailyLossGuard=true
+InpMaxDailyLossPct=2.0
+InpMaxDailyLossMoney=0.0
+InpMaxTradesPerDay=0
+InpEnablePanel=true
+InpWriteTelemetry=true
+InpHealthLogPeriodMs=1000
+InpEnableFibonacciContext=false
+InpFibMinSwingPips=7.0
+InpVerboseInit=true
+InpTimerPeriodMs=100

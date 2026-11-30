@@ -1,0 +1,22 @@
+WDO$N: custo 0.635; alvos [1, 2.5, 4, 5.5, 7.5, 10.5, 15, 20.5, 30, 50]; dias 676 (desc 405 / val 271)
+  grade 1 min pronta
+  grade 5 min pronta
+  grade 15 min pronta
+  grade 30 min pronta
+  grade 60 min pronta
+           testes  aprovados  placebo_media  placebo_p95
+grade_min                                               
+1           10220          0            0.1          0.0
+5            2060          0            0.0          0.0
+15            700          0            0.0          0.0
+30            360          0            0.0          0.0
+60            180          0            0.0          0.0
+aprovados por lado/nivel (todas as grades):
+               aprovados  placebo
+lado   nivel                     
+COMPRA alto            0      0.0
+       medio           0      0.0
+       minimo          0      0.0
+VENDA  alto            0      0.0
+       medio           0      0.0
+       minimo          0      0.0

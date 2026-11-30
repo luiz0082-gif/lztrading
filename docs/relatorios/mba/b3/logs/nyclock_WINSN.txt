@@ -1,0 +1,39 @@
+WIN$N (relogio de NY): dias 673; regime EUA com horario de verao 482 dias, sem 191 dias; entradas x = -60..+300
+  [alvo, janela 15] hipoteses 450: A 0 | B 0 || placebo A 0.00/0 B 0.03/1
+  [horizonte, janela 15] hipoteses 406: A 0 | B 0 || placebo A 0.00/0 B 0.00/0
+  [alvo, janela 30] hipoteses 234: A 0 | B 0 || placebo A 0.00/0 B 0.05/2
+  [horizonte, janela 30] hipoteses 212: A 0 | B 0 || placebo A 0.00/0 B 0.00/0
+  10 maiores t de excesso na descoberta e a validacao:
+  familia  janela_min  lado  parametro    janela_ny  liq_d  t_exc_d      liq_v    t_v   q_d
+     alvo          30 VENDA         50 x=+210..+239 -0.210    2.996 -16.423000 -1.988 0.999
+     alvo          30 VENDA        100 x=+210..+239  2.066    2.939 -13.630000 -1.114 0.999
+     alvo          15 VENDA        100 x=+210..+224  3.973    2.922 -12.607000 -0.852 1.000
+     alvo          15 VENDA         50 x=+210..+224  0.792    2.842 -12.668000 -1.285 1.000
+     alvo          15 VENDA        100 x=+225..+239  0.159    2.239 -14.653000 -1.040 1.000
+horizonte          15 VENDA         15   x=-30..-16  9.122    2.196  -3.437000 -0.144 1.000
+     alvo          30 VENDA        150 x=+210..+239 -0.631    2.144 -16.038000 -0.988 0.999
+     alvo          15 VENDA        150 x=+210..+224  0.600    2.137 -19.620001 -1.086 1.000
+horizonte          15 VENDA         30   x=-45..-31 15.303    2.076   5.431000  0.171 1.000
+     alvo          15 VENDA         50 x=+225..+239 -1.212    2.067 -20.177999 -1.991 1.000
+  corr(excesso desc, excesso val) ('alvo', 15): +0.056
+  corr(excesso desc, excesso val) ('alvo', 30): +0.065
+  corr(excesso desc, excesso val) ('horizonte', 15): +0.210
+  corr(excesso desc, excesso val) ('horizonte', 30): +0.148
+  amplitude media M1 por janela de 30 min do relogio de NY (x = minutos desde 09:30 ET):
+   janela_ny  amplitude_M1_verao_EUA  amplitude_M1_sem_verao_EUA
+x=-150..-121                     NaN                      129.42
+ x=-120..-91                     NaN                       85.67
+  x=-90..-61                  147.78                      119.99
+  x=-60..-31                  104.97                      112.47
+   x=-30..-1                  139.51                       98.40
+   x=+0..+29                  147.62                      116.86
+  x=+30..+59                  119.64                       97.90
+  x=+60..+89                  101.91                       82.26
+ x=+90..+119                   88.11                       73.27
+x=+120..+149                   73.77                       67.44
+x=+150..+179                   66.89                       65.71
+x=+180..+209                   66.26                       64.95
+x=+210..+239                   69.27                       63.56
+x=+240..+269                   67.50                       60.21
+x=+270..+299                   67.93                       59.70
+x=+300..+329                   64.04                       59.71

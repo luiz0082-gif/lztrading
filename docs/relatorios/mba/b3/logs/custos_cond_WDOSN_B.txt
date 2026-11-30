@@ -1,0 +1,8 @@
+WDO$N M5: eventos 35882 (desc 8240/val 27642); niveis 149; saidas 60; preparo 7s
+   hipoteses 455,940; triagem 33388; ESTAVEIS (criterio do usuario) real = 2202 (com FDR 1646) | placebo media 1876.3 max 3263  [483s]
+WDO$N M15: eventos 22984 (desc 13770/val 9214); niveis 150; saidas 60; preparo 4s
+   hipoteses 517,045; triagem 14526; ESTAVEIS (criterio do usuario) real = 1480 (com FDR 737) | placebo media 942.2 max 1658  [168s]
+WDO$N M30: eventos 11486 (desc 6879/val 4607); niveis 149; saidas 60; preparo 2s
+   hipoteses 430,666; triagem 9442; ESTAVEIS (criterio do usuario) real = 1125 (com FDR 493) | placebo media 718.5 max 1099  [75s]
+WDO$N H1: eventos 5408 (desc 3240/val 2168); niveis 136; saidas 60; preparo 1s
+   hipoteses 316,147; triagem 5145; ESTAVEIS (criterio do usuario) real = 699 (com FDR 227) | placebo media 500.1 max 724  [29s]

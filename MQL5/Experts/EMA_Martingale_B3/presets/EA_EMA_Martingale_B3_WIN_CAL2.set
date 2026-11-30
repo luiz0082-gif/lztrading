@@ -1,0 +1,28 @@
+﻿; EA_EMA_Martingale_B3 - preset WIN variante CAL2 WIN (B3). Gerado por tools/b3presets/make_b3_presets.py
+; Pontos na escala da Clear: WIN 1 ponto = R$ 0,20/contrato, tick 5 pts
+; Sem stop loss. Nao testado em tester/demo. Inputs fora do preset: nenhum
+InpInitialLot=1
+InpAllowedSymbols=WIN,WDO
+InpMagicNumber=26110201
+InpDeviationPoints=30
+InpEntryFromMinute=555
+InpEntryToMinute=1020
+InpFastEMA=6
+InpSlowEMA=21
+InpTrendEMA=200
+InpMinBarsAwayEMA200=5
+InpMultiplier=2.0
+InpGridDistance=300
+InpMaxMartingale=2
+InpMaxBasketContracts=7
+InpTakeProfit=300
+InpBasketTP=200
+InpUseTrailing=true
+InpTrailingStop=150
+InpUseStopMaxMartingale=false
+InpStopMaxMartingale=200
+InpDailyProfitTarget=150.0
+InpUseNewsFilter=false
+InpMinutesBeforeNews=30
+InpMinutesAfterNews=30
+InpMinNewsImportance=3

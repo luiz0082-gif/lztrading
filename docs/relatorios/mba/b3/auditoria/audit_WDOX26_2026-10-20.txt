@@ -1,0 +1,60 @@
+LIVE folder: C:/Users/luiz_/AppData/Roaming/MetaQuotes/Terminal/Common/Files/MarketBehaviorAnalyzer_B3/Clear__XP_Investimentos_CCTV/WDOX26/LIVE
+
+[M1] candles=14893 (other-schema rows ignored: 0) 2026-07-16 11:41:00 .. 2026-10-20 13:05:00
+      duplicate event_key=0  gaps=2522  largest gaps (bars,after)=[(5190, '2026-10-09 18:29:00'), (5190, '2026-09-04 18:29:00'), (3900, '2026-07-24 17:03:00'), (3817, '2026-08-21 17:24:00'), (3780, '2026-07-31 17:59:00')]
+      OHLC incoherent=0  tick_data_ok=14564  ohlc_vs_ticks={'OK': 14563, 'NA': 330}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=14564  tick_ok without aggregate row=0
+      FORWARD_TIME rows=131877 duplicate forward_key=0 complete=79387 (60.2%)
+[M5] candles=4145 (other-schema rows ignored: 0) 2026-07-17 17:25:00 .. 2026-10-20 13:00:00
+      duplicate event_key=0  gaps=549  largest gaps (bars,after)=[(1038, '2026-10-09 18:25:00'), (1038, '2026-09-04 18:25:00'), (779, '2026-07-24 17:00:00'), (763, '2026-08-21 17:20:00'), (756, '2026-07-31 17:55:00')]
+      OHLC incoherent=0  tick_data_ok=4057  ohlc_vs_ticks={'OK': 4057, 'NA': 88}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=4057  tick_ok without aggregate row=0
+      FORWARD_TIME rows=35383 duplicate forward_key=0 complete=16029 (45.3%)
+[M15] candles=1646 (other-schema rows ignored: 0) 2026-07-20 09:00:00 .. 2026-10-20 12:45:00
+      duplicate event_key=0  gaps=241  largest gaps (bars,after)=[(346, '2026-10-09 18:15:00'), (346, '2026-09-04 18:15:00'), (259, '2026-07-24 17:00:00'), (254, '2026-08-21 17:15:00'), (252, '2026-07-31 17:45:00')]
+      OHLC incoherent=0  tick_data_ok=1618  ohlc_vs_ticks={'OK': 1616, 'NA': 28, 'DIFF': 2}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=1618  tick_ok without aggregate row=0
+      FORWARD_TIME rows=13319 duplicate forward_key=0 complete=5423 (40.7%)
+[M30] candles=922 (other-schema rows ignored: 0) 2026-07-20 16:00:00 .. 2026-10-20 12:30:00
+      duplicate event_key=0  gaps=150  largest gaps (bars,after)=[(173, '2026-10-09 18:00:00'), (173, '2026-09-04 18:00:00'), (129, '2026-07-24 17:00:00'), (127, '2026-08-21 17:00:00'), (126, '2026-07-31 17:30:00')]
+      OHLC incoherent=0  tick_data_ok=908  ohlc_vs_ticks={'OK': 906, 'NA': 14, 'DIFF': 2}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=908  tick_ok without aggregate row=0
+      FORWARD_TIME rows=7046 duplicate forward_key=0 complete=2747 (39.0%)
+[H1] candles=530 (other-schema rows ignored: 0) 2026-07-21 15:00:00 .. 2026-10-20 12:00:00
+      duplicate event_key=0  gaps=98  largest gaps (bars,after)=[(86, '2026-10-09 18:00:00'), (86, '2026-09-04 18:00:00'), (64, '2026-07-24 17:00:00'), (63, '2026-08-21 17:00:00'), (63, '2026-07-31 17:00:00')]
+      OHLC incoherent=0  tick_data_ok=524  ohlc_vs_ticks={'OK': 522, 'NA': 6, 'DIFF': 2}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=524  tick_ok without aggregate row=0
+      FORWARD_TIME rows=3862 duplicate forward_key=0 complete=1422 (36.8%)
+[H4] candles=175 (other-schema rows ignored: 0) 2026-07-24 16:00:00 .. 2026-10-20 08:00:00
+      duplicate event_key=0  gaps=62  largest gaps (bars,after)=[(21, '2026-10-09 16:00:00'), (21, '2026-09-04 16:00:00'), (15, '2026-10-16 16:00:00'), (15, '2026-10-02 16:00:00'), (15, '2026-09-25 16:00:00')]
+      OHLC incoherent=0  tick_data_ok=174  ohlc_vs_ticks={'OK': 172, 'NA': 1, 'DIFF': 2}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=174  tick_ok without aggregate row=0
+      FORWARD_TIME rows=868 duplicate forward_key=0 complete=290 (33.4%)
+[D1] candles=50 (other-schema rows ignored: 0) 2026-08-07 00:00:00 .. 2026-10-19 00:00:00
+      duplicate event_key=0  gaps=11  largest gaps (bars,after)=[(3, '2026-10-09 00:00:00'), (3, '2026-09-04 00:00:00'), (2, '2026-10-16 00:00:00'), (2, '2026-10-02 00:00:00'), (2, '2026-09-25 00:00:00')]
+      OHLC incoherent=0  tick_data_ok=50  ohlc_vs_ticks={'OK': 48, 'DIFF': 2}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=50  tick_ok without aggregate row=0
+[W1] candles=1 (other-schema rows ignored: 0) 2026-10-11 00:00:00 .. 2026-10-11 00:00:00
+      duplicate event_key=0  gaps=0  largest gaps (bars,after)=[]
+      OHLC incoherent=0  tick_data_ok=1  ohlc_vs_ticks={'OK': 1}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=1  tick_ok without aggregate row=0
+[MN1] candles=1 (other-schema rows ignored: 0) 2026-09-01 00:00:00 .. 2026-09-01 00:00:00
+      duplicate event_key=0  gaps=0  largest gaps (bars,after)=[]
+      OHLC incoherent=0  tick_data_ok=1  ohlc_vs_ticks={'OK': 1}
+      rows with DST rule=0  offset != rule=0  tick_aggregate rows=1  tick_ok without aggregate row=0
+
+Last META/data_quality snapshot per series:
+  M1         status=OK                 expected=62 written=62 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/62 raw_lag_ms=
+  M5         status=OK                 expected=13 written=13 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/13 raw_lag_ms=
+  M15        status=OK                 expected=5 written=5 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/5 raw_lag_ms=
+  M30        status=OK                 expected=3 written=3 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/3 raw_lag_ms=
+  H1         status=OK                 expected=2 written=2 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/2 raw_lag_ms=
+  H4         status=OK                 expected=1 written=1 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/1 raw_lag_ms=
+  D1         status=NO_BARS_THIS_RUN   expected=0 written=0 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/0 raw_lag_ms=
+  W1         status=NO_BARS_THIS_RUN   expected=0 written=0 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/0 raw_lag_ms=
+  MN1        status=NO_BARS_THIS_RUN   expected=0 written=0 missing=0 skipped=0 retries=0 wfail=0 ohlc_diff=0/0 raw_lag_ms=
+  RAW_TICKS  status=OK                 expected= written= missing= skipped= retries= wfail=0 ohlc_diff=/ raw_lag_ms=0
+
+RAW_TICKS rows=1349071 time going backwards=0 identical consecutive rows=5844
+
+No structural problems found (this does not prove completeness against the broker feed).

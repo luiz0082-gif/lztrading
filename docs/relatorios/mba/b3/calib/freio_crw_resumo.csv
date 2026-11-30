@@ -1,0 +1,8 @@
+config,n_8dias,total_8dias,pior_dia_8,dias_pos_8,n_26,total_26,pior_trade_26
+"WIN v112 (2 pos), sem freio",998,3461.0,-36.5,7/8,17,-4167.5,-2182.5
+WIN freio: range M1 >= 300 / range 5 min >= -,944,2816.0,-39.0,6/8,13,-4051.5,-2182.5
+WIN freio: range M1 >= 500 / range 5 min >= -,1039,3625.5,-36.5,7/8,13,-4188.5,-2182.5
+WIN freio: range M1 >= 800 / range 5 min >= -,998,3461.0,-36.5,7/8,17,-4167.5,-2182.5
+WIN freio: range M1 >= - / range 5 min >= 1500,1211,4469.5,-36.5,7/8,17,-4167.5,-2182.5
+WIN freio: range M1 >= - / range 5 min >= 2500,998,3461.0,-36.5,7/8,17,-4167.5,-2182.5
+WIN freio: range M1 >= - / range 5 min >= 4000,998,3461.0,-36.5,7/8,17,-4167.5,-2182.5

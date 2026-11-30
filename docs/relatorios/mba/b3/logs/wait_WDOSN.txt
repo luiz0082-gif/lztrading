@@ -1,0 +1,49 @@
+WDO$N: custo base 1.0; linhas 1296; janelas com rolagem descartadas
+
+espera 1 pregao(oes), alvo 5 (media sobre as entradas da grade de 30 min):
+            n  pct_alvo  res_liq  mae_p90  mae_max   pior
+lado                                                     
+COMPRA  640.6      89.8     -0.9     38.1    283.0 -236.5
+VENDA   640.6      90.9     -0.9     37.9    262.0 -261.5
+
+espera 2 pregao(oes), alvo 5 (media sobre as entradas da grade de 30 min):
+            n  pct_alvo  res_liq  mae_p90  mae_max   pior
+lado                                                     
+COMPRA  606.6      92.1     -1.0     41.1    293.0 -257.5
+VENDA   606.6      93.8     -0.6     39.4    336.0 -315.5
+
+espera 5 pregao(oes), alvo 5 (media sobre as entradas da grade de 30 min):
+            n  pct_alvo  res_liq  mae_p90  mae_max   pior
+lado                                                     
+COMPRA  505.8      94.8     -1.5     44.2    347.5 -326.0
+VENDA   505.8      96.2      0.3     38.4    495.0 -277.0
+D=1 alvo 3: resultado liquido medio por periodo
+periodo  descoberta  todos  validacao
+lado                                 
+COMPRA         -0.6   -0.8       -1.1
+VENDA          -1.1   -0.9       -0.5
+D=1 alvo 10: resultado liquido medio por periodo
+periodo  descoberta  todos  validacao
+lado                                 
+COMPRA         -0.9   -1.5       -2.4
+VENDA          -1.4   -1.0       -0.5
+D=2 alvo 3: resultado liquido medio por periodo
+periodo  descoberta  todos  validacao
+lado                                 
+COMPRA         -0.6   -0.8       -1.1
+VENDA          -1.1   -0.8       -0.4
+D=2 alvo 10: resultado liquido medio por periodo
+periodo  descoberta  todos  validacao
+lado                                 
+COMPRA         -0.8   -1.5       -2.6
+VENDA          -1.2   -0.6        0.2
+D=5 alvo 3: resultado liquido medio por periodo
+periodo  descoberta  todos  validacao
+lado                                 
+COMPRA         -1.1   -1.1       -1.1
+VENDA          -0.6   -0.3        0.2
+D=5 alvo 10: resultado liquido medio por periodo
+periodo  descoberta  todos  validacao
+lado                                 
+COMPRA         -2.0   -2.2       -2.5
+VENDA           0.6    1.1        1.9

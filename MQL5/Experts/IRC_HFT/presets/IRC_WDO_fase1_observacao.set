@@ -1,0 +1,4 @@
+; IRC HFT WDO v1.00 - Fase 1: so detecta e registra sinais (sem ordens)
+InpEnableTrading=false
+InpAllowLiveAccount=false
+InpUseStopLoss=false

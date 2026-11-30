@@ -1,0 +1,12 @@
+  COMPRA pronto
+  VENDA pronto
+WIN$N: custo 7.5; grade 1 min; linhas 10220
+               estaveis  placebo
+lado   nivel                    
+COMPRA alto           0      0.0
+       medio          0      0.0
+       minimo         1      0.7
+VENDA  alto           0      0.0
+       medio          0      0.0
+       minimo         0      0.0
+TOTAL estaveis (espera 1 pregao): 1 | placebo medio: 0.8

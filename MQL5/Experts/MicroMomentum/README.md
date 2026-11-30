@@ -162,3 +162,38 @@ Detalhes:
 - Nos dados, esperar o recuo seleciona as entradas em que o impulso falha (diagnóstico, seção 5): com 20 pts e 3 s, 52 % preencheriam, e os preenchidos não têm menos cauda. O ganho esperado é preço de entrada e latência, não menos cauda.
 - O cancelamento leva uma ida e volta (~190 ms na FP, ~380 ms na IC) e pode perder a corrida contra um preenchimento.
 - Cada corretora aceita certos tipos de preenchimento e expiração para ordens pendentes; isso só se confirma rodando. Verifique `PEND_REJECTED` e `PEND_OPEN` com `retcode` em `orders.csv` nos primeiros minutos.
+
+## v2.50 e v2.60 — horários permitidos (2026-10-19)
+`InpAllowWindows` (base UTC, `InpAllowTimeBase = TB_UTC`) nos presets `*_janelas_permitidas.set` das duas versões: **07:00-09:00; 14:00-16:00; 17:00-18:00 UTC** (hora local UTC-3: 04–06, 11–13 e 14–15; servidor hoje, UTC+3: 10–12, 17–19 e 20–21). A janela **19:00-21:00 UTC foi removida**: nos logs da IC (magics 1050 e 1060, 113 trades em 5 dias), 6 das 8 posições abertas ali ficaram presas de 5,5 a 7,4 h, com contra-movimento de 1.600 a 2.185 pt, e a faixa inclui a virada do dia no servidor (spread 20–40 pt). A janela 13:00-14:00 UTC foi considerada e **não** foi incluída por enquanto. Fora das janelas só as entradas são bloqueadas: posições abertas seguem até o TP. Para valer em um gráfico já aberto é preciso recarregar o preset (ou editar `InpAllowWindows` nos inputs).
+
+## MicroMomentum B3 v1.00 (WIN / WDO) — 2026-10-21
+
+Arquivo: `MicroMomentum_B3_v100.mq5` (+ `.ex5`). Base: v2.60, lógica de entrada/saída preservada. Compilado no MetaEditor (IC Markets): **0 erros, 0 avisos** (`compile_B3_v100.log`). **Não foi executado em nenhum terminal nem no Strategy Tester.**
+
+Mudanças em relação à v2.60:
+- **Pontos = pontos de índice** (`InpPointSize`; 0 = auto: símbolos `WIN*`/`WDO*` usam 1,0, o resto usa `SYMBOL_POINT`). WIN: 1 pt = R$ 0,20; WDO: 1 pt = R$ 10. Impulso, TP, recoil e spread máximo ficam em pontos de índice. `STOPS_LEVEL`/`FREEZE_LEVEL` continuam em `SYMBOL_POINT`.
+- Janela permitida 09:05–17:50 (hora do servidor) ligada por padrão; **`FIM_DIA`** fecha a posição aberta às 17:50 (`InpEodCloseEnable`, hora/minuto configuráveis), como no replay. Desligar deixa a posição para a liquidação da corretora.
+- Valores em R$ (meta/stop diário, arma do escape), telemetria em `MicroMomentum_B3`, magic 3001 (WIN) / 3002 (WDO), `InpLogEveryTick=false` (WIN gera ~65 ticks/s).
+- **Stop Loss implementado e desligado** (`InpSLMode=0`). Meta e stop diário em R$ (stop diário fecha posições, comportamento original da v2.60).
+
+Presets: `presets/MicroMomentum_B3_WIN_demo.set` (impulso 50, TP 50, recoil 20, spread ≤ 10) e `MicroMomentum_B3_WDO_demo.set` (impulso 2, TP 1, recoil 1, spread ≤ 1). Parâmetros de recoil/escape/spread foram convertidos por escala, não otimizados.
+
+**Evidência (replay em Python da lógica v2.60, ticks 14–20/10/2026, 5 pregões; `docs/relatorios/B3-HFT-VIABILIDADE-2026-10-21.md`, seção 7):** WIN impulso 50/TP 50: +R$ 2,4/trade (v2.60 completa) e +R$ 8,5 (só TP); com 250 ms de latência cai para +R$ 1,1 e 3/5 dias positivos. WDO impulso 2/TP 1: +R$ 6,2/trade. **Sem fora da amostra e sem Strategy Tester.**
+
+**Riscos sem stop:** trades presos pesam; no replay o pior trade foi −R$ 301 (WIN) e −R$ 531 (WDO) por contrato, MAE até R$ 624 (WIN). O stop diário de R$ 150 não impede uma perda maior que isso num único trade. Rodar só em demo, 1 contrato, e comparar `trades.csv` com o replay.
+
+**Atualização 21/10/2026 (após Strategy Tester):** o EA ignora ticks cruzados (ask < bid) e passou a calcular o P/L flutuante por pontos (`InpNetFromPoints=true`), porque `POSITION_PROFIT` vem errado no tester da B3 e anulava recoil/escape. Resultado do tester no WINZ26 14–20/10 (ticks reais, líquido de R$ 0,50/trade): 203 trades, +R$ 990, 4/5 dias positivos, pior trade −R$ 357. Detalhes em `docs/relatorios/B3-HFT-VIABILIDADE-2026-10-21.md`, seção 8. Recompilado: 0 erros, 0 avisos.
+
+**Atualização 21/10/2026 (demo ao vivo):** as 8 derrotas seguidas vinham de entradas depois das 17:50: sem a janela permitida ligada, o EA abria e o `FIM_DIA` fechava em 45–120 ms (−5 pts = −R$ 1 cada). Agora `ComputeState` bloqueia entradas a partir de `InpEodHour:InpEodMinute` (estado `BLOCK_SESSION`). Velocidade: `OnTick` só faz o essencial (DailyRefresh e Housekeeping saíram do tick e rodam no timer de 100 ms; `TradingAllowed` e `OrderCalcMargin` em cache); medição nova no `events.csv`: `PERF` a cada 10 s (`ontick_medio_us`, `ontick_max_us`, `decide_max_us`, ping) e `decide_us` em cada `ENTRY_FILLED` (tick recebido → ordem enviada). Latência de ordem medida ao vivo: 17–118 ms (`entry_latency_us`), que é a viagem até a corretora, não o EA. Recompilado: 0 erros, 0 avisos; não validado no tester (terminal Clear estava em uso na demo).
+
+## MicroMomentum B3 v1.10 (2026-10-23)
+Arquivo `MicroMomentum_B3_v110.mq5` (+ `.ex5`; v1.00 mantida). Recoil rearmado pelo pico (`InpRecoilArmPts`, `InpRecoilPoints`, `InpRecoilPctPeak`), pontos fracionarios para WDO, pasta de telemetria aparada, `TP_SERVIDOR_SUSPEITO`. Presets `presets/MicroMomentum_B3_v110_WIN.set` e `_WDO.set`. Relatorio: `docs/relatorios/B3-MICROMOMENTUM-CALIBRACAO-2026-10-23.md`. Compilado 0/0, nao executado em terminal.
+
+## Presets no formato nativo do MT5 (2026-10-23)
+Os presets simples (`chave=valor`) em `presets/` NAO aplicavam os booleanos no MT5 da Clear (recoil, TP no servidor, etc. ficavam com o valor antigo da janela). Versao correta: `presets_nativo/` (valor||padrao||passo||max||N, lista completa de inputs), gerada por `tools/mba/make_native_set.py`. Copiar sempre os de `presets_nativo/` para `MQL5\Presets`.
+
+## MicroMomentum B3 v1.11 (2026-10-23)
+`MicroMomentum_B3_v111.mq5`: trailing de lucro de verdade (`InpTrail*`, motivo `TRAILING`, painel `TRAIL arma/dist/%`), TP padrão 160 pts no WIN. Presets: `presets_nativo/MicroMomentum_B3_v111_{WIN,WDO}_{SEMTRAVA,DEFESA}.set`. Conferir sempre com `python tools/mba/check_params.py <preset> [WIN|WDO]` depois de carregar.
+
+## MicroMomentum B3 v1.12 (2026-10-23)
+`MicroMomentum_B3_v112.mq5`: 14 inputs saíram da configuração (entrada por ordem pendente: 9; entrada por pullback: 4; filtro de vela esticada: 1). Viraram constantes desligadas no código (testados no replay, pioravam o resultado). Presets nativos: `presets_nativo/MicroMomentum_B3_v112_{WIN,WDO}_{SEMTRAVA,DEFESA}.set` (74 inputs).

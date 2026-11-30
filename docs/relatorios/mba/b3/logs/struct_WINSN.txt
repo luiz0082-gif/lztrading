@@ -1,0 +1,19 @@
+WIN$N: hipoteses 476; custo base 10; dias utilizaveis desc/val 403/270
+  FAIXA A (FDR + validacao): 0 | FAIXA B (exploratoria): 0
+  placebo (60x): FAIXA A media 0.00 max 0 | FAIXA B media 0.02 max 1
+  nenhuma hipotese passou na FAIXA A nem na B
+  12 maiores t_excesso na DESCOBERTA e o resultado na validacao:
+familia                    regra  direcao entrada horizonte  n_d   liq_d  t_exc_d  n_v    liq_v    t_v  pct_fav_d  pct_fav_v   q_d     A     B
+    GAP                gap medio REVERTER   09:00     15min  126  94.722    3.463   24 -123.333 -0.752      0.675      0.583 0.305 False False
+    MOM retorno desde a abertura   SEGUIR   11:00     17:55  403 107.543    3.092  270   85.648  1.014      0.531      0.541 0.305 False False
+    GAP                gap todos REVERTER   09:00     15min  377  40.981    2.911  126  -87.500 -1.406      0.562      0.476 0.458 False False
+     OR      retorno 5min grande   SEGUIR   09:05     17:55  206 225.631    2.909  180  292.389  2.056      0.553      0.539 0.305 False False
+     OR      retorno 15min todos   SEGUIR   09:15     17:55  401 143.267    2.886  269  224.684  2.202      0.564      0.543 0.305 False False
+    GAP                gap medio REVERTER   09:00     30min  126  92.222    2.851   24 -143.750 -0.844      0.643      0.500 0.352 False False
+     OR      retorno 60min todos   SEGUIR   10:00     17:55  402 131.891    2.844  269   -9.442 -0.094      0.570      0.509 0.305 False False
+    MOM retorno desde a abertura   SEGUIR   10:00     17:55  402 131.891    2.844  269   -9.442 -0.094      0.570      0.509 0.305 False False
+    MOM retorno desde a abertura   SEGUIR   11:00     30min  403  32.878    2.798  270   16.611  0.530      0.568      0.526 0.631 False False
+     OR     retorno 15min grande   SEGUIR   09:15     15min  205  28.878    2.778  189   16.455  0.587      0.585      0.587 0.688 False False
+     OR     retorno 15min grande   SEGUIR   09:15     17:55  205 184.171    2.668  189  153.148  1.192      0.561      0.508 0.352 False False
+     OR       retorno 5min todos   SEGUIR   09:05     17:55  398 117.111    2.314  269  264.888  2.512      0.523      0.539 0.654 False False
+  corr(excesso descoberta, excesso validacao) entre as 476 hipoteses: +0.140

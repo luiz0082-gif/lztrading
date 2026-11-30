@@ -1,0 +1,22 @@
+# logs e caches
+*.log
+*.pkl
+*.pyc
+__pycache__/
+
+# em tools/ versiona so codigo, presets e documentacao (saidas brutas ficam locais)
+tools/**/*
+!tools/**/
+!tools/**/*.py
+!tools/**/*.ps1
+!tools/**/*.sh
+!tools/**/*.md
+!tools/**/*.mq5
+!tools/**/*.mqh
+!tools/**/*.set
+!tools/**/*.ini
+
+# dados brutos de auditoria
+MQL5/Experts/VantagePulse_B3/auditoria/*.htm
+MQL5/Experts/VantagePulse_B3/auditoria/*.csv
+MQL5/Experts/VantagePulse_B3/csv/*.csv

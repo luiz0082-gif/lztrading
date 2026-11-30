@@ -1,0 +1,29 @@
+   sess     hora                 real  real_pts         sim  sim_pts  real_dur_s  sim_dur_s
+S090047 09:00:59             TP_MONEY     160.0      ESCAPE      5.0         3.7     8640.8
+S090047 09:02:00          TP_SERVIDOR      75.0         FIM  -2290.0         1.0    26849.0
+S090047 09:02:07          TP_SERVIDOR      75.0          TP     75.0         0.0        0.0
+S090047 09:02:08          TP_SERVIDOR      75.0          TP     75.0         0.1        0.0
+S090047 09:02:12          TP_SERVIDOR      75.0          TP     75.0         0.0        0.0
+S090047 09:03:00          TP_SERVIDOR      75.0      ESCAPE     -0.0       135.5     8983.1
+S090047 09:05:19               ESCAPE      45.0      ESCAPE     45.0         8.1        8.0
+S090616 09:06:25               ESCAPE       5.0      ESCAPE      5.0         8.1        8.0
+S090616 09:06:37               ESCAPE       5.0      ESCAPE      5.0        10.5       10.5
+S090616 09:07:23             TP_MONEY      75.0          TP     75.0         7.3        7.3
+S090616 09:08:18          TP_SERVIDOR      75.0      ESCAPE     55.0         0.0        8.0
+S090831 09:08:32          META_DIARIA     125.0           -      NaN         NaN        NaN
+S150547 15:06:26   FECHAR_TUDO_PAINEL      35.0           -      NaN         NaN        NaN
+S150653 15:06:47   FECHAR_TUDO_PAINEL      20.0           -      NaN         NaN        NaN
+S150653 15:07:17            TP_POINTS      80.0          TP     80.0         5.2        5.2
+S150825 15:09:10            TP_POINTS     145.0          TP     80.0        13.7       13.5
+S150825 15:09:34 TP_SERVIDOR_SUSPEITO      80.0          TP     80.0         0.0       41.3
+S150825 15:10:33            TP_POINTS      90.0          TP     80.0         4.9        4.9
+S150825 15:11:22            TP_POINTS      85.0          TP     80.0       125.3      125.3
+S150825 15:14:13          TP_SERVIDOR      80.0          TP     80.0       609.4      613.7
+S160041 15:29:01      MANUAL_TERMINAL    -505.0           -      NaN         NaN        NaN
+S160041 16:06:42               RECOIL      15.0 TRAIL/RECUO     30.0       213.3      229.9
+S161746 16:15:03            TEMPO_MAX      50.0       TEMPO      5.0       163.8      150.5
+S161855 16:21:23            TP_POINTS      80.0          TP     80.0        34.1       34.0
+S163052 16:32:00               RECOIL      35.0 TRAIL/RECUO     35.0        11.2       11.1
+S164115 16:42:00             TRAILING      50.0           -      NaN         NaN        NaN
+
+trades comparaveis: 21 | pts real medio 70.5 | pts simulado medio -59.3 | diferenca media -129.8 pts | |dif|<=15 pts em 71%

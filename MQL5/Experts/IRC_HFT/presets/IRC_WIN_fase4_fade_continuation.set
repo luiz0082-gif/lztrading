@@ -1,0 +1,5 @@
+; IRC HFT WIN v1.00 - Fase 4: Fade + Continuation. Tester/demo.
+InpEnableTrading=true
+InpAllowLiveAccount=false
+InpEnableContinuation=true
+InpUseStopLoss=false

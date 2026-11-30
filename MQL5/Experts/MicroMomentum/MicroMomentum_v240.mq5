@@ -869,8 +869,8 @@ bool SendMarket(const int dir, const double vol, const SSig &s)
       if(use_stops) BuildStops(dir, price, vol, sl, tp);
 
       ulong t0 = GetMicrosecondCount();
-      bool sent = (dir > 0) ? m_trade.Buy(vol, _Symbol, price, sl, tp, "MMX_BUY")
-                            : m_trade.Sell(vol, _Symbol, price, sl, tp, "MMX_SELL");
+      bool sent = (dir > 0) ? m_trade.Buy(vol, _Symbol, price, sl, tp, "MM240 ENT BUY")
+                            : m_trade.Sell(vol, _Symbol, price, sl, tp, "MM240 ENT SELL");
       ulong lat = GetMicrosecondCount() - t0;
       uint  rc  = m_trade.ResultRetcode();
       bool  done = (rc == TRADE_RETCODE_DONE || rc == TRADE_RETCODE_DONE_PARTIAL || rc == TRADE_RETCODE_PLACED);
@@ -1149,10 +1149,10 @@ void PendPlace(const SSig &s, const double vol)
          bool sent = false;
          switch(ot)
          {
-            case ORDER_TYPE_BUY_LIMIT:  sent = m_trade.BuyLimit(vol, price, _Symbol, sl, tp, tt, exp, "MMX_PBUY");  break;
-            case ORDER_TYPE_SELL_LIMIT: sent = m_trade.SellLimit(vol, price, _Symbol, sl, tp, tt, exp, "MMX_PSELL"); break;
-            case ORDER_TYPE_BUY_STOP:   sent = m_trade.BuyStop(vol, price, _Symbol, sl, tp, tt, exp, "MMX_PBUY");   break;
-            default:                    sent = m_trade.SellStop(vol, price, _Symbol, sl, tp, tt, exp, "MMX_PSELL");  break;
+            case ORDER_TYPE_BUY_LIMIT:  sent = m_trade.BuyLimit(vol, price, _Symbol, sl, tp, tt, exp, "MM240 PEND BUY");  break;
+            case ORDER_TYPE_SELL_LIMIT: sent = m_trade.SellLimit(vol, price, _Symbol, sl, tp, tt, exp, "MM240 PEND SELL"); break;
+            case ORDER_TYPE_BUY_STOP:   sent = m_trade.BuyStop(vol, price, _Symbol, sl, tp, tt, exp, "MM240 PEND BUY");   break;
+            default:                    sent = m_trade.SellStop(vol, price, _Symbol, sl, tp, tt, exp, "MM240 PEND SELL");  break;
          }
          lat = GetMicrosecondCount() - t0;
          rc  = m_trade.ResultRetcode();

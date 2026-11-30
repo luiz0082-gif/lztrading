@@ -1,0 +1,34 @@
+
+== WDOX26 WDO rapido thr1: 170 trades; cauda = trade pior que -R$ 100
+   tf     ctx  n   total  medio  cauda  pct_cauda  mae_med  pct_tp  dias_neg
+ 5min a favor 93  154.45   1.66      2       2.15     15.0   47.31         0
+ 5min  neutro 31   53.15   1.71      0       0.00     20.0   38.71         0
+ 5min  CONTRA 46  327.90   7.13      0       0.00     15.0   39.13         0
+15min a favor 80  482.00   6.02      0       0.00     15.0   43.75         0
+15min  neutro 47 -303.45  -6.46      2       4.26     15.0   36.17         0
+15min  CONTRA 43  356.95   8.30      0       0.00     15.0   51.16         0
+   1h a favor 71  484.15   6.82      0       0.00     15.0   46.48         0
+   1h  neutro 56 -285.60  -5.10      2       3.57     17.5   37.50         0
+   1h  CONTRA 43  336.95   7.84      0       0.00     15.0   46.51         0
+  contra M15 e H1    n=  25 total=    211 medio=  8.45 cauda=0 (0.0%) pior=-16 dias+= 4/5
+  contra M15 ou H1   n=  61 total=    483 medio=  7.91 cauda=0 (0.0%) pior=-16 dias+= 7/7
+  nenhum contra      n= 109 total=     53 medio=  0.48 cauda=2 (1.8%) pior=-336 dias+= 4/8
+  desc: contra M15|H1 n=39 medio=8.27 cauda%=0.0 | nenhum contra n=74 medio=3.04 cauda%=1.4
+  valid: contra M15|H1 n=22 medio=7.29 cauda%=0.0 | nenhum contra n=35 medio=-4.92 cauda%=2.9
+
+== WDOX26 WDO thr2: 48 trades; cauda = trade pior que -R$ 100
+   tf     ctx  n  total  medio  cauda  pct_cauda  mae_med  pct_tp  dias_neg
+ 5min a favor 29 160.85   5.55      0        0.0     20.0   34.48         0
+ 5min  neutro 15 154.75  10.32      0        0.0     10.0   66.67         0
+ 5min  CONTRA  4  34.60   8.65      0        0.0     30.0   50.00         0
+15min a favor 27 163.55   6.06      0        0.0     20.0   40.74         0
+15min  neutro 14 131.10   9.36      0        0.0     20.0   57.14         0
+15min  CONTRA  7  55.55   7.94      0        0.0     25.0   42.86         0
+   1h a favor 24 152.60   6.36      0        0.0     25.0   45.83         0
+   1h  neutro 17 142.05   8.36      0        0.0     10.0   47.06         0
+   1h  CONTRA  7  55.55   7.94      0        0.0     25.0   42.86         0
+  contra M15 e H1    n=   4 total=     35 medio=  8.65 cauda=0 (0.0%) pior=4 dias+= 3/3
+  contra M15 ou H1   n=  10 total=     76 medio=  7.65 cauda=0 (0.0%) pior=4 dias+= 6/6
+  nenhum contra      n=  38 total=    274 medio=  7.20 cauda=0 (0.0%) pior=-21 dias+= 8/8
+  desc: contra M15|H1 n=7 medio=6.51 cauda%=0.0 | nenhum contra n=31 medio=7.36 cauda%=0.0
+  valid: contra M15|H1 n=3 medio=10.32 cauda%=0.0 | nenhum contra n=7 medio=6.51 cauda%=0.0

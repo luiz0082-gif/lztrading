@@ -1,0 +1,28 @@
+﻿; EA_EMA_Martingale_B3 - preset WDO variante CAL WDO (B3). Gerado por tools/b3presets/make_b3_presets.py
+; Pontos na escala da Clear: WDO 1 ponto = 0,001 de preco = R$ 0,01/contrato; tick 0,5 = 500 pts = R$ 5
+; Sem stop loss. Nao testado em tester/demo. Inputs fora do preset: nenhum
+InpInitialLot=1
+InpAllowedSymbols=WIN,WDO
+InpMagicNumber=26110201
+InpDeviationPoints=1000
+InpEntryFromMinute=555
+InpEntryToMinute=1020
+InpFastEMA=6
+InpSlowEMA=21
+InpTrendEMA=200
+InpMinBarsAwayEMA200=5
+InpMultiplier=2.0
+InpGridDistance=6000
+InpMaxMartingale=3
+InpMaxBasketContracts=15
+InpTakeProfit=4500
+InpBasketTP=3750
+InpUseTrailing=true
+InpTrailingStop=2250
+InpUseStopMaxMartingale=false
+InpStopMaxMartingale=200
+InpDailyProfitTarget=150.0
+InpUseNewsFilter=false
+InpMinutesBeforeNews=30
+InpMinutesAfterNews=30
+InpMinNewsImportance=3

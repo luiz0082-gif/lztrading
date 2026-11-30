@@ -1,0 +1,19 @@
+WDO$N: hipoteses 476; custo base 1.0; dias utilizaveis desc/val 405/271
+  FAIXA A (FDR + validacao): 0 | FAIXA B (exploratoria): 0
+  placebo (60x): FAIXA A media 0.00 max 0 | FAIXA B media 0.00 max 0
+  nenhuma hipotese passou na FAIXA A nem na B
+  12 maiores t_excesso na DESCOBERTA e o resultado na validacao:
+familia                regra  direcao entrada horizonte  n_d  liq_d  t_exc_d  n_v  liq_v    t_v  pct_fav_d  pct_fav_v   q_d     A     B
+   VWAP    |desvio|>=0.4 ATR   SEGUIR   15:00     30min   60  2.742    4.501   39  0.244  0.150      0.683      0.436 0.270 False False
+   VWAP    |desvio|>=0.4 ATR   SEGUIR   15:00     15min   60  1.825    4.237   39 -0.244 -0.230      0.650      0.487 0.777 False False
+   VWAP    |desvio|>=0.4 ATR   SEGUIR   10:00     30min   11 12.045    2.821    4 -1.500 -0.192      0.727      0.500   NaN False False
+   VWAP    |desvio|>=0.4 ATR   SEGUIR   10:00     15min   11 10.182    2.772    4  1.125  0.221      0.727      0.750   NaN False False
+   VWAP   |desvio|>=0.15 ATR REVERTER   11:00     15min  186  0.626    2.606  124 -0.331 -0.549      0.570      0.524 1.000 False False
+   VWAP    |desvio|>=0.4 ATR   SEGUIR   10:00     60min   11 12.273    2.582    4  1.625  0.184      0.727      0.500   NaN False False
+   LATE  direcao 12:00-15:00   SEGUIR   15:00     60min  398  0.263    2.488  264 -0.373 -0.684      0.538      0.504 1.000 False False
+    VOL volume>=3.0x mediana REVERTER   10:00      5min   11  5.591    2.417    7 -1.571 -1.159      0.727      0.286   NaN False False
+   VWAP   |desvio|>=0.25 ATR   SEGUIR   15:00     30min  155  0.310    2.354   88 -0.699 -0.755      0.542      0.500 1.000 False False
+    GAP            gap medio REVERTER   09:00     15min  131  1.588    2.283   95 -2.405 -3.110      0.542      0.347 1.000 False False
+   VWAP   |desvio|>=0.15 ATR   SEGUIR   15:00     60min  245  0.457    2.279  141 -0.202 -0.243      0.567      0.504 1.000 False False
+   LATE  direcao 09:00-15:00   SEGUIR   15:00     60min  386  0.140    2.212  260 -0.467 -0.843      0.554      0.519 1.000 False False
+  corr(excesso descoberta, excesso validacao) entre as 476 hipoteses: +0.123

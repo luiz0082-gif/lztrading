@@ -1,0 +1,10 @@
+=== WINSN: dias 684; utilizaveis 673; abre tarde 8; lacuna>=5min 3; rolagens 17
+   dias excluidos: ['2024-01-24(tarde)', '2024-02-14(tarde)', '2024-03-08(tarde)', '2025-03-05(tarde)', '2025-05-12(tarde)', '2025-06-03(lacuna)', '2025-07-10(tarde)', '2025-08-21(lacuna)', '2025-09-29(lacuna)', '2026-02-18(tarde)', '2026-07-31(tarde)']
+   descoberta: 403 dias ate 2025-09-12; validacao: 270 dias desde 2025-09-15
+   gap overnight % em dia de rolagem: mediana 1.983, min 1.428, max 2.484; fora de rolagem: mediana abs 0.208, p99 1.472
+   spread medido no contrato liquido (pts): 09:00-09:15 39.66 | 10:00-17:00 mediana 20.12 | 17:45 18.55 | 18:15 22.17; barras por bloco 614
+=== WDOSN: dias 684; utilizaveis 676; abre tarde 8; lacuna>=5min 0; rolagens 33
+   dias excluidos: ['2024-01-24(tarde)', '2024-02-14(tarde)', '2025-03-05(tarde)', '2025-07-10(tarde)', '2026-02-18(tarde)', '2026-07-31(tarde)', '2026-10-05(tarde)', '2026-10-06(tarde)']
+   descoberta: 405 dias ate 2025-09-10; validacao: 271 dias desde 2025-09-11
+   gap overnight % em dia de rolagem: mediana 0.576, min -0.586, max 0.846; fora de rolagem: mediana abs 0.162, p99 1.099
+   spread medido no contrato liquido (pts): 09:00-09:15 0.50 | 10:00-17:00 mediana 0.50 | 17:45 0.50 | 18:15 0.53; barras por bloco 195

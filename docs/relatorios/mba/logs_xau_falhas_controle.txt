@@ -1,0 +1,41 @@
+FALHA POR ANO (todas as combinacoes)
+         n  falhas   taxa  atr_med_pts
+ano                                   
+2024  1780     185  10.39      3523.21
+2025  2490     167   6.71      4980.21
+2026  1969      74   3.76     10456.64
+
+FALHA POR TERCIL DE ATR DENTRO DE CADA ANO
+          n             taxa             
+atr_t baixo medio alto baixo  medio  alto
+ano                                      
+2024    594   593  593  9.43  11.97  9.78
+2025    830   830  830  9.16   6.14  4.82
+2026    657   656  656  5.48   4.12  1.68
+
+FALHA POR alvo/ATR (quanto do range diario o alvo exige)
+            n    taxa  alvo_atr_med
+aq                                 
+1 menor  1248   2.885         0.019
+2        1248   4.327         0.032
+3        1247   7.458         0.047
+4        1248   8.413         0.066
+5 maior  1248  11.058         0.097
+
+ESTRATIFICADO (controla combinacao, ano e ATR): 47 features; celulas 65
+                        feature  auc_estrat       z      p  celulas   q_bh
+                     ret_1d_pct      0.5599  3.8079 0.0001       65 0.0053
+                            mes      0.4420 -3.6867 0.0002       65 0.0053
+              sup_mes_atual_atr      0.5533  3.3017 0.0010       64 0.0146
+         ontem_fechou_perto_max      0.5507  3.2214 0.0013       65 0.0146
+                     atr_vs_60d      0.4504 -3.1537 0.0016       65 0.0146
+               dias_ate_fim_mes      0.4511 -3.1094 0.0019       65 0.0146
+                     dia_do_mes      0.5482  3.0651 0.0022       65 0.0146
+                   pos_range_5d      0.5430  2.7367 0.0062       65 0.0365
+                   rsi14_diario      0.5413  2.6272 0.0086       65 0.0450
+               sup_wk_atual_atr      0.5487  2.5570 0.0106       52 0.0496
+       ret_hoje_ate_entrada_atr      0.4576 -2.3502 0.0188       49 0.0744
+                    res_pdH_atr      0.4631 -2.3457 0.0190       65 0.0744
+noticias_importancia3_ate_23h30      0.4672 -2.0864 0.0369       65 0.1336
+     dist_redondo100_abaixo_pts      0.5314  1.9978 0.0457       65 0.1433
+            dist_redondo100_pts      0.4686 -1.9978 0.0457       65 0.1433

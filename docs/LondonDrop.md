@@ -21,12 +21,12 @@ Origem: `docs/relatorios/RELATORIO-MBA-ANALISE-COMPLETA-2026-10-13.md` e a varre
 
 | Item | Valor padrão | Onde configurar |
 |---|---|---|
-| Direção | VENDA | 03 |
-| Entrada | 10:20 no relógio de Londres (12:20 do servidor; Brasília = servidor − 6 h, −7 h depois de 01/11), janela de 120 s | 03 |
-| Operações por dia | 1 | 11 |
+| Direção | E1 VENDA; E2 COMPRA; E3 VENDA (cada entrada tem a sua) | 03 e 03B |
+| Entradas (v1.03) | **E1** venda 10:20, **E2** compra 23:00 e **E3** venda 02:20, todas no relógio de Londres, cada uma com `true/false`, direção, relógio e tolerância (somente a E2 tem: 120 s; E1 e E3 sem tolerância). Servidor = Londres + 2 h (salvo 25/10 a 01/11, quando é + 3 h); Brasília = Londres − 4 h até 25/10 e − 3 h depois | 03 e 03B |
+| Operações por dia | 3 (uma por entrada; posições independentes, podem coexistir) | 11 |
 | Lote | 0,01 (fixo) ou calculado pela meta (opcional) | 07 |
 | Alvo | US$ 5,00 por operação (500 pts em 0,01 lote), enviado ao servidor | 09 |
-| Meta diária | US$ 5,00 (para de operar no dia) | 09 |
+| Meta diária | **desligada** por padrão (valor 15 = 3 alvos, se ligar) | 09 |
 | Trailing | **desligado por padrão** (opcional). Estilo PieceTrend: ativa em 150 pts, distância D = 0,60·A·(máx/A)^0,82, vira SL no servidor; o TP é retirado ao ativar (por isso fechava ganhos em centavos) | 10 |
 | Stop loss | **desativado** (existe e é opcional) | 08 |
 | Saída por tempo | 23:30 do servidor (obrigatória, ligada); saída por tempo máximo de posição opcional | 09 |
@@ -77,3 +77,20 @@ CSV em `MQL5\Files\LondonDrop\` (separador `;`, ANSI): `LondonDrop_events_AAAA-M
 
 
 1.00: primeira versão. Compilada sem erros nem avisos. **Não foi executada em terminal nem em Strategy Tester.**
+
+## 3B. Horários de entrada (v1.03, 2026-10-19)
+
+| Entrada | Direção | Londres | Servidor hoje (UTC+3) | Brasília até 25/10 | Brasília depois de 25/10 |
+|---|---|---|---|---|---|
+| E1 | VENDA | 10:20 | 12:20 | 06:20 | 07:20 |
+| E2 | COMPRA | 23:00 | 01:00 | 19:00 | 20:00 |
+| E3 | VENDA | 02:20 | 04:20 | 22:20 | 23:20 |
+
+- Cada entrada tem `true/false` próprio (`InpUseEntry1`, `InpUseEntry2`, `InpUseEntry3`), todas ligadas por padrão, e **tolerância própria** para abrir depois do horário (`Inp...WindowSeconds`). A tolerância de **2 min (120 s) vale somente para a abertura do servidor (E2, 01:00)**: o mercado do ouro reabre e o spread demora a normalizar, então a E2 pode abrir até 01:02. **E1 e E3 não têm tolerância** (`0`): vale só a primeira avaliação a partir do horário (aceita até 2 s de atraso do tick/relógio); se spread, tick velho ou notícia bloquearem naquele momento, o horário do dia é perdido.
+- Relógio de cada entrada (`InpEntryClock`, `InpEntry2Clock`, `InpEntry3Clock`): **LONDRES** (com horário de verão do Reino Unido automático; padrão), SERVIDOR, UTC, LOCAL (relógio do PC) ou CUSTOM (UTC + `InpCustomUtcOffsetMin`, padrão −180 = Brasília fixo). Em 25/10/2026 o Reino Unido volta ao horário de inverno: com o relógio LONDRES as entradas ficam nos mesmos horários de Londres e só a hora local muda (+1 h). Se o padrão que você observou estiver preso à hora do servidor ou de Brasília, escolha SERVIDOR ou CUSTOM naquela entrada.
+- **Domingo (abertura semanal):** a compra E2 de domingo é válida. Domingo 23:00 de Londres = domingo 19:00 local = segunda 01:00 do servidor. `InpTradeSunday` (ligado por padrão) libera o domingo no calendário de Londres, mas só a partir das 22:00 de Londres (antes disso o mercado está fechado, então E1 e E3 nunca operam no domingo). Sábado continua desligado.
+- **Nenhuma entrada é pulada por haver outra posição aberta.** Cada entrada abre e gerencia a sua própria posição (TP, emergência, trailing, saída das 23:30 do servidor): a compra da E2 pode ficar aberta enquanto a venda da E3 abre, o que exige conta **HEDGING** (com mais de uma entrada ligada o EA recusa iniciar em conta netting). O magic da entrada n é o magic base + (n − 1): a E1 mantém o magic de antes. Limites (perda diária, semanal, circuit breaker, meta diária, 3 operações por dia) valem para a soma das três; a emergência (−US$ 15) vale por posição; o botão FECHAR AGORA fecha todas.
+- O comentário da ordem e o `trade_id` levam o número da entrada (`LondonDrop_E2`, `..._E2`), e o `decision_id` também.
+- **Evidência (MBA, ouro IC, sem stop, saída 23:30):** a E2 (compra 01:00 do servidor; M15, 23/01/2024 a 16/10/2026, 682 dias, alvo 500 pts como o TP de US$ 5, spread 20 pts) atinge o alvo em 88,4% dos dias, média +41,5 pts/dia (+66,7 na descoberta, +3,6 na validação; positiva em 2 dos 3 anos), perda média nos dias sem alvo −3.458 e pior dia −17.465. A E3 (venda exatamente às 04:20 do servidor; M5, 15/05/2025 a 16/10/2026, 369 dias, spread 20 pts): alvo de 300 pts 94,9% (+24 pts/dia), 400 pts 93,0% (+22), **500 pts 89,7% (−41 pts/dia)**, com perda média nos dias sem alvo de −4.755 e pior dia de −18.085 no alvo de 500. Com o TP de US$ 5 (500 pts) a média da E3 nessa janela é levemente negativa; alvos de 300 a 400 pts ficaram levemente positivos. A janela da E3 tem 17 meses (um regime): tratar E2 e E3 como hipóteses a validar em demo.
+
+**Defesas desligadas por padrão (2026-10-19).** No código do EA, nenhum stop nem trava vem ligado: stop loss, stop de desastre, tempo máximo, trailing, emergência por perda flutuante (`InpUseEmergencyClose`), limite semanal, circuit breaker (e seu drawdown), limite de perda diária, meta diária e "não entrar perto da saída" estão todos `false`. Permanecem ligados só a **saída obrigatória das 23:30 do servidor** (regra intraday) e os filtros de entrada (spread, tick velho, notícia). Os valores numéricos (US$ 15 de emergência, 25 de perda diária, 50 de semanal, etc.) continuam lá para quando você ligar cada um. Risco real: sem nenhuma defesa, uma posição contra o mercado só fecha no alvo ou às 23:30 do servidor.

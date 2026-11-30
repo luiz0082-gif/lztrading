@@ -1,0 +1,125 @@
+WINZ26: ticks 11,928,892; dias 10 (2026-10-06 .. 2026-10-20); fees 2.5 pts; tick 5.0
+
+1) MICROESTRUTURA por dia (09:05-17:50 BRT):
+       dia   ticks  negocios  neg_por_s  tam_mediano  tam_p99  spread_tempo_pts  spread_tempo_ticks  pct_tempo_1tick
+2026-10-06   95805     10597       0.38          1.0     12.0             25.48                5.10             0.46
+2026-10-07   82959      7491       0.24          1.0     34.0             32.22                6.44             0.17
+2026-10-08  101918     16130       0.51          1.0     19.0             22.50                4.50             0.51
+2026-10-09  125865     38415       1.22          1.0     26.0             14.86                2.97             3.04
+2026-10-13  249074    155232       4.93          1.0     40.0              8.85                1.77            31.20
+2026-10-14 2114537   2016980      64.03          3.0     91.0              5.22                1.04            96.12
+2026-10-15 2255991   2161098      68.62          3.0     93.0              5.21                1.04            96.04
+2026-10-16 2089273   1994266      63.31          3.0     95.0              5.17                1.03            96.66
+2026-10-19 2107379   2023550      64.24          3.0    100.0              5.13                1.03            97.45
+2026-10-20 2170278   2091224      66.39          3.0    101.0              5.20                1.04            95.90
+   medias: negocios por segundo 33.39; spread ponderado pelo tempo 2.60 ticks; % do tempo no spread de 1 tick 51.8%
+
+2/3) FLUXO -> PRECO, execucao a mercado (compra no ask / venda no bid) com taxas; resultado liquido por operacao (pts) nos decis extremos
+sinal       grupo  h_s  lat_ms     n  dias  dmid_a_favor_bruto  spread_entrada_medio  seguir_liq  seguir_dias_pos  reverter_liq  reverter_dias_pos
+ imb3 decil_fundo    1       0 29098    10                0.90                 18.14      -19.75                0        -21.55                  0
+ imb3 decil_fundo    1     100 29067    10                0.90                 18.15      -20.17                0        -21.18                  0
+ imb3 decil_fundo    1     500 29041    10                0.94                 18.12      -20.58                0        -20.74                  0
+ imb3 decil_fundo    3       0 30896    10                0.81                 18.18      -19.91                0        -21.52                  0
+ imb3 decil_fundo    3     100 30892    10                0.77                 18.19      -20.35                0        -21.13                  0
+ imb3 decil_fundo    3     500 30906    10                0.84                 18.18      -20.73                0        -20.76                  0
+ imb3 decil_fundo   10       0 31107    10                1.18                 18.19      -19.57                0        -21.93                  0
+ imb3 decil_fundo   10     100 31107    10                1.16                 18.20      -19.96                0        -21.52                  0
+ imb3 decil_fundo   10     500 31108    10                1.24                 18.18      -20.32                0        -21.17                  0
+ imb3  decil_topo    1       0 29322    10                1.13                 16.00      -17.40                0        -19.66                  0
+ imb3  decil_topo    1     100 29305    10                1.16                 16.02      -17.88                0        -19.17                  0
+ imb3  decil_topo    1     500 29264    10                1.36                 16.10      -18.20                0        -18.97                  0
+ imb3  decil_topo    3       0 30933    10                1.65                 16.14      -17.03                0        -20.33                  0
+ imb3  decil_topo    3     100 30931    10                1.69                 16.15      -17.49                0        -19.88                  0
+ imb3  decil_topo    3     500 30936    10                1.79                 16.24      -17.87                0        -19.61                  0
+ imb3  decil_topo   10       0 31105    10                2.66                 16.15      -16.05                0        -21.37                  0
+ imb3  decil_topo   10     100 31105    10                2.68                 16.16      -16.53                0        -20.91                  0
+ imb3  decil_topo   10     500 31106    10                2.69                 16.25      -16.99                0        -20.56                  0
+ mom1 decil_fundo    1       0 35019    10                0.10                 12.67      -15.09                0        -15.28                  0
+ mom1 decil_fundo    1     100 35005    10                0.09                 12.61      -15.12                0        -15.20                  0
+ mom1 decil_fundo    1     500 34997    10                0.24                 12.70      -14.99                0        -15.45                  0
+ mom1 decil_fundo    3       0 35409    10                0.18                 12.80      -15.16                0        -15.52                  0
+ mom1 decil_fundo    3     100 35407    10                0.10                 12.75      -15.26                0        -15.38                  0
+ mom1 decil_fundo    3     500 35411    10                0.10                 12.83      -15.27                0        -15.44                  0
+ mom1 decil_fundo   10       0 35428    10                0.29                 12.81      -15.08                0        -15.65                  0
+ mom1 decil_fundo   10     100 35428    10                0.26                 12.76      -15.11                0        -15.54                  0
+ mom1 decil_fundo   10     500 35428    10                0.29                 12.84      -15.08                0        -15.64                  0
+ mom1  decil_topo    1       0 34931    10                0.27                 12.52      -14.85                0        -15.39                  0
+ mom1  decil_topo    1     100 34942    10                0.31                 12.60      -14.91                0        -15.39                  0
+ mom1  decil_topo    1     500 34881    10                0.60                 12.73      -14.76                0        -15.68                  0
+ mom1  decil_topo    3       0 35322    10                0.63                 12.65      -14.60                0        -15.87                  0
+ mom1  decil_topo    3     100 35320    10                0.62                 12.73      -14.72                0        -15.82                  0
+ mom1  decil_topo    3     500 35324    10                0.58                 12.87      -14.91                0        -15.80                  0
+ mom1  decil_topo   10       0 35339    10                0.81                 12.66      -14.42                0        -16.04                  0
+ mom1  decil_topo   10     100 35339    10                0.83                 12.73      -14.50                0        -16.02                  0
+ mom1  decil_topo   10     500 35339    10                0.84                 12.88      -14.66                0        -16.06                  0
+ mom3 decil_fundo    1       0 36269    10                0.30                 13.22      -15.47                0        -16.06                  0
+ mom3 decil_fundo    1     100 36285    10                0.23                 13.23      -15.57                0        -15.98                  0
+ mom3 decil_fundo    1     500 36264    10                0.22                 13.29      -15.70                0        -15.91                  0
+ mom3 decil_fundo    3       0 36728    10                0.25                 13.36      -15.67                0        -16.18                  0
+ mom3 decil_fundo    3     100 36728    10                0.17                 13.36      -15.78                0        -16.08                  0
+ mom3 decil_fundo    3     500 36725    10                0.11                 13.42      -15.98                0        -15.97                  0
+ mom3 decil_fundo   10       0 36749    10                0.35                 13.37      -15.60                0        -16.29                  0
+ mom3 decil_fundo   10     100 36749    10                0.32                 13.37      -15.64                0        -16.24                  0
+ mom3 decil_fundo   10     500 36749    10                0.31                 13.43      -15.77                0        -16.16                  0
+ mom3  decil_topo    1       0 36175    10                0.16                 13.07      -15.48                0        -15.80                  0
+ mom3  decil_topo    1     100 36198    10                0.16                 13.13      -15.56                0        -15.77                  0
+ mom3  decil_topo    1     500 36128    10                0.32                 13.22      -15.59                0        -15.85                  0
+ mom3  decil_topo    3       0 36630    10                0.24                 13.20      -15.56                0        -16.04                  0
+ mom3  decil_topo    3     100 36628    10                0.22                 13.25      -15.67                0        -15.98                  0
+ mom3  decil_topo    3     500 36630    10                0.27                 13.39      -15.80                0        -15.95                  0
+ mom3  decil_topo   10       0 36654    10                0.42                 13.21      -15.36                0        -16.19                  0
+ mom3  decil_topo   10     100 36654    10                0.45                 13.26      -15.42                0        -16.19                  0
+ mom3  decil_topo   10     500 36654    10                0.48                 13.39      -15.59                0        -16.18                  0
+  sv1 decil_fundo    1       0 31170     9                1.71                  5.30       -6.08                1         -9.49                  0
+  sv1 decil_fundo    1     100 31169     9                1.64                  5.29       -6.95                0         -8.61                  0
+  sv1 decil_fundo    1     500 31167     9                1.66                  5.28       -7.47                0         -8.08                  0
+  sv1 decil_fundo    3       0 31171     9                1.71                  5.30       -6.06                1         -9.49                  0
+  sv1 decil_fundo    3     100 31171     9                1.63                  5.29       -6.95                0         -8.60                  0
+  sv1 decil_fundo    3     500 31172     9                1.52                  5.28       -7.61                0         -7.93                  1
+  sv1 decil_fundo   10       0 31172     9                2.00                  5.30       -5.78                0         -9.77                  1
+  sv1 decil_fundo   10     100 31172     9                1.98                  5.29       -6.60                0         -8.93                  2
+  sv1 decil_fundo   10     500 31172     9                1.91                  5.28       -7.22                0         -8.31                  2
+  sv1  decil_topo    1       0 31207    10                1.64                  5.28       -6.14                0         -9.43                  0
+  sv1  decil_topo    1     100 31208    10                1.69                  5.29       -6.95                0         -8.62                  0
+  sv1  decil_topo    1     500 31208    10                1.87                  5.30       -7.51                0         -8.06                  0
+  sv1  decil_topo    3       0 31211    10                1.82                  5.28       -5.96                1         -9.60                  0
+  sv1  decil_topo    3     100 31211    10                1.79                  5.29       -6.84                0         -8.72                  0
+  sv1  decil_topo    3     500 31211    10                1.86                  5.30       -7.52                0         -8.04                  0
+  sv1  decil_topo   10       0 31211    10                1.75                  5.28       -6.02                2         -9.52                  0
+  sv1  decil_topo   10     100 31211    10                1.74                  5.29       -6.88                1         -8.67                  0
+  sv1  decil_topo   10     500 31211    10                1.78                  5.30       -7.60                1         -7.97                  0
+  sv3 decil_fundo    1       0 31118     6                0.85                  5.28       -6.92                0         -8.63                  0
+  sv3 decil_fundo    1     100 31118     6                0.78                  5.28       -7.34                0         -8.21                  0
+  sv3 decil_fundo    1     500 31118     6                0.62                  5.27       -7.77                0         -7.77                  0
+  sv3 decil_fundo    3       0 31118     6                0.68                  5.28       -7.08                0         -8.44                  0
+  sv3 decil_fundo    3     100 31118     6                0.60                  5.28       -7.51                0         -8.02                  0
+  sv3 decil_fundo    3     500 31118     6                0.47                  5.27       -7.92                0         -7.61                  0
+  sv3 decil_fundo   10       0 31118     6                0.65                  5.28       -7.11                0         -8.40                  1
+  sv3 decil_fundo   10     100 31118     6                0.63                  5.28       -7.46                0         -8.04                  1
+  sv3 decil_fundo   10     500 31118     6                0.55                  5.27       -7.83                0         -7.68                  1
+  sv3  decil_topo    1       0 31113     8                0.81                  5.27       -6.96                0         -8.58                  0
+  sv3  decil_topo    1     100 31113     8                0.82                  5.27       -7.38                0         -8.16                  0
+  sv3  decil_topo    1     500 31113     8                0.99                  5.26       -7.57                1         -7.95                  0
+  sv3  decil_topo    3       0 31114     8                0.91                  5.27       -6.85                2         -8.68                  0
+  sv3  decil_topo    3     100 31114     8                0.89                  5.27       -7.30                1         -8.23                  0
+  sv3  decil_topo    3     500 31114     8                0.96                  5.26       -7.60                1         -7.91                  0
+  sv3  decil_topo   10       0 31114     8                0.84                  5.27       -6.92                2         -8.60                  1
+  sv3  decil_topo   10     100 31114     8                0.86                  5.27       -7.33                2         -8.20                  1
+  sv3  decil_topo   10     500 31114     8                0.87                  5.26       -7.70                2         -7.83                  1
+
+maiores resultados liquidos SEGUINDO o sinal:
+ sinal       grupo  h_s  lat_ms     n  dmid_a_favor_bruto  seguir_liq  seguir_dias_pos  dias
+  sv1 decil_fundo   10       0 31172                2.00       -5.78                0     9
+  sv1  decil_topo    3       0 31211                1.82       -5.96                1    10
+  sv1  decil_topo   10       0 31211                1.75       -6.02                2    10
+  sv1 decil_fundo    3       0 31171                1.71       -6.06                1     9
+  sv1 decil_fundo    1       0 31170                1.71       -6.08                1     9
+maiores resultados liquidos CONTRA o sinal:
+ sinal      grupo  h_s  lat_ms     n  dmid_a_favor_bruto  reverter_liq  reverter_dias_pos  dias
+ sv10 decil_topo   30    1000 31126               -4.12         -3.25                  2     7
+ sv10 decil_topo   30     250 31126               -4.10         -3.27                  2     7
+ sv10 decil_topo   30     500 31126               -4.03         -3.31                  2     7
+ sv10 decil_topo   30     100 31126               -4.12         -3.41                  2     7
+ sv10 decil_topo   30       0 31126               -4.12         -3.61                  2     7
+
+custo de ida e volta a mercado (referencia): spread medio de entrada 9.85 pts + spread de saida ~ igual + taxas 2.5 pts => ~22.2 pts = R$ 4.44 por contrato

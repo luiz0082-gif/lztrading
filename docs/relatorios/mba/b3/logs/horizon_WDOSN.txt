@@ -1,0 +1,7 @@
+WDO$N horizontes: hipoteses 9198; FAIXA A (FDR) reais = 0; FAIXA B (exploratoria) reais = 0  (custo 1.0)
+  placebo (embaralhar horarios no dia, 40x): FAIXA A media 0.00 max 0 | FAIXA B media 0.00 max 0
+  controle positivo: efeito +0.10 dp (0.7 pts liquidos) em COMPRA 11:00 h=15 -> FAIXA A detecta: False | FAIXA B detecta: False
+  controle positivo: efeito +0.20 dp (1.3 pts liquidos) em COMPRA 11:00 h=15 -> FAIXA A detecta: False | FAIXA B detecta: True
+  controle positivo: efeito +0.25 dp (1.7 pts liquidos) em COMPRA 11:00 h=15 -> FAIXA A detecta: False | FAIXA B detecta: True
+  controle positivo: efeito +0.30 dp (2.0 pts liquidos) em COMPRA 11:00 h=15 -> FAIXA A detecta: False | FAIXA B detecta: True
+  controle positivo: efeito +0.40 dp (2.7 pts liquidos) em COMPRA 11:00 h=15 -> FAIXA A detecta: True | FAIXA B detecta: True

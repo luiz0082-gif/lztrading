@@ -43,6 +43,7 @@ Antes de executar uma tarefa, identifique o domínio e carregue a skill especial
 - **Transformar um padrão do MBA em estratégia:** use mba-research para estabelecer a evidência e strategy-lab para formalizar a hipótese operacional, custos, invalidação, risco e validação.
 - **Logs/CSV de outros EAs, sem foco específico no MBA:** use a skill data-analysis.
 - **Desenvolvimento ou revisão MQL5 geral:** use mql5-engineering e as skills específicas de painel/observabilidade quando aplicáveis.
+- **EA B3Agendado (entradas agendadas WIN/WDO):** use **.claude/skills/ea-b3-agendado/SKILL.md** junto com mql5-engineering e siga `docs/B3Agendado/SPEC_EA_B3.md`. Regra central: com SL desligado não pode existir fechamento implícito.
 
 O roteamento para mba-research tem precedência sobre data-analysis em qualquer investigação específica do MBA. Não use apenas a skill genérica para responder a uma pergunta de padrões de mercado. Se a skill especializada não puder ser carregada, informe a limitação e siga explicitamente seu checklist a partir de docs/MBA.md, sem fingir que a skill foi executada.
 
@@ -271,6 +272,8 @@ Nunca registrar senhas, tokens ou credenciais.
 ## Painel
 
 O painel deve ser operacional, não apenas decorativo.
+
+**Padrão obrigatório de painel:** todo EA novo usa o Modelo 1 ou 2 (`MQL5/Include/LZ/LZPanelM1Host.mqh` / `LZPanelM2Host.mqh`), com texto em português, sem texto cortado, sem `Comment()` e sem painel próprio. Ao atualizar um EA existente, trocar só o painel, no mesmo arquivo e sem subir versão, e entregar também na pasta de dados do terminal Clear já compilado. Regras completas em `docs/PAINEL_M1_M2.md`.
 
 Prioridades:
 

@@ -1,0 +1,5 @@
+ativo,tf,eventos,niveis,hipoteses,sobreviventes_triagem,estaveis_real,estaveis_e_bh,placebo_media,placebo_max,placebo_runs
+WIN$N,M5,35779,149,464700,33622,3205,2127,3293.45,6679,20
+WIN$N,M15,22882,150,516340,20053,1168,462,1431.8,2291,20
+WIN$N,M30,11435,149,439760,12515,979,324,1290.85,2142,20
+WIN$N,H1,5384,135,317560,7017,785,235,911.75,1502,20

@@ -1,0 +1,1 @@
+WDO$N ESPERA: 150 janelas aleatorias recalculadas, divergencias = 0

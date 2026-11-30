@@ -1,0 +1,37 @@
+Verificacao de horario: Payroll em BRT por regime dos EUA -> {False: {'10:30': 12, '09:30': 1}, True: {'09:30': 22}}
+eventos por grupo (todos): {'LEILAO TREASURY': 287, 'ESTOQUE PETROLEO': 157, 'BR outros': 122, 'JOBLESS': 91, 'CONFIANCA CONSUMIDOR': 88, 'CASAS': 81, 'PMI': 73, 'ISM': 72, 'POWELL': 40, 'FED FILADELFIA/CHICAGO': 38, 'ADP': 36, 'PPI': 35, 'CPI': 35, 'NFP': 35, 'PCE': 35, 'VAREJO EUA': 27, 'FOMC COLETIVA': 24, 'PIB EUA': 24, 'FOMC JUROS': 24, 'JOLTS': 23, 'BENS DURAVEIS': 19}
+
+REACAO DE VOLATILIDADE (razao |retorno| / mediana do mesmo minuto em dia sem evento); h=15 min; ordenado por razao:
+  sym                  grupo  h  n  razao_mediana  razao_media_geom  t_log
+WDOSN          FOMC COLETIVA 15 21           4.50              3.63   5.72
+WDOSN             FOMC JUROS 15 21           4.50              3.49   5.04
+WINSN          FOMC COLETIVA 15 21           3.50              3.19   6.68
+WDOSN                    NFP 15 30           2.71              2.85   6.40
+WINSN             FOMC JUROS 15 21           2.19              2.66   5.21
+WDOSN                    CPI 15 30           2.83              2.50   6.50
+WINSN                    CPI 15 31           2.35              2.33   5.27
+WINSN                    NFP 15 29           2.38              1.86   2.58
+WDOSN             VAREJO EUA 15 23           1.33              1.55   2.43
+WDOSN                 POWELL 15 30           1.60              1.50   2.37
+WINSN                  JOLTS 15 22           1.66              1.38   1.66
+WDOSN                    ISM 15 56           1.43              1.37   2.90
+WINSN FED FILADELFIA/CHICAGO 15 33           1.56              1.32   1.73
+WINSN                    PPI 15 32           1.29              1.25   1.10
+WDOSN FED FILADELFIA/CHICAGO 15 33           1.50              1.23   1.31
+WDOSN                  JOLTS 15 22           1.62              1.21   0.83
+
+REACAO DIRECIONAL: hipoteses 340; FAIXA A 0; FAIXA B 0
+  sym grupo  h           sentido  n_d  n_v  media_d   t_d   p_d  media_v    t_v   q_d     A     B
+WINSN JOLTS 60 CONTRA a surpresa   13    9  297.692 4.112 0.001 -813.333 -4.072 0.194 False False
+WDOSN CASAS  1  SEGUE a surpresa   48   23    1.083 3.228 0.001    0.348  1.053 0.194 False False
+WDOSN   ADP  5  SEGUE a surpresa   18   11    4.028 3.203 0.003    1.636  1.038 0.261 False False
+WDOSN   PPI  1  SEGUE a surpresa   18    9    3.806 3.127 0.003    1.278  1.496 0.261 False False
+WINSN JOLTS 30 CONTRA a surpresa   13    9  220.385 3.111 0.005 -605.556 -5.016 0.282 False False
+WINSN JOLTS 15 CONTRA a surpresa   13    9  198.846 2.973 0.006 -317.778 -2.545 0.282 False False
+WINSN   NFP 30 CONTRA a surpresa   19   10  489.737 2.819 0.006  -11.000 -0.045 0.282 False False
+WINSN   NFP 60 CONTRA a surpresa   19   10  555.263 2.737 0.007  -26.000 -0.088 0.288 False False
+WINSN   ADP  5 CONTRA a surpresa   18   11   68.056 2.535 0.011   26.818  0.310 0.334 False False
+WINSN   PPI  1 CONTRA a surpresa   18    9   82.778 2.511 0.011   94.444  1.923 0.334 False False
+WDOSN CASAS 30  SEGUE a surpresa   48   23    3.385 2.468 0.009    0.848  0.427 0.327 False False
+WDOSN JOLTS  1  SEGUE a surpresa   14    9    2.964 2.408 0.016    0.722  1.201 0.334 False False
+corr(media descoberta, media validacao) entre hipoteses: -0.173
