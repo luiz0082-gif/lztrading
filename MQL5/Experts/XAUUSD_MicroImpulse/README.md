@@ -1,102 +1,105 @@
-# XAUUSD_MicroImpulse 1.00
+# XAUUSD_MicroImpulse 1.10
 
-EA de microimpulsos por ticks para o XAUUSD, construído a partir da **Especificação Técnica XAUUSD Micro Impulse v0.1** (30/11/2026). Versão 1.00, de 01/12/2026: **compilado com 0 erros e 0 avisos na IC e na FP, e nunca testado** (nem no testador, nem em demo).
+Correção da v1.00 conforme o documento **"XAUUSD Micro Impulse: Especificação de Correção e Reconstrução do Núcleo, versão 1.1"** (01/12/2026).
 
-## Onde está
+## Situação real (sem contradição)
+
+| Item | Situação |
+|---|---|
+| v1.00 | Compilada. **Testada no Strategy Tester** em 01/12 (cópia isolada da IC): todas as configurações negativas (`tools/gopt/RELATORIO_MICROIMPULSE_2026-12-01.md`). Nunca rodou em demo. |
+| v1.10 | Compilada com 0 erros e 0 avisos na IC e na FP (01/12/2026). **Ainda não testada**: as fases A–E da seção 11 do documento não foram rodadas. |
+| Lucro | Nada comprovado. A seção 12 do documento exige markout líquido positivo fora da amostra antes de qualquer conclusão. |
+
+## Fonte canônica e arquivos
+
+- **Base:** v1.00, blob `8c3cb814` (commit `b18df42`). Projeto, IC, FP e GitHub eram idênticos; `b18a3f02` é o mesmo fonte em CRLF. Detalhes em `ref_v100/FONTE_CANONICA.md`. A v1.00 está guardada intacta em `ref_v100/`.
+- **Fonte 1.10:** `XAUUSD_MicroImpulse.mq5`, sha256 `58837557…7c6dd0e5dd`. Hashes completos em `build/HASHES_v110.txt`.
+- **EX5:** gerados do mesmo fonte em cada terminal:
+  - `build/XAUUSD_MicroImpulse_v110_IC.ex5` (sha256 `edb64eb8…879b4a6c`)
+  - `build/XAUUSD_MicroImpulse_v110_FP.ex5` (sha256 `b54ce5e5…951f874ea`)
+- **Logs de compilação:** `build/compile_v110_IC.log` e `build/compile_v110_FP.log`.
 
 | Local | Caminho | Versão |
 |---|---|---|
-| Projeto | `MQL5/Experts/XAUUSD_MicroImpulse/` (.mq5, .ex5, presets) | 1.00 |
-| IC Markets | `...\Terminal\010E0471...\MQL5\Experts\XAUUSD_MicroImpulse\` + presets em `MQL5\Presets` e `Profiles\Tester` | 1.00 |
-| FP Markets | `...\Terminal\5194A13C...\MQL5\Experts\XAUUSD_MicroImpulse\` + presets | 1.00 |
+| Projeto | `MQL5/Experts/XAUUSD_MicroImpulse/` | 1.10 |
+| IC Markets | `%APPDATA%\MetaQuotes\Terminal\010E0471...\MQL5\Experts\XAUUSD_MicroImpulse\` + 3 presets em `MQL5\Presets` e `Profiles\Tester` | 1.10 |
+| FP Markets | `%APPDATA%\MetaQuotes\Terminal\5194A13C...\MQL5\Experts\XAUUSD_MicroImpulse\` + 3 presets | 1.10 |
 
-O EA é um arquivo único. A única dependência é `Include/LZ/LZPanelM2Host.mqh`, o painel Modelo 2, que já existe nos dois terminais.
+Os presets da v1.00 foram retirados dos terminais (inputs diferentes) e estão em `ref_v100/presets/`.
 
-## Como funciona (seção da especificação → código)
+## BUG-01 a BUG-12
 
-| Especificação | No EA |
+| ID | Status | O que foi feito |
+|---|---|---|
+| BUG-01 | Corrigido | `ViewWindow`: a velocidade só existe com tempo de mercado observado > 0 (`time_msc`). Se a janela inteira cai no mesmo milissegundo, a velocidade fica **indisponível** (`vel_valid=0`, "NA" no CSV). O fallback de 10 ms ou da duração nominal foi removido. A sequência direcional (`run_up/run_dn`) é uma medida separada, por evento. |
+| BUG-02 | Corrigido | Cada janela registra a duração **nominal** e a **efetiva** (CSV `*_nom_ms` / `*_eff_ms`). Quando o mínimo de mudanças estende a janela, a efetiva aparece maior que a nominal. |
+| BUG-03 | Corrigido | `PushTick` separa os contadores: `quote_updates` (toda cotação válida, mesmo sem mudança de preço), `price_changes`, `up_steps`/`down_steps`, `same_ms`, `dup_exact` (só a duplicata exata é descartada), inválidos e fora de ordem. Last, volume e flags são gravados como o feed manda; o EA não fabrica volume. |
+| BUG-04 | Corrigido | Entrada = gatilho rápido (deslocamento ≥ X pts na janela rápida **ou** N mudanças seguidas no mesmo sentido) + **uma** confirmação (aceleração favorável **ou** persistência). As janelas de 250/500 ms viraram contexto e telemetria. O score 0–100 é auxiliar, com veto só no modo experimental `MI_SCORE_VETO`. |
+| BUG-05 | Corrigido | O movimento esperado linear virou telemetria; o gate é opcional e vem desligado. Cada sinal novo (entrando ou não) ganha markout a 50/100/250/500/1000 ms no CSV `signals_*.csv`: executável e mid, MFE/MAE em 1 s e líquido estimado. |
+| BUG-06 | Corrigido | `ManagePosition` usa sempre a cotação atual de `SymbolInfoTick` para P&L e proteção. Com features inválidas ou feed velho, avalia só as proteções duras e o piso já conquistado; sem cotação válida, não inventa preço. |
+| BUG-07 | Corrigido | Camadas separadas: a **invalidação rápida** (gatilho rápido virou contra, sem perda mínima fixa); o **Hard Max Adverse** em pontos e em dinheiro, independente de score e aceleração; o **stop de emergência no servidor**; e o **Daily Risk Lock**, persistido até o próximo dia do servidor. |
+| BUG-08 | Corrigido | `IngestTicks` processa o lote em ordem e mede ticks do lote, intervalo do lote, tempo de ingestão e idade do feed. Lote atrasado acima de `InpMaxBacklogMs` ou feed velho = sem entrada naquele tick. A decisão usa a cotação atual (`SymbolInfoTick`). |
+| BUG-09 | Corrigido (continua experimental) | SERVER_OCO enumera **todas** as pendentes do EA. Lado órfão ou excesso de pendentes desmonta o par; ordem inesperada leva a SAFE_LOCK. Modificação e remoção registram o retcode. Execução dupla: SAFE_LOCK fecha a mais nova. Sem teste próprio em hedging/netting ainda. |
+| BUG-10 | Corrigido | `InpMaxCyclesPerMinute = 0` (desligado) e fora do sinal. Novo limitador operacional `InpMaxRequestsPerSec`, que nunca bloqueia fechamento. O cooldown após operação foi removido: rearma na cotação seguinte com flat confirmado. A pausa acontece só após recusa. |
+| BUG-11 | Corrigido | Distância do trailing por `InpTrailVolMode`, com range (padrão), RMS normalizado por 1 s ou dispersão robusta (mediana de \|passo\| × √n). Limitada entre `InpTrailMinDistance` e `InpTrailMaxDistance`. As três medidas e a distância usada vão para o CSV. O piso nunca recua. |
+| BUG-12 | Parcial | O valor do ponto vem das propriedades reais do símbolo. A comissão real é medida nos deals: no init (histórico de 30 dias) e a cada ciclo. Divergência acima de 20% contra o input gera log (`COMMISSION_CHECK`/`COMMISSION_DIVERGENT`). **Pendente:** conferir contra o extrato real de IC e FP, o que depende de rodar o EA. |
+
+## Como entra e como sai (1.10)
+
+- **Estados:** ARMED_BOTH (compra e venda virtuais) → ENTRY_SENT (um lado, sem segundo envio) → POSITION → CLOSE_SENT → RECONCILE → ARMED_BOTH na próxima cotação válida. Qualquer divergência leva a SAFE_LOCK, que só retoma com conta limpa **e** sem request pendente.
+- **Saídas, em ordem de prioridade:**
+  1. limite diário;
+  2. Hard Max Adverse (300 pts);
+  3. piso do trailing cruzado pela cotação executável;
+  4. exaustão forte (com lucro);
+  5. invalidação rápida (antes de armar o trailing);
+  6. estagnação (5 s sem armar e sem avanço).
+- **Proteção no servidor:** stop de emergência a 1.500 pts, **ligado por padrão**. A regra de proteção 8.3 do documento manda que nenhuma posição dependa só do terminal. Isso muda o padrão do projeto (SL desligado) por ordem do operador ao pedir que o documento fosse seguido.
+- **Custos:**
+  - **P&L executável:** compra fecha no bid e venda no ask, então o spread já está no preço. Desconta comissão e uma reserva de slippage de saída.
+  - **Markout:** desconta comissão e slippage de ida e volta.
+  - Estimativa e comissão real ficam em colunas separadas.
+
+## Telemetria (`MQL5/Files/XAUUSD_MicroImpulse/`)
+
+| Arquivo | Conteúdo |
 |---|---|
-| 2.1 Diagnóstico do símbolo | `LoadSymbolSpec`: digits, point, tick size, tick value, contrato, volume, spread, stops/freeze level, execução, filling, sessões e modo da conta. Vai para o log e para o CSV; se faltar uma propriedade crítica, o init falha. |
-| 4.2 Buffer e recuperação de ticks | `IngestTicks`: `CopyTicksRange` incremental a partir do último `time_msc`, sem reprocessar os ticks da borda. Buffer circular de 8.192 ticks. Ignora cotação inválida e repetição idêntica. |
-| 4.3/4.4 Features | 5 janelas (25/50/100/250/500 ms) com deslocamento e velocidade em cada uma. Também aceleração (janela 3 − janela 5), consistência e eficiência na janela 4, volatilidade micro (raiz da soma dos quadrados dos passos em 2 s) e taxa de ticks (1 s). **Cálculo incremental (O(1))**: cada tick novo soma o seu passo em todas as janelas e tira o tick mais antigo de cada uma. Não percorre o buffer. As somas são em meios pontos inteiros, sem erro acumulado. |
-| 5.1 Hard gates | G1 cotação/feed, G2 spread e custo, G3 estado (máquina de estados), G4 risco (limite diário, pausa por perdas, margem, recusa), G5 mercado/sessão/Algo Trading. Mais horário e janelas bloqueadas. |
-| 5.2 Score | `DirScore`: compra e venda separadas, 0–100, pesos 30/25/20/15/10 ajustáveis. Sinal quando o score passa do limiar; se o lado oposto estiver perto do limiar dele, é conflito e não entra. |
-| 5.3 Custo x movimento | movimento esperado = velocidade da janela 4 × horizonte (500 ms) × multiplicador. Custo = spread + comissão em pontos + slippage conservador. Entra só se o esperado passar o custo mais a margem. |
-| 6 Bilateral/OCO | `VIRTUAL_DUAL_TRIGGER` (padrão) ou `SERVER_OCO` (experimental: Buy Stop e Sell Stop no servidor, reposicionadas só quando o preço anda o suficiente, cancela o lado oposto). |
-| 6.4 Máquina de estados | DISARMED → ARMED → ENTRY_SENT → POSITION → CLOSE_SENT → RECONCILE → COOLDOWN → ARMED. Qualquer conflito leva a SAFE_LOCK. |
-| 7 Execução | `OrderSendAsync` (ou síncrono) com `request_id`. O resultado chega por `OnTradeTransaction`. Timeout de resposta → reconciliação. |
-| Execução parcial | Entrada parcial: segue gerenciando o volume executado e cancela a sobra pendente da ordem (evento `PARTIAL_FILL`). Fechamento parcial: reenvia o restante na hora (`PARTIAL_CLOSE`). |
-| 12 Desconexão/reconexão | Sem conexão com o servidor: bloqueia entradas (`DISCONNECTED`). Ao reconectar, atualiza o histórico do dia e reconcilia posições e ordens do EA. Só libera novas entradas depois dessa conferência (`RECONNECTED` → `RECONCILED`). |
-| 7.1 Handler curto | O `OnTradeTransaction` só atualiza o estado e marca o trabalho pesado (ler o histórico da posição, gravar o ciclo, reconciliar), que roda no tick ou no timer seguinte. Só o envio do restante de um fechamento parcial e o cancelamento do lado oposto do OCO ficam no handler, porque são urgentes. |
-| 18 Overtrading | Limite técnico de ciclos por minuto (`InpMaxCyclesPerMinute`, padrão 60; 0 = sem limite). Não é meta de frequência: só impede um laço de ordens. |
-| 8.3 Não perseguir | o sinal expira em 300 ms. É cancelado se o preço já andou 60% do movimento esperado. |
-| 9 Smart Trailing | o trailing arma com lucro líquido de 20 pts. D = máx(D mínimo, K × vol micro), com K forte ou fraco conforme o impulso. O piso **só sobe**, nunca recua. Opcionalmente copia o piso para o SL do servidor. |
-| 9.4 Exaustão | score de exaustão = queda da velocidade (30) + aceleração contrária (25) + ineficiência (20) + passos contrários seguidos (25). Fecha com lucro quando passa de 70. |
-| 10 Perda adaptativa | fecha a partir de 15 pts contra se a aceleração contrária for forte ou se o score do lado oposto passar do limiar. Também fecha por estagnação: 8 s sem armar o trailing e com o impulso fraco. |
-| 12 Risco | lote fixo, margem conferida, uma posição por vez, limite diário (realizado + flutuante), pausa por perdas seguidas, só mexe no próprio magic e símbolo. |
-| 14 Telemetria | CSV em `MQL5/Files/XAUUSD_MicroImpulse/`, que fica num buffer em memória e é gravado no OnTimer, a cada 2 s. **Ciclos** (`<símbolo>_<magic>_cycles_AAAAMM.csv`, uma linha por ciclo): sinal, abertura e fechamento com ms, score, movimento esperado, custo, spread, preço pedido e executado, slippage de entrada e de saída, volume pedido, MFE/MAE, estado e piso do trailing, motivo da saída, bruto/comissão/swap/taxa/líquido, tempo, latências, recusas, request_id, ordem e deal de entrada e de saída. **Eventos** (`..._events_AAAAMMDD.csv`): bid/ask/mid/spread, tick size e point, velocidade das 5 janelas e amostras de cada uma, aceleração, consistência, eficiência, vol micro, taxa e flags do tick, score C/V, esperado C/V, custo, bloqueio, recusas acumuladas, ticks duplicados e detalhe. Registra sinais, não-entradas perto do limiar, envios, recusas, execução parcial, trailing, saídas e SAFE_LOCK. |
-| 7.2 Latências | tick→decisão (µs), decisão→envio (µs), envio→transação (ms), latência do fechamento, slippage de entrada e de saída. Os p95 aparecem no painel e os p50/p95/p99 vão para o log ao parar. |
-| Painel | Modelo 2 em português, com score C/V, esperado/custo, spread, velocidade/vol micro, ciclos do dia, latência, linha "Stop loss" e limite diário. Botões PAUSAR e FECHAR TUDO. |
+| `<símbolo>_<magic>_events_AAAAMMDD.csv` | **Por evento:** timestamp de mercado (ms) e contador local (µs); feed (bid/ask/mid, spread e mediana, flags, last/volume, contadores, idade, lote); 3 janelas com nominal/efetiva, n, deslocamento, velocidade ou NA e eficiência; aceleração ou NA; sequência; taxas; gatilhos e features que dispararam; score; custo; código exato do bloqueio. |
+| `..._signals_AAAAMMDD.csv` | **Cada sinal novo:** entrou ou não e por quê; gatilho; contexto; markout executável e mid em 50/100/250/500/1000 ms; MFE/MAE em 1 s; líquido estimado. |
+| `..._cycles_AAAAMM.csv` | **Cada ciclo:** gatilho, preços, slippage, volume pedido e executado, MFE/MAE/pico, piso, distância e medida de vol, motivo e recuo da saída, velocidade e exaustão na saída, bruto, comissão real e estimada, swap, taxa, líquido, latências, request/ordem/deal. |
 
-Motivos de saída usados: TRAIL_RETRACE, MOMENTUM_EXHAUSTION, ADVERSE_ACCELERATION, ADAPTIVE_LOSS_PRESSURE, ADAPTIVE_MAX_LOSS, EMERGENCY_SL, STAGNATION_TIMEOUT, DAILY_RISK_LOCK, SESSION_END, SPREAD_BLOWOUT, MANUAL_CLOSE, EXTERNAL_CLOSE, STOP_OUT.
+O CSV é gravado no OnTimer. Se o buffer encher, a perda é contada e registrada (`TELEMETRY_LOSS`), nunca silenciosa.
 
-## Diferenças em relação ao documento (decisões declaradas)
+## Presets (`presets/`, todos EXPERIMENTAIS e não testados)
 
-1. **Stop Loss** (menu 08): stop emergencial, perda máxima por ciclo em pontos e em dinheiro estão implementados e **desligados**, pela regra do operador. O documento pede o stop emergencial ligado. A saída adaptativa de perda e a estagnação estão ligadas.
-2. **Janelas com mínimo de amostras:** se a janela em ms tiver menos de `InpMinWindowSamples` mudanças de preço (padrão 3), ela é estendida até esse número de mudanças. No ouro de CFD, as janelas de 25–50 ms ficariam vazias.
-3. **Sem simulador nem modo sombra:** por decisão do operador, o EA opera onde estiver ativo. Não há chave real/simulado.
-4. **Janela bloqueada padrão** 23:55–01:05 do servidor (rolagem). Spread máximo padrão de 15 pts, com bloqueio também quando o spread passa de 2× a mediana recente.
+| Arquivo | Magic | Uso |
+|---|---|---|
+| `XAUUSD_MI_v110_FASE_B_OBSERVADOR.set` | 30113100 | Fase B: modo observador, só sinais e markout, **sem ordens** |
+| `XAUUSD_MI_v110_CONSERVADOR_EXPERIMENTAL.set` | 30113101 | gatilho 20 pts/4 seguidas, persistência 0,70, spread 12, trailing 15 |
+| `XAUUSD_MI_v110_AGRESSIVO_EXPERIMENTAL.set` | 30113102 | gatilho 10 pts/2 seguidas, persistência 0,55, spread 15, trailing 6 |
 
-## Valores padrão
+## Instalação
 
-Todos são **pontos de partida, não calibrados**: score 70/70, conflito 10, referências de velocidade 60 pt/s, deslocamento 30 pts e aceleração 150 pt/s², comissão US$ 7/lote (≈7 pts), slippage 5, margem 5, trailing ativa em +20 líquido, D mínimo 10, K 2,5/1,0, exaustão 70, perda adaptativa a partir de 15 pts, estagnação em 8 s, limite diário US$ 30 (0,01 lote), 6 perdas seguidas = pausa de 5 min.
-
-Presets em `presets/` (marcados EXPERIMENTAL, **não testados**):
-- `XAUUSD_MI_CONSERVADOR_EXPERIMENTAL.set`: magic 30113101, score 75, margem 8, spread 12, trailing 25, diário 20, 30 ciclos/min.
-- `XAUUSD_MI_AGRESSIVO_EXPERIMENTAL.set`: magic 30113102, score 65, margem 3, spread 15, trailing 15, D mínimo 8, diário 40, 120 ciclos/min.
-
-## Riscos e limites conhecidos
-
-- **Sem SL**, toda saída por prejuízo é virtual: com terminal ou VPS desligado ou sem conexão, nada fecha a posição. Gap de segunda-feira e notícias ficam expostos.
-- Custo por ciclo no ouro da IC ≈ 16 pts (spread ~9 + comissão 7). Com frequência alta, isso é o adversário principal.
-- O `time_msc` tem resolução de ms. Os microssegundos medem só o processamento local.
-- No SERVER_OCO, o cancelamento não é atômico. Execução dupla leva a SAFE_LOCK: fecha a posição mais nova, cancela as pendentes e retoma depois de 5 s com a conta limpa.
-- O testador da corretora pode descartar ou gerar ticks. Ver a qualidade do histórico no relatório.
-- Recarregar o EA adota uma posição aberta do mesmo magic. O piso do trailing recomeça do zero.
-
-## Instalação e VPS
-
-1. Copiar `XAUUSD_MicroImpulse.mq5` para `MQL5/Experts/XAUUSD_MicroImpulse/` do terminal e compilar. Precisa de `Include/LZ/LZPanelM2Host.mqh`, `LZPanelM2.mqh` e `LZPanelM1.mqh`.
-2. Anexar ao gráfico do **XAUUSD exato da corretora**, com o sufixo, em qualquer timeframe (o motor é por tick). Se `InpSymbol` for diferente do gráfico, o EA recusa iniciar.
-3. Ligar o Algo Trading. Em Ferramentas > Opções > Expert Advisors, permitir negociação automática.
-4. Conferir no log a linha `INIT | SIMBOLO ...`: digits, point, tick value, comissão em pontos, modo HEDGING/NETTING e as sessões do dia.
-5. **VPS:** usar uma VPS perto do servidor da corretora (a de Londres/LD4 para IC e FP). Ping abaixo de 5 ms é o ideal; conferir a latência p95 no painel e no CSV. Deixar só este gráfico e os indispensáveis, sem indicadores pesados. Desligar notificações sonoras. Manter o terminal sempre conectado: sem stop, a proteção depende dele.
-6. Usar um magic diferente por gráfico ou instância. Os CSVs levam o magic no nome.
+1. Anexar ao gráfico do XAUUSD **exato** da corretora (com sufixo), em qualquer timeframe. Se `InpSymbol` for diferente do gráfico, o EA recusa iniciar.
+2. Conferir no log:
+   - `INIT | SIMBOLO ...`: point, tick size, tick value, valor do ponto por lote, comissão em pontos, HEDGING/NETTING e sessões;
+   - `COMMISSION_CHECK`.
+3. Fase B antes de operar: usar o preset `FASE_B_OBSERVADOR` e analisar `signals_*.csv`.
+4. **VPS:** perto do servidor da corretora (Londres/LD4 para IC e FP). Acompanhar a latência no painel.
 
 ## Procedimento de emergência
 
 | Situação | O que fazer |
 |---|---|
-| Posição andando contra e o EA não saiu | Botão **FECHAR TUDO** no painel: fecha posição e pendentes do magic e pausa as entradas. Ou fechar a posição manualmente; o EA registra `MANUAL_CLOSE` e rearma. |
-| Painel em **SAFE LOCK** | O EA já parou as entradas. Ver o motivo na linha de estado e no log. Com a conta limpa, ele retoma sozinho depois de 5 s (`InpSafeLockAutoResume`). Para não retomar, deixe PAUSADO. |
-| Terminal/VPS caiu com posição aberta | Ao voltar, o EA adota a posição do mesmo magic e volta a gerenciá-la (o piso do trailing recomeça). Enquanto estiver fora, nada protege a posição, a não ser que o stop emergencial (menu 08) esteja ligado. |
-| Notícia forte ou spread disparando | PAUSAR no painel (bloqueia novas entradas e, no OCO, retira as pendentes). Opcional: `InpExitOnSpreadBlowout` para sair quando o spread explodir. |
-| Limite diário atingido (LIMITE DIA) | Sem novos ciclos até o dia seguinte do servidor. Com `InpDailyLossClosePosition`, a posição também é fechada. |
-| Ordens recusadas em sequência | O EA pausa 1 s a cada recusa. Ver o retcode no log e no CSV (`ENTRY_REJECTED`). Conferir margem, lote, filling e se o mercado está aberto. |
-| Fim de semana | O EA não fecha na sexta sozinho. Use `InpUseSession` ou feche/pause antes do fechamento do mercado. |
+| Posição contra e o EA não saiu | Botão **FECHAR TUDO** no painel (fecha e pausa), ou fechar manualmente; o EA registra `MANUAL_CLOSE`. |
+| SAFE LOCK | Entradas paradas. Ver o motivo no painel e no log. O EA retoma sozinho depois de 5 s com a conta limpa e sem request pendente. |
+| Terminal ou VPS caiu | O stop de emergência no servidor (1.500 pts) limita a perda. Ao voltar, o EA reconcilia a conta e adota a posição do magic. |
+| Spread disparando ou notícia | PAUSAR (bloqueia entradas; no OCO retira as pendentes). |
+| LIMITE DIA | Sem novos ciclos até o próximo dia do servidor, mesmo recarregando o EA. |
 
-## O que falta
+## Não concluído (entregáveis da seção 15)
 
-- **Nenhum teste foi rodado** (testador nem demo). Compilar sem erro não prova que a lógica está certa.
-- Relatório de backtest (seção 17) depende dos testes.
-- DOM não é usado (opcional no documento; o ouro de CFD costuma não ter livro útil).
-
-## Plano de testes (seção 15)
-
-1. **Fase A, técnico:** símbolo, conversão de pontos, buffer, máquina de estados, recusas e timeouts, execução parcial, OCO duplo, hedging e netting.
-2. **Fase B, backtest:** ticks reais na IC, XAUUSD M1, comissão de 7, atraso 100–400 ms, 3 janelas de 1 semana + 30 dias + outubro, por hora e por faixa de spread. Sensibilidade a spread, slippage e latência.
-3. **Fase C, demo:** com ordens em conta demo, comparando a latência e o slippage medidos com os do backtest.
-
-## Teste de 01/12/2026
-
-Nenhuma configuração com frequência de alta (HFT) deu lucro no tester da IC (ticks reais). Não usar em conta real. Detalhes: `tools/gopt/RELATORIO_MICROIMPULSE_2026-12-01.md`.
+- CSV de sinais/shadow com markout real: o EA grava, mas **não foi rodado** (Fase B).
+- Relatórios de tester, comparativos por período, walk-forward e demo (fases A, C, D e E).
+- Testes de execução parcial, OCO, desconexão, timeout e reentrada.
+- Comissão real conferida contra o extrato de IC e FP (BUG-12).
