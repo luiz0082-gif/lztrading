@@ -15,10 +15,10 @@ Correção da v1.00 conforme o documento **"XAUUSD Micro Impulse: Especificaçã
 ## Fonte canônica e arquivos
 
 - **Base:** v1.00, blob `8c3cb814` (commit `b18df42`). Projeto, IC, FP e GitHub eram idênticos; `b18a3f02` é o mesmo fonte em CRLF. Detalhes em `ref_v100/FONTE_CANONICA.md`. A v1.00 está guardada intacta em `ref_v100/`.
-- **Fonte 1.10:** `XAUUSD_MicroImpulse_v110.mq5`, sha256 `b5826013…5936faa9a`. Hashes completos em `build/HASHES_v110.txt`.
+- **Fonte 1.10:** `XAUUSD_MicroImpulse_v110.mq5`, sha256 `fa76bfa9…6456276ec`. Hashes completos em `build/HASHES_v110.txt`.
 - **EX5:** gerados do mesmo fonte em cada terminal:
-  - `build/XAUUSD_MicroImpulse_v110_IC.ex5` (sha256 `e1030579…627c83c00`)
-  - `build/XAUUSD_MicroImpulse_v110_FP.ex5` (sha256 `bfc4df83…4565ad119f`)
+  - `build/XAUUSD_MicroImpulse_v110_IC.ex5` (sha256 `8843311c…b5b589a89`)
+  - `build/XAUUSD_MicroImpulse_v110_FP.ex5` (sha256 `ca4b7db3…97802626b`)
 - **Logs de compilação:** `build/compile_v110_IC.log` e `build/compile_v110_FP.log`.
 
 | Local | Caminho | Versão |

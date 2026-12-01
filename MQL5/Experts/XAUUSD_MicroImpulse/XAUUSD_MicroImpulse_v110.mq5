@@ -1500,7 +1500,6 @@ void EnterSafeLock(const string why)
    if(g_state != ST_SAFE_LOCK)
      {
       PrintFormat("%s | SAFE_LOCK | %s", MI_NAME, why);
-      Alert(MI_NAME, " SAFE_LOCK: ", why);
       Ev("SAFE_LOCK", 0, why);
      }
    g_safe_clean_since = 0;
@@ -2216,7 +2215,7 @@ int OnInit()
    else if(InpMarginUsePct <= 0.0)                               err = "InpMarginUsePct deve ser > 0";
    if(err != "") { PrintFormat("%s | ERRO DE PARAMETRO: %s", MI_NAME, err); return INIT_PARAMETERS_INCORRECT; }
 
-   if(!LoadSymbolSpec(err)) { PrintFormat("%s | ERRO NO SIMBOLO: %s", MI_NAME, err); Alert(MI_NAME, ": ", err); return INIT_FAILED; }
+   if(!LoadSymbolSpec(err)) { PrintFormat("%s | ERRO NO SIMBOLO: %s", MI_NAME, err); return INIT_FAILED; }
    if(NormVolume(InpLots) != InpLots)
       PrintFormat("%s | AVISO: lote %.2f ajustado para %.2f pelas regras do simbolo", MI_NAME, InpLots, NormVolume(InpLots));
    if(InpEntryMode == MI_SERVER_OCO)
