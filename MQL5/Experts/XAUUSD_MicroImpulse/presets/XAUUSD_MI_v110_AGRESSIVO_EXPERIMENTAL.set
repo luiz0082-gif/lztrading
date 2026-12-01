@@ -1,6 +1,6 @@
 ; XAUUSD_MI_v110_AGRESSIVO_EXPERIMENTAL - XAUUSD_MicroImpulse 1.10 - valores EXPERIMENTAIS, NAO testados
 InpSymbol=
-InpMagic=30113102
+InpMagic=30113112
 InpComment=MIMP
 InpAllowNonXau=false
 InpFastWindowMs=100
