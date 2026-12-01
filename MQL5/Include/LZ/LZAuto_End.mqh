@@ -363,6 +363,129 @@ void LZA_TickLog()
 }
 
 //==================================================================
+// "O EA DIZ": linhas uteis do texto que o proprio EA escreve
+// (Comment e rotulos do painel antigo, reconstruidos por linha)
+//==================================================================
+string LZA_CleanLine(string t)
+{
+   StringReplace(t, "\t", " ");
+   while(StringFind(t, "   ") >= 0) StringReplace(t, "   ", "  ");
+   StringTrimLeft(t); StringTrimRight(t);
+   int n = StringLen(t), al = 0;
+   for(int i = 0; i < n; i++)
+   {
+      ushort ch = StringGetCharacter(t, i);
+      if((ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || ch > 127) al++;
+   }
+   return al >= 2 ? t : "";
+}
+
+bool LZA_UsefulLine(const string t)
+{
+   string l = t; StringToLower(l);
+   string kw[] = {"aguard", "wait", "sinal", "signal", "motivo", "reason", "bloq", "block", "status", "estado", "state",
+                  "filtro", "filter", "gate", "veto", "condic", "setup", "entrada", "entry", "horario", "session", "sessao",
+                  "janela", "window", "tendenc", "trend", "cooldown", "pausa", "news", "noticia", "spread", "trava", "lock",
+                  "proxim", "next", "falta", "need", "esperando", "armado", "armed", "gatilho", "trigger"};
+   for(int i = 0; i < ArraySize(kw); i++) if(StringFind(l, kw[i]) >= 0) return true;
+   return false;
+}
+
+int LZA_EaMessages(string &out[], const int maxN)
+{
+   string all[]; int na = 0;
+   // 1) Comment()
+   if(g_lza_cmt != "")
+   {
+      string parts[];
+      int k = StringSplit(g_lza_cmt, '\n', parts);
+      for(int i = 0; i < k; i++)
+      {
+         string t = LZA_CleanLine(parts[i]);
+         if(t == "") continue;
+         ArrayResize(all, na + 1); all[na++] = t;
+      }
+   }
+   // 2) rotulos do painel antigo atualizados nos ultimos 2 min, agrupados por linha (Y)
+   datetime now = TimeLocal();
+   int idx[]; int ni = 0;
+   for(int i = 0; i < g_lza_lblCnt; i++)
+   {
+      if(g_lza_lblT[i] == "" || now - g_lza_lblAt[i] > 120) continue;
+      ArrayResize(idx, ni + 1); idx[ni++] = i;
+   }
+   for(int a = 1; a < ni; a++)          // ordena por Y e depois X
+   {
+      int v = idx[a], b = a - 1;
+      while(b >= 0 && (g_lza_lblY[idx[b]] > g_lza_lblY[v] ||
+                       (g_lza_lblY[idx[b]] == g_lza_lblY[v] && g_lza_lblX[idx[b]] > g_lza_lblX[v])))
+      { idx[b + 1] = idx[b]; b--; }
+      idx[b + 1] = v;
+   }
+   string row = ""; int rowY = -100000;
+   for(int a = 0; a <= ni; a++)
+   {
+      bool flush = (a == ni) || (MathAbs(g_lza_lblY[idx[a]] - rowY) > 4);
+      if(flush && row != "")
+      {
+         string t = LZA_CleanLine(row);
+         if(t != "") { ArrayResize(all, na + 1); all[na++] = t; }
+         row = "";
+      }
+      if(a == ni) break;
+      if(flush) rowY = g_lza_lblY[idx[a]];
+      row += (row == "" ? "" : "  ") + g_lza_lblT[idx[a]];
+   }
+   // 3) prioriza linhas que falam de estado, sinal ou bloqueio
+   ArrayResize(out, 0);
+   int n = 0;
+   for(int i = 0; i < na && n < maxN; i++)
+   {
+      if(!LZA_UsefulLine(all[i])) continue;
+      bool dup = false;
+      for(int j = 0; j < n; j++) if(out[j] == all[i]) { dup = true; break; }
+      if(dup) continue;
+      ArrayResize(out, n + 1); out[n++] = all[i];
+   }
+   if(n == 0)
+      for(int i = 0; i < na && n < MathMin(4, maxN); i++) { ArrayResize(out, n + 1); out[n++] = all[i]; }
+   return n;
+}
+
+//--- bloco "o que estou esperando" do LZAuto
+void LZA_FillWait(const int nPos)
+{
+   g_lza_wN = 0; g_lza_wFN = 0; g_lza_wSide = ""; g_lza_wSideTone = 0;
+#ifdef LZA_HAS_WAIT
+   LZA_EA_Wait();
+#endif
+   if(g_lza_wN > 0)
+   {
+      color sc = g_lza_wSideTone > 0 ? LZM1_PROFIT : (g_lza_wSideTone < 0 ? LZM1_LOSS : LZM1_TEXT);
+      if(nPos > 0 && g_lza_wSide == "") { g_lza_wSide = "POSICIONADO"; sc = LZM1_WARN; }
+      g_lza_ui.BeginWait("O QUE ESTOU ESPERANDO", g_lza_wSide, sc);
+      if(g_lza_paused) g_lza_ui.WaitRow(LZM1_W_BLOCK, "Pausa do painel", "PAUSADO");
+      for(int i = 0; i < g_lza_wN; i++) g_lza_ui.WaitRow(g_lza_wS[i], g_lza_wK[i], g_lza_wV[i]);
+      g_lza_ui.WaitFootLife();
+   }
+   else
+   {
+      g_lza_ui.AutoWait();
+      if(g_lza_fail > 0 || g_lza_lastRet != 0)
+      {
+         bool ok = (g_lza_lastRet == 10008 || g_lza_lastRet == 10009 || g_lza_lastRet == 0);
+         g_lza_ui.WaitRow(ok ? LZM1_W_OK : LZM1_W_BLOCK, "Ultima ordem",
+                          (ok ? "aceita " : StringFormat("recusada %u ", g_lza_lastRet)) + TimeToString(g_lza_lastRetT, TIME_MINUTES));
+      }
+   }
+   string msg[];
+   int nm = g_lza_wN > 0 ? 0 : LZA_EaMessages(msg, 5);   // com condicoes proprias, o texto antigo e redundante
+   for(int i = 0; i < nm; i++) g_lza_ui.WaitMsg(msg[i]);
+   for(int i = 0; i < g_lza_wFN; i++) g_lza_ui.WaitFoot(g_lza_wF[i]);
+   g_lza_ui.WaitFootLastEntry();
+}
+
+//==================================================================
 // Painel: estado, motivo e modulo (tudo em portugues)
 //==================================================================
 void LZA_FillPanel()
@@ -393,7 +516,7 @@ void LZA_FillPanel()
 
    string lab, why; color c;
    if(g_lza_paused)
-   { lab = "PAUSADO"; c = LZM1_WARN; why = "Pausa do usuario | novas entradas bloqueadas, posicoes seguem com o EA"; }
+   { lab = "PAUSADO"; c = LZM1_WARN; why = ""; }
    else if(!TerminalInfoInteger(TERMINAL_CONNECTED))
    { lab = "SEM CONEXAO"; c = LZM1_LOSS; why = "Terminal desconectado do servidor da corretora"; }
    else if(!TerminalInfoInteger(TERMINAL_TRADE_ALLOWED))
@@ -424,6 +547,11 @@ void LZA_FillPanel()
    { lab = "ATIVO"; c = LZM1_PROFIT; why = "Aguardando sinal do EA"; }
    if(!g_lza_paused && g_lza_magic < 0) why = why + " | magic ainda nao identificado";
    g_lza_ui.SetState(lab, c, why);
+
+#ifdef LZA_GOAL_EXPR
+   g_lza_ui.SetGoal((double)(LZA_GOAL_EXPR));
+#endif
+   LZA_FillWait(n);
 
    g_lza_ui.BeginModule("EXECUCAO");
    g_lza_ui.Row("Posicoes", StringFormat("%d | %.2f lote", n, vol), n > 0 ? LZM1_STRONG : LZM1_MUTED);

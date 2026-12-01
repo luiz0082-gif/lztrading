@@ -56,6 +56,9 @@ private:
    datetime   m_lastDraw, m_lastStats;
    string     m_lastEvt;
    string     m_stLabel, m_stReason;
+   datetime   m_waitT;      // ultima vez que o EA montou o bloco de espera (TimeLocal)
+   bool       m_waitAuto;   // bloco atual e o generico do host
+   datetime   m_lastEntry, m_lastEntryScan;
    string     m_pfx;        // prefixo dos objetos (usado por PollTester)
    bool       m_fltOn;      // true = flutuante informado pelo EA (SetFloating)
    double     m_fltVal;
@@ -122,7 +125,8 @@ private:
 public:
    CLZM1Host() : m_pfx(""), m_fltOn(false), m_fltVal(0), m_name("EA"), m_ver(""), m_gvPause(""), m_extraSub(""), m_lo(-1), m_hi(-1), m_paused(false),
                  m_inited(false), m_px(INT_MIN), m_py(INT_MIN), m_ext(false), m_dev(30), m_lastDraw(0), m_lastStats(0), m_lastEvt("-"),
-                 m_stLabel("ATIVO"), m_stReason("Operando"), m_stColor(LZM1_PROFIT) {}
+                 m_stLabel("ATIVO"), m_stReason("Operando"), m_stColor(LZM1_PROFIT),
+                 m_waitT(0), m_waitAuto(false), m_lastEntry(0), m_lastEntryScan(0) {}
 
    //--- magicLo < 0 = todos os magics; magicLo..magicHi = faixa
    void Init(const string name, const string ver, const long magicLo, const long magicHi, const int deviation = 30)
@@ -155,6 +159,42 @@ public:
       ENUM_LZM1_ACTION a = m_panel.OnEvent(id, sparam);
       if(a == LZM1_ACT_REDRAW) Refresh(true);
       return a;
+   }
+
+   //--- meta diaria (item fixo do painel). goal <= 0 = sem meta
+   void SetGoal(const double goal) { m_d.goalOn = goal > 0; m_d.goal = goal; }
+
+   //--- bloco "o que estou esperando". Sem BeginWait ha mais de 5 s o host
+   //    mostra um bloco generico (conexao, algo, mercado, pausa, spread, posicao).
+   void BeginWait(const string title, const string side = "", const color sideColor = LZM1_TEXT)
+   {
+      m_d.waitTitle = title; m_d.waitSide = side; m_d.waitSideC = sideColor;
+      m_d.waitN = 0; m_d.footN = 0; m_d.msgN = 0;
+      m_waitT = TimeLocal(); m_waitAuto = false;
+   }
+   //--- bloco generico + espaco para o EA acrescentar linhas/rodape depois
+   void AutoWait()
+   {
+      m_d.msgN = 0;
+      LZM1_AutoWait(m_d, m_lo, m_hi, m_paused);
+      m_waitT = TimeLocal(); m_waitAuto = true;
+   }
+   void WaitRow(const int status, const string k, const string v) { m_d.AddWait(status, k, v); }
+   void WaitFoot(const string t, const color c = LZM1_MUTED) { m_d.AddFoot(t, c); }
+   void WaitMsg(const string t) { m_d.AddMsg(t); }
+   //--- rodape padrao: conexao/algo/ticks + ultima entrada do EA
+   void WaitFootLife()
+   {
+      color c; string t = LZM1_LifeText(_Symbol, c);
+      if(t != "") m_d.AddFoot(t, c);
+   }
+   void WaitFootLastEntry()
+   {
+      datetime nowL = TimeLocal();
+      if(m_lastEntryScan == 0 || nowL - m_lastEntryScan >= 30)
+      { m_lastEntry = LZM1_LastEntry(m_lo, m_hi, _Symbol); m_lastEntryScan = nowL; }
+      m_d.AddFoot(m_lastEntry > 0 ? "Ultima entrada ha " + LZM1_Dur((long)(TimeCurrent() - m_lastEntry))
+                                  : "Nenhuma entrada nos ultimos 30 dias");
    }
 
    //--- estado do EA (ignorado enquanto pausado)
@@ -208,6 +248,11 @@ public:
          m_d.stateLabel = m_stLabel; m_d.stateColor = m_stColor; m_d.reason = m_stReason;
       }
       if(!m_stats.ok) m_d.reason = "Historico indisponivel | resultado pode estar incompleto";
+      if(m_waitT == 0 || lnow - m_waitT > 5)
+      {
+         AutoWait();
+         WaitFootLastEntry();
+      }
       m_panel.Draw(m_d);
    }
 

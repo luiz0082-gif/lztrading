@@ -269,145 +269,211 @@ public:
 
    void Draw(const SLZM2Data &d)
    {
-      string sig = (m_min ? "1" : "0") + IntegerToString(d.modN) + (d.extra1 != "" ? "a" : "") + (d.extra2 != "" ? "b" : "");
+      int iw0 = m_w - 24;
+      int chars = iw0 / 6;
+      string rl[];
+      int nr = LZM1_Wrap(d.reason, chars, rl, 3);
+      int wchars = (iw0 - 24) / 6;
+      string fl[]; color fc[]; int nf = 0;
+      for(int i = 0; i < d.footN; i++)
+      {
+         string tmp[];
+         int k = LZM1_Wrap(d.foot[i], wchars, tmp, 2);
+         for(int j = 0; j < k; j++) { ArrayResize(fl, nf + 1); ArrayResize(fc, nf + 1); fl[nf] = tmp[j]; fc[nf] = d.footC[i]; nf++; }
+      }
+      int nm = d.msgN;
+      bool hasWait = (d.waitTitle != "");
+      string sig = (m_min ? "1" : "0") + IntegerToString(d.modN) + (d.extra1 != "" ? "a" : "") + (d.extra2 != "" ? "b" : "") +
+                   "." + IntegerToString(nr) + "." + (hasWait ? IntegerToString(d.waitN) + "." + IntegerToString(nf) + "." + IntegerToString(nm) : "x") +
+                   "." + IntegerToString((int)ChartGetInteger(0, CHART_HEIGHT_IN_PIXELS) / 40);
       if(sig != m_sig) { ObjectsDeleteAll(0, m_p); m_maxr = m_maxl = 0; m_sig = sig; }
 
       m_nr = 0; m_nl = 0; m_used = "";
-      int w = m_w, pad = 12, iw = m_w - 2 * pad;
+      int w = m_w, pad = 10, iw = m_w - 2 * pad;
+      int gap = 5;
+      int hw = (iw - gap) / 2;
       color lzAcc = d.accent;
 
       Rect(0, 0, w, m_lastH, LZM2_BG, LZM2_BG);
 
-      // topo
-      int cy = pad;
-      Rect(pad, cy, 34, 34, lzAcc, lzAcc);
-      Text(pad + 17, cy + 9, "LZ", C'10,11,16', 10, ANCHOR_UPPER, LZM2_FONT_NUM);
-      int nameChars = (w - pad - 34 - 8 - (pad + 44) - 8) / 9;
-      TL(pad + 44, cy + 2, Fit(d.eaName, nameChars), C'255,255,255', 11, LZM2_FONT_UI);
-      TL(pad + 44, cy + 20, Fit(d.eaSub, (w - pad - 34 - 8 - (pad + 44) - 8) / 7), LZM2_MUTED, 8);
-      Btn("min", w - pad - 34, cy, 34, 34, m_min ? "+" : "-", C'255,255,255', LZM2_BTN, 12);
-      cy += 34 + 8;
+      // topo: nome, relogio e minimizar
+      int cy = 8;
+      Rect(pad, cy, 28, 28, lzAcc, lzAcc);
+      Text(pad + 14, cy + 7, "LZ", C'10,11,16', 8, ANCHOR_UPPER, LZM2_FONT_NUM);
+      int nameChars = (iw - 36 - 34 - 74) / 7;
+      TL(pad + 36, cy, Fit(d.eaName, nameChars), C'255,255,255', 9, LZM2_FONT_UI);
+      TL(pad + 36, cy + 16, Fit(d.eaSub, (iw - 36 - 34 - 74) / 6), LZM2_MUTED, 7);
+      TR(w - pad - 34, cy, d.clock, C'255,255,255', 10, LZM2_FONT_NUM);
+      TR(w - pad - 34, cy + 17, d.clockSub, LZM2_MUTED, 6, LZM2_FONT_UI);
+      Btn("min", w - pad - 28, cy, 28, 28, m_min ? "+" : "-", C'255,255,255', LZM2_BTN, 10);
+      cy += 28 + gap;
 
-      // faixa de estado em largura total: o texto do estado aparece sempre completo
-      Rect(pad, cy, iw, 28, d.stateColor, d.stateColor);
-      Text(pad + iw / 2, cy + 7, Fit(d.stateLabel, (iw - 16) / 8), C'16,18,12', 8, ANCHOR_UPPER, LZM2_FONT_UI);
-      cy += 28 + 8;
+      // faixa de estado em largura total
+      Rect(pad, cy, iw, 20, d.stateColor, d.stateColor);
+      Text(pad + iw / 2, cy + 4, Fit(d.stateLabel, (iw - 16) / 7), C'16,18,12', 7, ANCHOR_UPPER, LZM2_FONT_UI);
+      cy += 20 + gap;
+
+      // acoes logo no topo, sempre visiveis
+      Btn("pause", pad, cy, hw, 26, d.paused ? "RETOMAR" : "PAUSAR", lzAcc, LZM2_BTN, 8);
+      Btn("close", pad + hw + gap, cy, hw, 26, "FECHAR TUDO", LZM2_NEG, LZM2_BTN, 8);
+      cy += 26 + gap;
+      if(d.extra1 != "" || d.extra2 != "")
+      {
+         int xw = (d.extra1 != "" && d.extra2 != "") ? hw : iw;
+         int xx = pad;
+         if(d.extra1 != "") { Btn("x1", xx, cy, xw, 22, d.extra1, LZM2_MUTED, LZM2_BTN, 7); xx += xw + gap; }
+         if(d.extra2 != "") Btn("x2", xx, cy, xw, 22, d.extra2, LZM2_MUTED, LZM2_BTN, 7);
+         cy += 22 + gap;
+      }
 
       if(m_min)
       {
-         Tile(pad, cy, iw, 48);
-         TL(pad + 12, cy + 17, "DIA LIQUIDO", LZM2_MUTED, 8, LZM2_FONT_UI);
-         TR(w - pad - 12, cy + 12, LZM1_Money(d.dayNet, d.currency), LZM2_Tone(d.dayNet), 14, LZM2_FONT_NUM);
-         cy += 48 + pad;
+         Tile(pad, cy, iw, 28);
+         TL(pad + 10, cy + 8, "DIA LIQUIDO", LZM2_MUTED, 7, LZM2_FONT_UI);
+         TR(w - pad - 10, cy + 5, LZM1_Money(d.dayNet, d.currency), LZM2_Tone(d.dayNet), 11, LZM2_FONT_NUM);
+         cy += 28 + pad;
          Finish(cy);
          return;
       }
 
-      // heroi + mini-grafico
-      Tile(pad, cy, iw, 84);
-      TL(pad + 12, cy + 12, "DIA  |  LIQUIDO REALIZADO", LZM2_MUTED, 8, LZM2_FONT_UI);
-      TL(pad + 12, cy + 34, LZM1_Money(d.dayNet, d.currency), LZM2_Tone(d.dayNet), 20, LZM2_FONT_NUM);
+      // motivo do estado
+      if(nr > 0)
+      {
+         for(int i = 0; i < nr; i++) TL(pad + 2, cy + i * 12, rl[i], LZM2_MUTED, 7);
+         cy += nr * 12 + gap;
+      }
+
+      // o que o EA esta esperando
+      if(hasWait)
+      {
+         int th = 22 + d.waitN * 15 + (nm > 0 ? 16 + nm * 12 : 0) + (nf > 0 ? 6 + nf * 12 : 0) + 4;
+         Tile(pad, cy, iw, th);
+         Rect(pad, cy, 3, th, lzAcc, lzAcc);
+         TL(pad + 10, cy + 5, d.waitTitle, lzAcc, 7, LZM2_FONT_UI);
+         TR(w - pad - 10, cy + 5, d.waitSide, d.waitSideC == LZM1_PROFIT ? LZM2_POS : (d.waitSideC == LZM1_LOSS ? LZM2_NEG :
+            (d.waitSideC == LZM1_WARN ? LZM2_WARN : LZM2_TEXT)), 7, LZM2_FONT_UI);
+         int yy = cy + 22;
+         for(int i = 0; i < d.waitN; i++)
+         {
+            string tag = "OK"; color tc = LZM2_POS;
+            if(d.waitS[i] == LZM1_W_MISS)       { tag = "FALTA"; tc = LZM2_WARN; }
+            else if(d.waitS[i] == LZM1_W_BLOCK) { tag = "TRAVA"; tc = LZM2_NEG; }
+            else if(d.waitS[i] == LZM1_W_INFO)  { tag = "--";    tc = LZM2_MUTED; }
+            TL(pad + 10, yy, tag, tc, 7, LZM2_FONT_NUM);
+            TL(pad + 52, yy, Fit(d.waitK[i], 22), d.waitS[i] == LZM1_W_OK ? LZM2_MUTED : LZM2_TEXT, 7);
+            TR(w - pad - 10, yy, Fit(d.waitV[i], (iw - 62) / 6 - 20), d.waitS[i] == LZM1_W_OK ? LZM2_TEXT : tc, 7);
+            yy += 15;
+         }
+         if(nm > 0)
+         {
+            TL(pad + 10, yy + 3, "O EA DIZ", lzAcc, 6, LZM2_FONT_UI);
+            yy += 16;
+            for(int i = 0; i < nm; i++) { TL(pad + 10, yy, Fit(d.msg[i], wchars), LZM2_TEXT, 7); yy += 12; }
+         }
+         if(nf > 0)
+         {
+            Rect(pad + 10, yy + 2, iw - 20, 1, LZM2_EMPTY, LZM2_EMPTY);
+            yy += 6;
+            for(int i = 0; i < nf; i++)
+            {
+               color c2 = fc[i] == LZM1_LOSS ? LZM2_NEG : (fc[i] == LZM1_WARN ? LZM2_WARN : LZM2_MUTED);
+               TL(pad + 10, yy, fl[i], c2, 7); yy += 12;
+            }
+         }
+         cy += th + gap;
+      }
+
+      // dia + mini-grafico + flutuante
+      Tile(pad, cy, iw, 52);
+      TL(pad + 10, cy + 5, "DIA  |  LIQUIDO REALIZADO", LZM2_MUTED, 6, LZM2_FONT_UI);
+      TL(pad + 10, cy + 17, LZM1_Money(d.dayNet, d.currency), LZM2_Tone(d.dayNet), 14, LZM2_FONT_NUM);
+      TL(pad + 10, cy + 39, "Flutuante " + LZM1_Money(d.floating, d.currency), LZM2_Tone(d.floating), 7);
       double mx = 0;
       for(int i = 0; i < LZM2_SPARK_N; i++) mx = MathMax(mx, MathAbs(d.spark[i]));
-      int bx = w - pad - 12 - LZM2_SPARK_N * 10 + 3;
+      int bx = w - pad - 10 - LZM2_SPARK_N * 8 + 3;
       for(int i = 0; i < LZM2_SPARK_N; i++)
       {
-         int bh = mx > 0 ? (int)MathMax(3, MathRound(MathAbs(d.spark[i]) / mx * 56.0)) : 3;
+         int bh = mx > 0 ? (int)MathMax(2, MathRound(MathAbs(d.spark[i]) / mx * 38.0)) : 2;
          color bc = mx <= 0 ? LZM2_EMPTY : (d.spark[i] >= 0 ? LZM2_POS : LZM2_NEG);
-         Rect(bx + i * 10, cy + 74 - bh, 7, bh, bc, bc);
+         Rect(bx + i * 8, cy + 46 - bh, 5, bh, bc, bc);
       }
-      cy += 84 + 8;
+      cy += 52 + gap;
+
+      // meta diaria (item fixo)
+      Tile(pad, cy, iw, 26);
+      TL(pad + 10, cy + 5, "META DO DIA", LZM2_MUTED, 6, LZM2_FONT_UI);
+      int gw = 0;
+      if(d.goalOn && d.goal > 0)
+      {
+         bool hit = d.dayNet >= d.goal;
+         string gt = LZM1_Money(d.goal, d.currency, false) + (hit ? "  BATIDA" : "  falta " + LZM1_Money(d.goal - d.dayNet, d.currency, false));
+         TR(w - pad - 10, cy + 4, Fit(gt, (iw - 90) / 6), hit ? LZM2_POS : LZM2_TEXT, 7, LZM2_FONT_NUM);
+         gw = (int)MathRound((iw - 20) * MathMax(0.0, MathMin(1.0, d.dayNet / d.goal)));
+      }
+      else
+         TR(w - pad - 10, cy + 4, "desligada", LZM2_MUTED, 7);
+      Rect(pad + 10, cy + 19, iw - 20, 3, LZM2_EMPTY, LZM2_EMPTY);
+      Rect(pad + 10, cy + 19, MathMax(1, gw), 3, gw > 0 ? lzAcc : LZM2_EMPTY, gw > 0 ? lzAcc : LZM2_EMPTY);
+      cy += 26 + gap;
 
       // semana / mes / ano
-      int tw = (iw - 16) / 3;
+      int tw = (iw - 2 * gap) / 3;
       string pl[3] = {"SEMANA", "MES", "ANO"};
       double pv[3]; pv[0] = d.weekNet; pv[1] = d.monthNet; pv[2] = d.yearNet;
       for(int i = 0; i < 3; i++)
       {
-         int x = pad + i * (tw + 8);
+         int x = pad + i * (tw + gap);
          color c = LZM2_Tone(pv[i]);
-         Tile(x, cy, tw, 54);
+         Tile(x, cy, tw, 32);
          Rect(x, cy, tw, 2, c, c);
-         TL(x + 10, cy + 10, pl[i], LZM2_MUTED, 7, LZM2_FONT_UI);
-         TL(x + 10, cy + 28, LZM1_Money(pv[i], d.currency), c, 8, LZM2_FONT_NUM);
+         TL(x + 8, cy + 5, pl[i], LZM2_MUTED, 6, LZM2_FONT_UI);
+         TL(x + 8, cy + 17, LZM1_Money(pv[i], d.currency), c, 7, LZM2_FONT_NUM);
       }
-      cy += 54 + 8;
+      cy += 32 + gap;
 
-      // assertividade + win/loss
+      // assertividade + win/loss + ultimas 20
       int n = d.wins + d.losses;
       double rate = n > 0 ? 100.0 * d.wins / n : 0.0;
       string rs = n > 0 ? DoubleToString(rate, 1) + "%" : "--";
       StringReplace(rs, ".", ",");
-      int w1 = (int)((iw - 8) * 1.4 / 2.4);
-      int w2 = iw - 8 - w1;
-      Tile(pad, cy, w1, 88);
-      TL(pad + 12, cy + 12, "ASSERTIVIDADE", LZM2_MUTED, 7, LZM2_FONT_UI);
-      TR(pad + w1 - 12, cy + 6, rs, C'255,255,255', 14, LZM2_FONT_NUM);
-      int sw = (w1 - 24 - 9 * 3) / 10;
-      for(int i = 0; i < LZM2_TICK_N; i++)
-      {
-         int row = i / 10, col = i % 10;
-         int slot = i - (LZM2_TICK_N - d.tickN);
-         color tc = slot < 0 ? LZM2_EMPTY : (d.tick[slot] == 1 ? LZM2_POS : LZM2_NEG);
-         Rect(pad + 12 + col * (sw + 3), cy + 38 + row * 13, sw, 10, tc, tc);
-      }
-      TL(pad + 12, cy + 68, "Ultimas 20 operacoes", LZM2_MUTED, 7, LZM2_FONT_UI);
-      Tile(pad + w1 + 8, cy, w2, 88);
-      int cx = pad + w1 + 8 + 12;
-      TL(cx, cy + 14, "WIN", LZM2_MUTED, 7, LZM2_FONT_UI);
-      TL(cx, cy + 30, IntegerToString(d.wins), LZM2_POS, 18, LZM2_FONT_NUM);
-      TL(cx + w2 / 2 - 6, cy + 14, "LOSS", LZM2_MUTED, 7, LZM2_FONT_UI);
-      TL(cx + w2 / 2 - 6, cy + 30, IntegerToString(d.losses), LZM2_NEG, 18, LZM2_FONT_NUM);
       string pay = d.payoff > 0 ? DoubleToString(d.payoff, 2) : "--";
       StringReplace(pay, ".", ",");
-      TL(cx, cy + 66, "PAYOFF  " + pay, LZM2_MUTED, 8, LZM2_FONT_UI);
-      cy += 88 + 8;
+      Tile(pad, cy, iw, 36);
+      TL(pad + 10, cy + 5, "ACERTO HOJE " + rs, C'255,255,255', 7, LZM2_FONT_NUM);
+      TL(pad + iw / 3 + 14, cy + 5, "WIN " + IntegerToString(d.wins), LZM2_POS, 7, LZM2_FONT_NUM);
+      TL(pad + iw / 3 + 76, cy + 5, "LOSS " + IntegerToString(d.losses), LZM2_NEG, 7, LZM2_FONT_NUM);
+      TR(w - pad - 10, cy + 5, "PAYOFF " + pay, LZM2_MUTED, 7, LZM2_FONT_NUM);
+      int sw = (iw - 20 - 19 * 3) / LZM2_TICK_N;
+      for(int i = 0; i < LZM2_TICK_N; i++)
+      {
+         int slot = i - (LZM2_TICK_N - d.tickN);
+         color tc = slot < 0 ? LZM2_EMPTY : (d.tick[slot] == 1 ? LZM2_POS : LZM2_NEG);
+         Rect(pad + 10 + i * (sw + 3), cy + 22, sw, 8, tc, tc);
+      }
+      cy += 36 + gap;
 
-      // relogio + flutuante
-      int hw = (iw - 8) / 2;
-      Tile(pad, cy, hw, 64);
-      TL(pad + 12, cy + 10, "HORARIO DA CORRETORA", LZM2_MUTED, 7, LZM2_FONT_UI);
-      TL(pad + 12, cy + 24, d.clock, C'255,255,255', 13, LZM2_FONT_NUM);
-      TL(pad + 12, cy + 48, d.clockSub, LZM2_MUTED, 7, LZM2_FONT_UI);
-      Tile(pad + hw + 8, cy, hw, 64);
-      TL(pad + hw + 20, cy + 10, "FLUTUANTE (A PARTE)", LZM2_MUTED, 7, LZM2_FONT_UI);
-      TL(pad + hw + 20, cy + 24, LZM1_Money(d.floating, d.currency), LZM2_Tone(d.floating), 13, LZM2_FONT_NUM);
-      TL(pad + hw + 20, cy + 48, "Nao entra no lucro do dia", LZM2_MUTED, 7, LZM2_FONT_UI);
-      cy += 64 + 10;
-
-      // modulo do EA em mini-quadros
+      // modulo do EA em mini-quadros (so as fileiras que couberem na tela)
       if(d.modN > 0)
       {
-         TL(pad + 2, cy, d.modTitle, lzAcc, 7, LZM2_FONT_UI);
-         cy += 16;
-         int mw = (iw - 16) / 3;
-         for(int i = 0; i < d.modN; i++)
+         int room = (int)ChartGetInteger(0, CHART_HEIGHT_IN_PIXELS) - m_y - cy - 20;
+         int rows = (int)MathMax(0, MathMin((d.modN + 2) / 3, room / 33));
+         if(rows > 0)
          {
-            int col = i % 3, row = i / 3;
-            int x = pad + col * (mw + 8), y = cy + row * 52;
-            Tile(x, y, mw, 44);
-            TL(x + 10, y + 7, Fit(d.modK[i], mw / 6), LZM2_MUTED, 7, LZM2_FONT_UI);
-            TL(x + 10, y + 22, Fit(d.modV[i], (mw - 16) / 7), d.modC[i], 9, LZM2_FONT_NUM);
+            TL(pad + 2, cy, d.modTitle, lzAcc, 6, LZM2_FONT_UI);
+            cy += 13;
+            int mw = (iw - 2 * gap) / 3;
+            for(int i = 0; i < d.modN && i < rows * 3; i++)
+            {
+               int col = i % 3, row = i / 3;
+               int x = pad + col * (mw + gap), y = cy + row * 33;
+               Tile(x, y, mw, 29);
+               TL(x + 8, y + 3, Fit(d.modK[i], mw / 6), LZM2_MUTED, 6, LZM2_FONT_UI);
+               TL(x + 8, y + 15, Fit(d.modV[i], (mw - 12) / 6), d.modC[i], 7, LZM2_FONT_NUM);
+            }
+            cy += rows * 33;
          }
-         cy += ((d.modN + 2) / 3) * 52 + 2;
       }
-
-      // motivo + acoes
-      TL(pad + 2, cy, Fit(d.reason, iw / 6), LZM2_MUTED, 8);
-      cy += 22;
-      Btn("pause", pad, cy, hw, 46, d.paused ? "RETOMAR" : "PAUSAR", lzAcc, LZM2_BTN);
-      Btn("close", pad + hw + 8, cy, hw, 46, "FECHAR TUDO", LZM2_NEG, LZM2_BTN);
-      cy += 46;
-      if(d.extra1 != "" || d.extra2 != "")
-      {
-         cy += 8;
-         int xw = (d.extra1 != "" && d.extra2 != "") ? hw : iw;
-         int xx = pad;
-         if(d.extra1 != "") { Btn("x1", xx, cy, xw, 34, d.extra1, LZM2_MUTED, LZM2_BTN, 8); xx += xw + 8; }
-         if(d.extra2 != "") Btn("x2", xx, cy, xw, 34, d.extra2, LZM2_MUTED, LZM2_BTN, 8);
-         cy += 34;
-      }
-      cy += pad;
+      cy += 4;
       Finish(cy);
    }
 };
