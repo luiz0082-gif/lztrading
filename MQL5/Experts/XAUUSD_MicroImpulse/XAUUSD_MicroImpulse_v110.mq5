@@ -42,6 +42,8 @@
 //|  Sem cooldown apos operacao: rearma na cotacao seguinte depois   |
 //|  de flat confirmado. Cooldown so apos recusa.                    |
 //|  Modo observador (Fase B): registra sinais e markout sem ordens. |
+//|  Estagnacao = preco sem novo pico por InpStagnationMs, com ou sem |
+//|  trailing; no lucro liquido sai com o lucro (STAGNATION_PROFIT).   |
 //|  Stop emergencial no servidor LIGADO por padrao (regra de        |
 //|  protecao 8.3 do documento v1.1, por ordem do operador).         |
 //|                                                                  |
@@ -183,8 +185,8 @@ input int    InpVolWindowMs            = 2000;      // Janela fixa da volatilida
 input bool   InpTrailSyncServerSL      = false;     // Copiar o piso protegido para o SL do servidor
 input bool   InpUseExhaustionExit      = true;      // Sair por exaustao forte do impulso
 input double InpExhaustionExitScore    = 70.0;      // Score de exaustao que fecha (0-100)
-input bool   InpUseStagnationExit      = true;      // Sair por estagnacao (sem armar trailing e sem avanco)
-input int    InpStagnationMs           = 5000;      // Tempo para estagnacao (ms)
+input bool   InpUseStagnationExit      = true;      // Sair por estagnacao: preco sem novo pico (com ou sem trailing)
+input int    InpStagnationMs           = 5000;      // Tempo sem novo pico para estagnacao (ms); no lucro sai com o lucro
 
 input group "====== 11 | LIMITES DIARIOS ======"
 input bool   InpUseDailyLoss           = true;      // Daily Risk Lock
@@ -271,6 +273,7 @@ struct MiCycle
    ulong  pos_ticket, pos_id;
    ulong  signal_msc, open_msc;
    double mfe, mae, peak;
+   ulong  peak_msc;          // hora do ultimo novo pico (progresso)
    double floor_pts, trail_dist;
    int    trail;
    double peak_vel;
@@ -1554,6 +1557,7 @@ void OnPositionConfirmed(const ulong pos_ticket, const string src, const ulong d
    g_cyc.trail     = TR_OFF;
    g_cyc.floor_pts = -DBL_MAX;
    g_cyc.mfe = 0.0; g_cyc.mae = 0.0; g_cyc.peak = 0.0;
+   g_cyc.peak_msc = NowMsc();
    g_cyc.peak_vel = (g_f.valid && g_f.w[0].vel_valid) ? MathMax(0.0, dir * g_f.w[0].vel) : 0.0;
    g_req_id = 0;
    SetState(ST_POSITION, "POSICAO " + (dir > 0 ? "COMPRADA" : "VENDIDA"));
@@ -1760,9 +1764,10 @@ void ManagePosition()
    double money  = PositionGetDouble(POSITION_PROFIT) + PositionGetDouble(POSITION_SWAP);
    if(gross > g_cyc.mfe) g_cyc.mfe = gross;
    if(gross < g_cyc.mae) g_cyc.mae = gross;
-   if(gross > g_cyc.peak) g_cyc.peak = gross;
    ulong  now  = NowMsc();
+   if(gross > g_cyc.peak) { g_cyc.peak = gross; g_cyc.peak_msc = now; }   // novo pico = progresso
    ulong  held = (now > g_cyc.open_msc) ? now - g_cyc.open_msc : 0;
+   ulong  idle = (now > g_cyc.peak_msc) ? now - g_cyc.peak_msc : 0;      // tempo sem novo pico
    bool   fv   = g_f.valid && FeedAgeMs() <= InpFeedMaxAgeMs;   // features validas e atuais
 
    // 1. protecoes duras (independem de features, score e aceleracao)
@@ -1775,6 +1780,15 @@ void ManagePosition()
      {
       g_cyc.exit_pullback = g_cyc.peak - gross;
       SendClose("TRAIL_RETRACE");
+      return;
+     }
+
+   // 3. estagnacao: preco sem novo pico por InpStagnationMs, com ou sem trailing armado.
+   //    No lucro liquido sai com o lucro; fora dele sai porque o impulso nao continuou.
+   if(InpUseStagnationExit && InpStagnationMs > 0 && idle >= (ulong)InpStagnationMs)
+     {
+      g_cyc.exit_pullback = g_cyc.peak - gross;
+      SendClose(net > 0.0 ? "STAGNATION_PROFIT" : "STAGNATION_TIMEOUT");
       return;
      }
 
@@ -1837,9 +1851,6 @@ void ManagePosition()
       if(against >= InpInvalidDispPts && pers_against) { SendClose("INVALIDATION_EXIT"); return; }
      }
 
-   // 6. estagnacao: nao armou o trailing no tempo e nao ha avanco a favor
-   if(InpUseStagnationExit && InpStagnationMs > 0 && g_cyc.trail == TR_OFF && held >= (ulong)InpStagnationMs && d * g_f.w[0].disp <= 0.0)
-     { SendClose("STAGNATION_TIMEOUT"); return; }
   }
 
 //+------------------------------------------------------------------+

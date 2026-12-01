@@ -15,10 +15,10 @@ Correção da v1.00 conforme o documento **"XAUUSD Micro Impulse: Especificaçã
 ## Fonte canônica e arquivos
 
 - **Base:** v1.00, blob `8c3cb814` (commit `b18df42`). Projeto, IC, FP e GitHub eram idênticos; `b18a3f02` é o mesmo fonte em CRLF. Detalhes em `ref_v100/FONTE_CANONICA.md`. A v1.00 está guardada intacta em `ref_v100/`.
-- **Fonte 1.10:** `XAUUSD_MicroImpulse_v110.mq5`, sha256 `e5607ced…2776d0e53b`. Hashes completos em `build/HASHES_v110.txt`.
+- **Fonte 1.10:** `XAUUSD_MicroImpulse_v110.mq5`, sha256 `b5826013…5936faa9a`. Hashes completos em `build/HASHES_v110.txt`.
 - **EX5:** gerados do mesmo fonte em cada terminal:
-  - `build/XAUUSD_MicroImpulse_v110_IC.ex5` (sha256 `a10e8ba8…e99571ebc`)
-  - `build/XAUUSD_MicroImpulse_v110_FP.ex5` (sha256 `cb941258…e4418dc377d`)
+  - `build/XAUUSD_MicroImpulse_v110_IC.ex5` (sha256 `e1030579…627c83c00`)
+  - `build/XAUUSD_MicroImpulse_v110_FP.ex5` (sha256 `bfc4df83…4565ad119f`)
 - **Logs de compilação:** `build/compile_v110_IC.log` e `build/compile_v110_FP.log`.
 
 | Local | Caminho | Versão |
@@ -53,9 +53,9 @@ A v1.00 (`XAUUSD_MicroImpulse.mq5`) e os presets dela continuam nos terminais, s
   1. limite diário;
   2. Hard Max Adverse (300 pts);
   3. piso do trailing cruzado pela cotação executável;
-  4. exaustão forte (com lucro);
-  5. invalidação rápida (antes de armar o trailing);
-  6. estagnação (5 s sem armar e sem avanço).
+  4. **estagnação:** o preço passa `InpStagnationMs` (5 s) sem fazer novo pico, **com ou sem trailing armado**. Se o lucro líquido for positivo, sai com o lucro (`STAGNATION_PROFIT`); se não, sai porque o impulso não continuou (`STAGNATION_TIMEOUT`). Usa só o preço, então funciona mesmo sem features válidas;
+  5. exaustão forte (com lucro);
+  6. invalidação rápida (antes de armar o trailing).
 - **Proteção no servidor:** stop de emergência a 1.500 pts, **ligado por padrão**. A regra de proteção 8.3 do documento manda que nenhuma posição dependa só do terminal. Isso muda o padrão do projeto (SL desligado) por ordem do operador ao pedir que o documento fosse seguido.
 - **Custos:**
   - **P&L executável:** compra fecha no bid e venda no ask, então o spread já está no preço. Desconta comissão e uma reserva de slippage de saída.
