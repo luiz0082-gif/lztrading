@@ -1,0 +1,15 @@
+OK    1 ordenados: nenhum perdido/duplicado 10/10
+OK    2 2 eventos no mesmo ms (conteudo distinto) 4/4
+OK    2 5 eventos no mesmo ms (conteudo distinto) 7/7
+OK    2 8 eventos no mesmo ms (conteudo distinto) 10/10
+OK    3 identicos repetidos: multiplicidade preservada 8/8
+OK    4 lote truncado no mesmo ms: avanca sem perder 11/11
+OK    5 backlog > limite por evento: sinaliza lote cheio 10 no 1o evento
+OK    5 backlog: ao final nenhum perdido 50/50
+OK    6 registro tardio no ms da fronteira entra uma unica vez 5/5 mismatch=0
+OK    7 revisao na fronteira detectada mismatch=1
+OK    8 invalidos/fora de ordem contados invalidos=2 ooo=1 processados=2
+OK    9 salto de sessao/dia 4/4
+OK    10 chegada incremental (com identicos) 9/9
+
+FALHAS: 0
