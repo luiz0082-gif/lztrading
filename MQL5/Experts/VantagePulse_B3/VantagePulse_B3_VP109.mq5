@@ -108,6 +108,7 @@ input bool   InpUseTickCatchup          = true;    // true: CopyTicks em lotes a
 input int    InpTickBatchSize           = 2000;    // Ticks novos por leitura
 input int    InpMaxCatchupBatchesPerEvent = 5;     // Leituras por evento; sobra = backlog (bloqueia entrada)
 input int    InpMaxSignalAgeMs          = 250;     // Idade maxima do sinal e atraso maximo do feed para entrar (ms de mercado)
+input int    InpSignalEvalMinMs         = 20;      // Avalia as familias no maximo a cada X ms de mercado (todo tick continua entrando no buffer); 0 = a cada tick
 input double InpPeakTicksPerSecond      = 1500.0;  // Prior de ticks/s no P99.9 (o EA usa o maior entre este e o medido)
 input double InpBufferSafetyFactor      = 2.0;     // Capacidade >= ticks/s x janela lenta x fator (recomendado >= 2)
 input int    InpBufferMaxCapacity       = 200000;  // Teto de memoria do buffer (ticks). Alcancado = entradas bloqueadas e evento critico
@@ -334,6 +335,10 @@ long     g_signal_seq = 0, g_episode_seq = 0, g_stale_logged_id = 0;
 int      g_regA_dir = 0;
 long     g_regA_msc = 0, g_regA_ep = 0;
 SCf      g_cf[VP_SIGMAX];
+int      g_cf_n = 0;   // contrafactuais ativos (CfTick nao varre os 256 slots por tick)
+long     g_last_eval_msc = 0;
+bool     g_eval_pending = false, g_panel_built = false;
+ulong    g_last_recon_wall2 = 0;
 int      g_hz[VP_NH] = {100, 250, 500, 1000, 2000, 5000, 10000};
 SWindowStats g_impB, g_impC;
 double   g_mean_x = 0.0, g_var_x = 0.0, g_mean_s = 0.0, g_var_s = 0.0, g_dist_secs = 0.0;
@@ -583,6 +588,7 @@ string InputsManifest()
    m += "InpTickBatchSize=" + (string)InpTickBatchSize + ";";
    m += "InpMaxCatchupBatchesPerEvent=" + (string)InpMaxCatchupBatchesPerEvent + ";";
    m += "InpMaxSignalAgeMs=" + (string)InpMaxSignalAgeMs + ";";
+   m += "InpSignalEvalMinMs=" + (string)InpSignalEvalMinMs + ";";
    m += "InpPeakTicksPerSecond=" + (string)InpPeakTicksPerSecond + ";";
    m += "InpBufferSafetyFactor=" + (string)InpBufferSafetyFactor + ";";
    m += "InpBufferMaxCapacity=" + (string)InpBufferMaxCapacity + ";";
@@ -705,6 +711,7 @@ void WriteManifest()
    kv[n++] = "signal_family;" + EnumToString(InpSignalMode);
    kv[n++] = "cost_status;" + (CostKnown() ? "COST_KNOWN" : "COST_UNKNOWN");
    kv[n++] = "deviation_api_points;" + (string)InpDeviationPoints + " (SYMBOL_POINT=" + DoubleToString(_Point, _Digits) + ") = " + DoubleToString(InpDeviationPoints * _Point / MathMax(1e-9, g_point_unit), 2) + " pts de indice";
+   kv[n++] = "tick_ingestion_mode;" + ((InpUseTickCatchup && !MQLInfoInteger(MQL_TESTER)) ? "COPYTICKS_BATCH_CURSOR" : (MQLInfoInteger(MQL_TESTER) ? "TESTER_ONE_TICK_PER_EVENT_SNAPSHOT" : "SNAPSHOT_V108"));
    kv[n++] = "buffer_capacity_initial;" + (string)g_cap;
    kv[n++] = "git_branch_commit_sha256;preencher com tools/vp109/make_manifest.py (o EA nao calcula hash)";
    kv[n++] = "inputs;" + Esc(InputsManifest());
@@ -883,7 +890,7 @@ void BuildWindowStats(const int window_ms, SWindowStats &w)
 double SpeedPtsPerSec(const SWindowStats &w) { return (w.span_ms > 0) ? w.net_points / (double)w.span_ms * 1000.0 : 0.0; }
 double DirectionAgreement(const SWindowStats &w, const int direction) { return Clamp((1.0 + direction * w.quote_imbalance) * 0.5, 0.0, 1.0); }
 
-double ScoreDirection(const int direction, const SWindowStats &fast, const SWindowStats &mid, const SWindowStats &slow, string &comp)
+double ScoreDirection(const int direction, const SWindowStats &fast, const SWindowStats &mid, const SWindowStats &slow, string &comp, const bool want_comp = false)
 {
    comp = "";
    if(direction == 0) return 0.0;
@@ -912,6 +919,7 @@ double ScoreDirection(const int direction, const SWindowStats &fast, const SWind
       weighted += 10.0 * trade_score;
       wt += 10.0;
    }
+   if(want_comp)
    comp = StringFormat("amp=%.2f;ctx=%.2f;eff=%.2f;meff=%.2f;agree=%.2f;pers=%.2f;slow=%.2f;acc=%.2f;act=%.2f;trade=%s;wsum=%.0f",
                        amp_score, context_score, eff_score, mid_eff_score, agreement_score, persistence_score, slow_score, acc_score, act_score,
                        trade_score < 0.0 ? "NA" : DoubleToString(trade_score, 2), wt);
@@ -941,8 +949,9 @@ void CalculateSignalsA()
    BuildWindowStats(InpFastWindowMs, g_fast);
    BuildWindowStats(InpMidWindowMs, g_mid);
    BuildWindowStats(InpSlowWindowMs, g_slow);
-   g_buy_score = ScoreDirection(1, g_fast, g_mid, g_slow, g_compA_buy);
-   g_sell_score = ScoreDirection(-1, g_fast, g_mid, g_slow, g_compA_sell);
+   string dummy;
+   g_buy_score = ScoreDirection(1, g_fast, g_mid, g_slow, dummy, false);
+   g_sell_score = ScoreDirection(-1, g_fast, g_mid, g_slow, dummy, false);
    g_signal_direction = 0;
    if(g_mid.efficiency < InpMinMidRegimeEfficiency || g_slow.efficiency < InpMinSlowRegimeEfficiency) g_regime = "LATERAL/BAIXA EFICIENCIA";
    else if(g_fast.efficiency >= 0.60 && MathAbs(g_fast.net_points) >= InpMinFastMovePoints) g_regime = "IMPULSIVO";
@@ -984,6 +993,7 @@ void CfEmit(const int i)
    r += ";" + DoubleToString(g_cf[i].mfe, 1) + ";" + DoubleToString(g_cf[i].mae, 1) + ";" + (CostKnown() ? "COST_KNOWN" : "COST_UNKNOWN");
    if(InpEnableCSV) PushLine(g_buf_sig, g_n_sig, r, 20000);
    g_cf[i].active = false;
+   if(g_cf_n > 0) g_cf_n--;
 }
 
 void CfRegister(const SSignal &s, const bool entered, const string gate)
@@ -992,6 +1002,7 @@ void CfRegister(const SSignal &s, const bool entered, const string gate)
    for(int i = 0; i < VP_SIGMAX; i++) if(!g_cf[i].active) { slot = i; break; }
    if(slot < 0) { c_sig_lost++; return; }
    double bid0 = g_last_tick.bid, ask0 = g_last_tick.ask;
+   g_cf_n++;
    g_cf[slot].active = true; g_cf[slot].emitted = false; g_cf[slot].entered = entered;
    g_cf[slot].id = s.id; g_cf[slot].episode = s.episode; g_cf[slot].family = s.family; g_cf[slot].dir = s.dir;
    g_cf[slot].done = 0; g_cf[slot].t0 = (long)g_last_tick.time_msc; g_cf[slot].ts = s.ts_msc;
@@ -1018,6 +1029,7 @@ void CfMarkEntered(const long sig_id)
 
 void CfTick(const MqlTick &tk)
 {
+   if(g_cf_n <= 0) return;
    long t = (long)tk.time_msc;
    double mid = (tk.bid + tk.ask) * 0.5;
    for(int i = 0; i < VP_SIGMAX; i++)
@@ -1301,7 +1313,7 @@ void EvaluateFamilies()
             g_signal_seq++;
             g_sig[0].valid = true; g_sig[0].id = g_signal_seq; g_sig[0].episode = g_regA_ep; g_sig[0].family = 0; g_sig[0].dir = g_signal_direction;
             g_sig[0].ts_msc = now; g_sig[0].score = (g_signal_direction > 0) ? g_buy_score : g_sell_score;
-            g_sig[0].comp = (g_signal_direction > 0) ? g_compA_buy : g_compA_sell;
+            { string cc; ScoreDirection(g_signal_direction, g_fast, g_mid, g_slow, cc, true); g_sig[0].comp = cc; }
             g_sig[0].trig = "BASELINE_V108|" + g_regime;
             g_regA_dir = g_signal_direction; g_regA_msc = now;
             CfRegister(g_sig[0], false, (InpOperationMode == VP_MODE_TRADE_ONE_EXPERIMENT && InpSignalMode == VP_SIG_BASELINE_MOMENTUM) ? "AGUARDANDO_ENTRADA" : "SOMBRA");
@@ -1380,7 +1392,7 @@ int IngestSnapshot()
    MqlTick cur;
    if(!SymbolInfoTick(_Symbol, cur)) return 0;
    if(cur.bid <= 0.0 || cur.ask <= 0.0 || cur.ask < cur.bid) return 0;
-   if(g_have_last && cur.time_msc == g_last_tick.time_msc && cur.bid == g_last_tick.bid && cur.ask == g_last_tick.ask) return 0;
+   if(g_have_last && TickSame(cur, g_last_tick)) return 0;
    c_snapshot++; c_recovered++;
    IngestOne(cur);
    return 1;
@@ -1391,7 +1403,9 @@ int DrainTicks()
    ulong us0 = GetMicrosecondCount();
    g_last_batch_full = false;
    int total = 0;
-   if(!InpUseTickCatchup) { total = IngestSnapshot(); g_ingest_us_last = (double)(GetMicrosecondCount() - us0); return total; }
+   // Strategy Tester: cada OnTick entrega exatamente UM tick (nao ha coalescencia), entao o snapshot E o tick;
+   // evita um CopyTicks por tick, que no tester custava horas. Ao vivo: CopyTicks em lotes (se InpUseTickCatchup).
+   if(!InpUseTickCatchup || MQLInfoInteger(MQL_TESTER)) { total = IngestSnapshot(); g_ingest_us_last = (double)(GetMicrosecondCount() - us0); return total; }
    if(!g_cur_set) { g_ingest_us_last = 0.0; return 0; }
    int batches = MathMax(1, InpMaxCatchupBatchesPerEvent);
    for(int b = 0; b < batches; b++)
@@ -1474,7 +1488,7 @@ string DataBlockReason()
 void UpdateHealth()
 {
    MqlTick t;
-   if(SymbolInfoTick(_Symbol, t) && t.time_msc > 0 && g_have_last) g_latest_msc = MathMax((long)t.time_msc, (long)g_last_tick.time_msc);
+   if(!MQLInfoInteger(MQL_TESTER) && SymbolInfoTick(_Symbol, t) && t.time_msc > 0 && g_have_last) g_latest_msc = MathMax((long)t.time_msc, (long)g_last_tick.time_msc);
    else g_latest_msc = g_have_last ? (long)g_last_tick.time_msc : 0;
    g_lag_ms = g_have_last ? g_latest_msc - (long)g_last_tick.time_msc : 0;
    if(g_lag_ms > c_max_backlog_ms) c_max_backlog_ms = g_lag_ms;
@@ -1568,7 +1582,7 @@ bool EndOfDayReached()
 void RefreshDailyPnl(const bool force = false)
 {
    ulong nw = WallMs();
-   if(!force && nw - g_last_daily_wall < 1000) return;
+   if(!force && nw - g_last_daily_wall < (ulong)(g_pos.active ? 1000 : 5000)) return;
    g_last_daily_wall = nw;
    datetime now = TimeTradeServer();
    if(now <= 0) now = TimeCurrent();
@@ -2173,14 +2187,16 @@ void CloseAllOwn(const string why)
 void PanelBuild()
 {
    if(!InpShowPanel) return;
+   if(MQLInfoInteger(MQL_TESTER) && !MQLInfoInteger(MQL_VISUAL_MODE)) return;   // sem visual o painel so custa tempo
    g_ui.SetExternalControl(true);
    g_ui.SetPosition(InpPanelX, InpPanelY);
    g_ui.Init("VANTAGE PULSE", "v" + VP_VERSION, (long)InpMagicNumber, (long)InpMagicNumber, InpDeviationPoints);
+   g_panel_built = true;
 }
 
 void PanelRefresh(const bool force = false)
 {
-   if(!InpShowPanel) return;
+   if(!InpShowPanel || !g_panel_built) return;
    ulong now = GetTickCount64();
    if(!force && now - g_last_panel_ms < 250) return;
    g_last_panel_ms = now;
@@ -2291,16 +2307,27 @@ void RunEngine(const bool from_timer)
    int n = DrainTicks();
    if(!g_have_last) { PanelRefresh(); FlushTelemetry(); return; }
    UpdateHealth();
-   if(n > 0 || !g_windows_ready)
+   // todo tick ja entrou no buffer; so a AVALIACAO das janelas/familias e limitada (barato e sem perder estatistica)
+   bool do_eval = !g_windows_ready;
+   if(n > 0 || g_eval_pending)
+   {
+      long now_mkt = (long)g_last_tick.time_msc;
+      if(InpSignalEvalMinMs <= 0 || now_mkt - g_last_eval_msc >= InpSignalEvalMinMs || now_mkt < g_last_eval_msc) do_eval = true;
+      else g_eval_pending = true;
+   }
+   if(do_eval)
    {
       EvaluateFamilies();
-      g_windows_ready = true;
+      g_windows_ready = true; g_eval_pending = false;
+      g_last_eval_msc = (long)g_last_tick.time_msc;
    }
    RefreshDailyPnl(false);
-   if(g_recon_flag || from_timer || g_ex != EX_FLAT || n > 0) { Reconcile(); g_recon_flag = false; }
+   bool need_rec = (g_recon_flag || from_timer || g_ex != EX_FLAT);
+   if(!need_rec && n > 0 && WallMs() - g_last_recon_wall2 >= 200) need_rec = true;
+   if(need_rec) { Reconcile(); g_recon_flag = false; g_last_recon_wall2 = WallMs(); }
    if(g_ex == EX_OPEN && (n > 0 || (from_timer && InpManageOnTimer))) ManageOpenPosition();
    else if(g_ex == EX_EXIT_SENT || g_ex == EX_EXIT_PARTIAL) RequestClose(g_exit_reason == "" ? "RETRY" : g_exit_reason, false);
-   if(n > 0 && g_ex == EX_FLAT) TryEntry();
+   if(do_eval && n > 0 && g_ex == EX_FLAT) TryEntry();
    SignalDiag();
    IntegritySnapshot();
    PanelRefresh();
@@ -2323,7 +2350,7 @@ bool ValidateInputs()
       InpSessionStartMinute < 0 || InpSessionStartMinute > 59 || InpSessionEndMinute < 0 || InpSessionEndMinute > 59) return false;
    if(InpEodHour < 0 || InpEodHour > 23 || InpEodMinute < 0 || InpEodMinute > 59) return false;
    if(InpMaxSpreadPoints <= 0 || InpDeviationPoints < 0 || InpPlacedOrderTimeoutMs < 250 || InpDiagnosticEveryMs < 0) return false;
-   if(InpTickBatchSize < 100 || InpMaxCatchupBatchesPerEvent < 1 || InpMaxSignalAgeMs < 1) return false;
+   if(InpTickBatchSize < 100 || InpMaxCatchupBatchesPerEvent < 1 || InpMaxSignalAgeMs < 1 || InpSignalEvalMinMs < 0) return false;
    if(InpPeakTicksPerSecond <= 0.0 || InpBufferSafetyFactor < 1.0 || InpBufferMaxCapacity < 1024) return false;
    if(InpMinBufferCoveragePercent <= 0.0 || InpMinBufferCoveragePercent > 100.0 || InpDataGapBlockMs < 100 || InpWarmupMs < InpSlowWindowMs) return false;
    if(InpFadeImpulseWindowMs < 100 || InpFadeMinImpulsePoints <= 0.0 || InpFadeAbnormalZ <= 0.0 || InpFadeDistHalfLifeSec < 10) return false;
@@ -2365,6 +2392,7 @@ int OnInit()
 
    for(int i = 0; i < 3; i++) { EpInit(g_ep[i]); g_sig[i].valid = false; g_sig[i].id = 0; }
    for(int i = 0; i < VP_SIGMAX; i++) g_cf[i].active = false;
+   g_cf_n = 0;
    ZeroMemory(g_pos);
    ArrayResize(g_tmp, 0);
    ArrayResize(g_edge, 64);
@@ -2405,7 +2433,7 @@ void OnDeinit(const int reason)
           " mesmo_ms=" + (string)c_same_ms + " copy_erros=" + (string)c_copy_err + " buffer_incompleto=" + (string)c_buf_incomplete + " stale=" + (string)c_stale);
    IntegritySnapshot(true);
    FlushTelemetry(true);
-   g_ui.Destroy();
+   if(g_panel_built) g_ui.Destroy();
 }
 
 void OnTick()

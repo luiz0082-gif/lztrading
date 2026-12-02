@@ -12,6 +12,22 @@ Versão-alvo 1.09 da especificação de 01/12/2026. Arquivo: `VantagePulse_B3_VP
 | Vantagem estatística | **Não existe nenhuma comprovação.** Famílias B e C e as saídas novas são hipóteses. |
 | Custos | `InpCostPerContractRT = 0` e `InpFeePerContractRT = 0` significam `COST_UNKNOWN`. Sem o custo da nota de corretagem nenhum relatório pode declarar lucro líquido. |
 
+## Desempenho (correção de 01/12/2026, depois de um backtest de 2 dias levar 1h20)
+
+Eu nunca tinha rodado o EA no tester, então o custo por tick não apareceu. Causas achadas no código e corrigidas **sem tirar nenhum tick do buffer**:
+
+| Causa | Correção |
+|---|---|
+| Um `CopyTicks` a cada tick no tester. No tester cada `OnTick` já é um único tick, sem coalescência. | No tester a ingestão usa o snapshot do tick (um por evento). Ao vivo continua `CopyTicks` em lotes. O modo fica no manifesto (`tick_ingestion_mode`). |
+| Janelas e famílias recalculadas a cada tick | Nova entrada `InpSignalEvalMinMs` (padrão 20 ms de mercado). Todo tick entra no buffer; só a avaliação é espaçada. Com 0 volta a avaliar a cada tick. |
+| `StringFormat` dos componentes do score a cada tick, duas vezes | Só é montado quando um sinal é registrado. |
+| Varredura dos 256 slots do contrafactual a cada tick | Contador de slots ativos; sem sinal ativo não varre. |
+| Reconciliação (posições e ordens) a cada tick | Só com posição aberta, evento, timer ou a cada 200 ms. |
+| Painel LZ e consultas ao histórico dentro do tester sem visual | Painel desligado no tester sem visual; PnL diário a cada 5 s sem posição. |
+
+**Nada disso foi medido por mim**: não rodei o tester depois da correção. O tempo de 2 dias precisa ser conferido no seu tester.
+Efeito colateral: com `InpSignalEvalMinMs` > 0 o sinal de entrada pode atrasar até esse intervalo (20 ms), bem abaixo de `InpMaxSignalAgeMs` (250 ms). Para reproduzir a v1.08 a cada tick, use 0.
+
 ## Por que o arquivo não se chama `VantagePulse_B3_v1.09.mq5`
 
 Já existia um `VantagePulse_B3_v1.09.mq5` (linha anterior: painel LZ, escada opcional, otimização VPO1). Pela regra de que versão nova é arquivo separado, ele **não foi tocado**. Conferido pelos hashes do git:
@@ -28,7 +44,7 @@ A implementação desta especificação ganhou o nome `VantagePulse_B3_VP109` (m
 | Item | Onde |
 |---|---|
 | Fonte e EX5 | `MQL5/Experts/VantagePulse_B3/VantagePulse_B3_VP109.mq5/.ex5` e `MQL5\experts\` da Clear (compilado lá) |
-| Presets (121 inputs cada) | `presets/VP109_01…08_*.set` no projeto, em `MQL5\Presets` e em `Profiles\Tester` da Clear |
+| Presets (122 inputs cada) | `presets/VP109_01…08_*.set` no projeto, em `MQL5\Presets` e em `Profiles\Tester` da Clear |
 | Log de compilação, hashes, fixtures | `auditoria/vp109/` |
 | Ferramentas | `tools/vp109/`: `gen_manifest.py` (manifesto de inputs dentro do .mq5), `gen_presets.py`, `make_manifest.py` (hash, commit e ambiente do teste), `test_cursor.py` |
 
@@ -36,7 +52,7 @@ A implementação desta especificação ganhou o nome `VantagePulse_B3_VP109` (m
 
 | Seção | Pedido | Feito |
 |---|---|---|
-| 4.1 | v1.08 intacta; manifesto por teste | v1.08 não tocada. O EA grava `VP109_manifest_*` com **todos** os inputs (121, gerados do próprio código). `make_manifest.py` acrescenta SHA-256 do MQ5/EX5/preset, branch, commit e a modelagem do tester. |
+| 4.1 | v1.08 intacta; manifesto por teste | v1.08 não tocada. O EA grava `VP109_manifest_*` com **todos** os inputs (122, gerados do próprio código). `make_manifest.py` acrescenta SHA-256 do MQ5/EX5/preset, branch, commit e a modelagem do tester. |
 | 4.2 | Modos | `DIAGNOSTIC_ONLY` (padrão), `SHADOW_SIGNALS`, `TRADE_ONE_EXPERIMENT`. Só a família selecionada pode enviar ordens. |
 | 5.2 | `CopyTicks` em lotes, backlog, retornos de erro | Leitura em lotes (`InpTickBatchSize`, `InpMaxCatchupBatchesPerEvent`); sobra de lote = backlog = entrada bloqueada. Retorno -1 e erro de histórico registram o código e bloqueiam entradas. Aquecimento no init sem negociar ticks históricos. O OnTimer só continua drenando ticks reais e **não** cria ticks. |
 | 5.3 | Cursor composto | Cursor = último `time_msc` + registros já consumidos naquele ms. Só a sequência de fronteira já processada é descartada. Registros idênticos mantêm a multiplicidade. Divergência na fronteira é contada (`BOUNDARY_MISMATCH`). |

@@ -37,6 +37,7 @@ InpUseTickCatchup=true
 InpTickBatchSize=2000
 InpMaxCatchupBatchesPerEvent=5
 InpMaxSignalAgeMs=250
+InpSignalEvalMinMs=20
 InpPeakTicksPerSecond=1500.0
 InpBufferSafetyFactor=2.0
 InpBufferMaxCapacity=200000
