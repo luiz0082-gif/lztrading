@@ -215,6 +215,10 @@ Preferir:
 - placebo/inversão;
 - custos realistas.
 
+### Execução autônoma e cobertura obrigatória
+
+Antes de cada campanha, perguntar qual instalação MT5 está autorizada (B3: Clear; Forex: IC Markets, apenas sugestões) e confirmar a janela. A skill de otimização define os requisitos de isolamento, cobertura de todos os menus, custos WIN/Clear, supervisão local e checkpoints. Usar scripts locais independentes para executar e produzir relatório sem polling ou chamadas ao Claude/GPT durante a campanha; confirmar evidências de autonomia antes de encerrar a interação. Não tomar controle da interface nem operar contas reais. Não confundir GOPT existente com implementação comprovada de todas essas exigências. Não declarar aprovação ou cobertura completa sem evidências.
+
 ## Imutabilidade durante testes e otimização
 
 Quando o escopo solicitado for testar, calibrar, otimizar ou comparar parâmetros, o código-fonte do EA é somente leitura. Não alterar arquivos .mq5, .mqh, includes, bibliotecas, lógica, defaults ou proteções para melhorar o resultado do teste ou contornar erros de compilação. Não modificar presets originais.
