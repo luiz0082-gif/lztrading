@@ -407,3 +407,8 @@ Estratégias importantes devem ter documentação própria.
 Mudanças arquiteturais devem atualizar os MDs correspondentes.
 
 O documento não substitui o código, e o código não substitui o registro da hipótese.
+
+
+## Otimização nativa e autonomia
+
+Priorizar o Strategy Tester nativo MT5, com várias baterias locais consecutivas e agentes locais paralelos quando seguro. Permitir que o gráfico de passagens fique visível para consulta do usuário, sem roubar foco ou controlar a interface. A visibilidade não autoriza manter Claude/GPT/Codex ativo: supervisor local independente, sem chamadas à IA durante os testes, com prazo, checkpoints e relatório local. A autorização da plataforma permanece obrigatória por campanha. GOPT é complemento ou alternativa justificada, e a cobertura individual completa continua obrigatória. Validar o comportamento real no Windows antes de declarar implementado.
