@@ -19,8 +19,8 @@ PERS = [0, 1, 2]
 class Run:
     def __init__(s, tag, minutes):
         s.tag = tag; s.end = time.time() + minutes * 60; s.n = 0; s.db = {}
-        s.dir = os.path.join(H, tag, 'sweep'); os.makedirs(s.dir, exist_ok=True)
-        s.logf = os.path.join(H, 'r3.log'); s.sp = dens(lab.SPECS[tag]['sp'])
+        s.journal=lab.journal(tag); s.dir = str(s.journal.out / 'sweep'); os.makedirs(s.dir, exist_ok=True)
+        s.logf = os.path.join(s.dir, 'sweep.log'); s.sp = dens(lab.SPECS[tag]['sp'])
 
     def log(s, m):
         line = time.strftime('%d/%m %H:%M:%S ') + f'[{s.tag}] ' + m
@@ -33,15 +33,15 @@ class Run:
         new = []
         for c in cases:
             k = lab.line(c)
-            if k not in s.db and k not in [lab.line(x) for x in new]: new.append(c)
+            if (k not in s.db or s.db[k][1] is None) and k not in [lab.line(x) for x in new]: new.append(c)
         if new:
             s.n += 1; f = os.path.join(s.dir, f'v{s.n:03d}.txt'); run = new if len(new) > 1 else new * 2
             open(f, 'w').write('\n'.join(lab.line(c) for c in run) + '\n')
             out = os.path.join(s.dir, f'v{s.n:03d}.csv'); t0 = time.time()
-            tmo = max(20, min(s.left() + 30, 12 * 60))
+            tmo = max(0, min(s.left()-5, 12*60))
             try: lab.run(s.tag, f, PERS, tmo, out)
             except Exception as e: s.log(f'ERRO na rodada {what}: {e}')
-            rows, _ = lab.rank([out]) if os.path.exists(out) else ([], [])
+            rows, _ = lab.rank([out], expected_pers=PERS) if os.path.exists(out) else ([], [])
             got = {r['case']: r for r in rows}
             for i, c in enumerate(new):
                 r = got.get(i + 1)
@@ -96,7 +96,7 @@ def cur(tag, c, k):
 
 def main(tag, minutes, sets):
     R = Run(tag, minutes)
-    seeds = [('PADRAO_EA', lab.base(tag))]
+    seeds = [('BASE_DE_BUSCA', lab.base(tag))] # Original baseline separately verified by Journal
     fixed = {k: str(v) for k, v in lab.SPECS[tag]['fixed'].items()}
     for p in sets:
         try:
@@ -180,17 +180,15 @@ def main(tag, minutes, sets):
         if len(fin) >= 8: break
     R.log('melhores nas 3 janelas (liquido de custo):')
     for i, (k, r) in enumerate(fin): R.log(f'  F{i + 1}: {fmt(r)}')
-    ff = os.path.join(H, f'{tag}_fin.txt')
+    ff = os.path.join(R.dir, f'{tag}_fin.txt')
     open(ff, 'w').write('\n'.join([k for k, _ in fin] + [lab.line(lab.base(tag))]) + '\n')
     open(ff + '.names', 'w').write('\n'.join([f'F{i + 1}' for i in range(len(fin))] + ['PADRAO_EA']))
     W = lab.meta(tag)['wins']
-    R.log('finalistas: 30 dias e fora da amostra, com relatorio')
-    lab.single(tag, ff, ff + '.names', 3, W[3][0], W[3][1], 'S30')
-    lab.single(tag, ff, ff + '.names', 4, W[4][0], W[4][1], 'SOUT')
-    for pre in ('S30', 'SOUT'):
-        p = os.path.join(H, tag, 'single', pre + '_resumo.txt')
-        if os.path.exists(p):
-            for l in open(p).read().strip().split('\n')[-(len(fin) + 1):]: R.log(f'  {pre} {l}')
+    # Legacy lab.single runs instrumented EX5, not original; do not label as original validation.
+    queue={"status":"PENDING_ORIGINAL_VALIDATION","cases":[lab.parse(k) for k,_ in fin],"windows":[W[3],W[4]]}
+    (R.journal.out/"original_validation_queue.json").write_text(json.dumps(queue,indent=2),encoding="utf-8")
+    R.journal.export()
+    R.log("Finalistas exportadas; executar original em 30d e OOS via backend validado dentro do prazo.")
     R.log(f'FIM varredura ({len(R.db)} configuracoes testadas)')
 
 
