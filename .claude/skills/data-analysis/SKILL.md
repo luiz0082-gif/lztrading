@@ -45,3 +45,9 @@ Analyze not only profit:
 - concentration.
 
 Never claim a bug merely because an unusual result exists.
+
+## Optimization and test evidence
+
+When comparing optimization runs, preserve the run identity: EA/source hash, preset/configuration, symbol/feed, timeframe, modelling mode, date window, costs, and tester environment. Keep exploratory, finalist, and OOS results in separate groups. An incomplete or interrupted pass is not a losing configuration and must not be ranked as a completed result.
+
+For a parameter-optimization-only task, treat EA source files and original presets as immutable. Analyze generated reports and derived configurations without editing the implementation. Separate observed test output from causal diagnosis; recommendations for code changes are suggestions only unless the user opens a distinct implementation task.

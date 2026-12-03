@@ -39,3 +39,7 @@ Do not "loosen" strategy filters before proving the signal actually exists.
 
 ## Changes
 For a localized bug, make a localized change. Do not rewrite an EA merely because the code is imperfect.
+
+## Test-only and optimization boundary
+
+If the user asks only to test, calibrate, optimize, or compare settings, do not edit .mq5/.mqh files, includes, source defaults, or existing presets. Use the dedicated ea-optimization-lab skill. Compile and test the unchanged source; if compilation or execution fails, report the exact blocker rather than silently patching the EA. Any code correction must be handled as a separate, explicitly authorized task.
