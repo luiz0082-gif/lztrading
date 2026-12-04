@@ -583,3 +583,41 @@ _IRC = dict(
         'InpUseMaxHoldExit': [F, T], 'InpMaxHoldMs': [15000, 30000, 60000]},
     pairs={'Start': ('InpStartHour', 'InpStartMinute'), 'End': ('InpEndHour', 'InpEndMinute')})
 SPECS['ircw'] = dict(_IRC); SPECS['ircd'] = dict(_IRC)
+
+
+# ---- 30/11: FX_QuantumFlux_HFT v1.01 no XAUUSD (IC, copia C:\IC_QFX_Tester), M1. Pedido do usuario: testar TODAS as configuracoes
+# (menos identificacao) com as regras dele: take curto (max 80), trailing cedo/colado, sair no lucro quando o empurrao para,
+# forca da vela + empurrao na entrada, prejuizo curto (stop virtual proporcional). Lote fixo 0,01 para comparar.
+SPECS['qfx1'] = dict(
+    enums={'InpFlowSource': {'FLOW_AUTO': '0', 'FLOW_REAL_TRADES_ONLY': '1', 'FLOW_QUOTE_PROXY_ONLY': '2'}},
+    fixed=dict(InpContracts=0.01, InpUseAsyncOrders=F, InpPanelEnabled=F, InpCsvTelemetryEnabled=F, InpUseHardBrokerTP=F, InpUseHardBrokerSL=F,
+               InpUseStopLossMoney=F, InpTakeProfitMoney=0, InpRoundTripCostPerContract=7.0, InpForceCloseTime='00:00'),
+    live=dict(InpPanelEnabled=T, InpCsvTelemetryEnabled=T),
+    sp={'InpMaxPositions': [1, 2, 3, 5], 'InpMaxSpreadPoints': [10, 15], 'InpMaxSlippagePoints': [10, 30], 'InpMinEntryCooldownMs': [0, 1000, 5000, 30000],
+        'InpTakeProfitPoints': [30, 40, 50, 60, 80], 'InpEarlyLockTriggerPts': [5, 10, 15, 20, 30], 'InpProfitLockTriggerPts': [10, 15, 20, 30, 50],
+        'InpProfitLockMaxPullbackPts': [2, 3, 5, 8, 12], 'InpCostBufferPoints': [5, 10, 15], 'InpExitOnFlowReversal': [T, F], 'InpExitOnAccelLoss': [T, F],
+        'InpExitOnPushStall': [T, F], 'InpStallWindowMs': [200, 300, 500, 1000], 'InpStallMinAdvPts': [1, 3, 5],
+        'InpEnablePartialTP': [F, T], 'InpPartialTriggerPts': [20, 40], 'InpPartialClosePercent': [50.0],
+        'InpEnableThesisInvalidation': [T, F], 'InpThesisInvalidGraceMs': [500, 1500, 5000], 'InpInvalidationMinAdvPts': [15, 50, 100],
+        'InpStructureBreakBufferPts': [15, 50], 'InpStagnationSeconds': [0, 30, 120], 'InpMaxHoldTimeSeconds': [0, 60, 180, 600, 1800],
+        'InpUseStopLoss': [T, F], 'InpMaxLossPoints': [20, 40, 60, 80, 120],
+        'InpDailyLossLimitMoney': [0, 20, 50], 'InpDailyProfitTargetMoney': [0, 20], 'InpMaxConsecutiveLosses': [0, 3, 5], 'InpLossStreakPauseMinutes': [5, 30],
+        'InpStartTime': ['01:05', '08:00', '15:30'], 'InpEndNewEntriesTime': ['12:00', '18:00', '22:50'],
+        'InpFastWindowMs': [200, 400, 800, 1500], 'InpSlowWindowMs': [3000, 15000], 'InpAllowTickRuleFallback': [T, F],
+        'InpMinVelocityPtsSec': [10, 25, 50, 100], 'InpMinAccelPtsSec2': [5, 18, 36], 'InpMinTradeFreqPerSec': [1, 3, 6], 'InpMinDeltaImbalance': [0.2, 0.38, 0.5],
+        'InpAbsorptionVolMultiplier': [1.5, 2.0], 'InpMinAbsorptionContracts': [8, 15], 'InpAbsorptionMaxDispPts': [10, 25], 'InpAbsorptionZonePts': [20, 50],
+        'InpAbsorptionRejectPts': [10, 25], 'InpStructureLookbackTicks': [200, 1000, 3000], 'InpSweepMaxOvershootPts': [30, 150], 'InpMaxExtensionPoints': [110, 600],
+        'InpFlowSource': [0, 2], 'InpAutoRealTradeTimeoutMs': [30000], 'InpInternalPtsScale': [1, 3, 5],
+        'InpMinScoreToEnter': [60, 68, 75, 90], 'InpEnableS1_Acceleration': [T, F], 'InpEnableS2_MicroTrend': [T, F], 'InpEnableS3_Breakout': [T, F],
+        'InpEnableS4_LiquiditySweep': [T, F], 'InpEnableS5_Absorption': [T, F], 'InpEnableS6_ShortReversal': [T, F], 'InpEnableS7_FlowImbalance': [T, F],
+        'InpS7RequireRealDOM': [F], 'InpEnableAdaptiveWeights': [T, F], 'InpMinTradesForAdaptation': [10],
+        'InpUseCandleForce': [T, F], 'InpCandleMinMovePts': [10, 20, 30, 50], 'InpCandleMinBodyPct': [30.0, 50.0, 70.0],
+        'InpUsePushNow': [T, F], 'InpPushWindowMs': [200, 300, 500], 'InpPushMinPts': [10, 20, 30], 'InpPushMaxPullbackPts': [3, 5, 10]})
+
+
+# ---- 30/11 noite: XAUUSD (IC) AccelChain/ApexFlow/ChainScalper/ShadowGrid -> xau4_specs.py
+import xau4_specs as _x4
+SPECS.update(_x4.SPECS)
+
+# 30/11: link (mudar o valor liga a chave que o controla) - sweep.setv(link=True)
+SPECS['qfx1']['link'] = {'InpMaxLossPoints': 'InpUseStopLoss'}

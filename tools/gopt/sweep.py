@@ -81,10 +81,30 @@ def dens(sp):
     return out
 
 
-def setv(tag, c, k, v):
+def link_of(tag, k):
+    """30/11: chave liga/desliga que controla o valor k (ex.: InpStopLossPts -> InpUseStopLoss). Explicito em SPECS[tag]['link']
+    ou pelo nome (prefixo comum >= 5 letras entre k sem 'Inp' e a chave bool sem 'InpUse'/'InpUsar')."""
+    S = lab.SPECS[tag]; L = S.get('link', {})
+    if k in L: return L[k]
+    if k.startswith(('InpUse', 'InpUsar')) or k in S.get('pairs', {}): return None
+    kk = k[3:]; best = None
+    for b, vals in S['sp'].items():
+        if b == k or set(map(str, vals)) - {'true', 'false'} or not b.startswith(('InpUse', 'InpUsar')): continue
+        bb = b[6:] if b.startswith('InpUse') and not b.startswith('InpUsar') else b[7:]
+        n = 0
+        while n < min(len(kk), len(bb)) and kk[n] == bb[n]: n += 1
+        if n >= 5 and (best is None or n > best[0]): best = (n, b)
+    return best[1] if best else None
+
+
+def setv(tag, c, k, v, link=False):
+    """link=True (passada valor a valor): mudar uma distancia/valor liga junto a chave que o controla, senao o teste nao faz efeito
+    (erro ate 30/11: distancias de stop testadas com o stop desligado)."""
     c = dict(c); pr = lab.SPECS[tag].get('pairs', {})
     if k in pr: c[pr[k][0]], c[pr[k][1]] = str(v[0]), str(v[1])
     else: c[k] = str(v)
+    b = link_of(tag, k) if link else None
+    if b and b in c: c[b] = 'true'
     fx = lab.SPECS[tag].get('fix')
     return fx(c) if fx else c
 
@@ -114,7 +134,7 @@ def main(tag, minutes, sets):
         for k, vals in R.sp.items():
             for v in vals:
                 if str(v) == str(cur(tag, base, k)): continue
-                cases.append(setv(tag, base, k, v)); tags.append((k, v))
+                cases.append(setv(tag, base, k, v, link=True)); tags.append((k, v))
         res = R.evaluate(cases, f'passada {rnd} (cada valor de cada configuracao)')
         by = {}
         for (k, v), (sc, r) in zip(tags, res): by.setdefault(k, []).append((sc, v, r))
@@ -183,6 +203,8 @@ def main(tag, minutes, sets):
     ff = os.path.join(R.dir, f'{tag}_fin.txt')
     open(ff, 'w').write('\n'.join([k for k, _ in fin] + [lab.line(lab.base(tag))]) + '\n')
     open(ff + '.names', 'w').write('\n'.join([f'F{i + 1}' for i in range(len(fin))] + ['PADRAO_EA']))
+    if os.environ.get('SWEEP_NOFIN') == '1':   # 30/11 noite: finalistas so perto do horario (night_run.py)
+        R.log(f'FIM varredura sem finalistas ({len(R.db)} configuracoes testadas)'); return
     W = lab.meta(tag)['wins']
     # Legacy lab.single runs instrumented EX5, not original; do not label as original validation.
     queue={"status":"PENDING_ORIGINAL_VALIDATION","cases":[lab.parse(k) for k,_ in fin],"windows":[W[3],W[4]]}

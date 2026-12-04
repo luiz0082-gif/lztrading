@@ -2,21 +2,24 @@
 //| CronometroVelas.mq5                                              |
 //| LZ Trading - cronômetro de fechamento de velas (multi TF).       |
 //|                                                                  |
-//| Script que fica rodando no gráfico e mostra quanto tempo falta   |
-//| para a vela fechar em vários timeframes ao mesmo tempo.          |
-//| - Usa o relógio do servidor (TimeTradeServer), que anda mesmo    |
-//|   sem tick novo.                                                 |
-//| - Ao lado da vela: cronômetro do timeframe do gráfico.           |
-//| - No canto: uma linha por timeframe ligado no menu 3.            |
-//| - Muda de cor nos últimos N segundos de cada timeframe.          |
-//| - Não negocia nada.                                              |
+//| Script que fica rodando no gráfico e mostra, para cada timeframe |
+//| ligado no menu 3:                                                |
+//| - quanto tempo falta para a vela atual fechar;                   |
+//| - a direção da vela pela COR do texto (verde = alta,             |
+//|   vermelho = baixa, cinza = sem corpo);                          |
+//| - o tamanho do corpo em pontos (+ alta / - baixa);               |
+//| - a força: corpo atual dividido pela média dos corpos das N      |
+//|   velas fechadas anteriores do mesmo TF (1,0x = vela normal).    |
+//| Não desenha velas nem setas, só texto. Não negocia nada.         |
+//| Usa o relógio do servidor (TimeTradeServer), que anda mesmo sem  |
+//| tick novo.                                                       |
 //|                                                                  |
 //| Para parar: botão direito no gráfico > Remover script, ou trocar |
 //| o timeframe (o MT5 remove scripts ao trocar o período).          |
 //+------------------------------------------------------------------+
 #property copyright "LZ Trading"
 #property version   "1.00"
-#property description "Cronômetro de fechamento de velas em vários timeframes (não negocia)."
+#property description "Cronômetro de velas multi TF com direção (cor), corpo em pontos e força (não negocia)."
 #property script_show_inputs
 
 enum ENUM_CRON_POSICAO
@@ -26,9 +29,18 @@ enum ENUM_CRON_POSICAO
    CRON_AMBOS   = 2    // Ao lado da vela e no canto
   };
 
+enum ENUM_CRON_INFO
+  {
+   CRON_INFO_NADA  = 0,  // Só o tempo
+   CRON_INFO_PTS   = 1,  // Tempo + corpo em pontos
+   CRON_INFO_FORCA = 2,  // Tempo + força (x média)
+   CRON_INFO_AMBOS = 3   // Tempo + corpo em pontos + força
+  };
+
 //--- 1. Exibição
 input group "1. EXIBIÇÃO"
 input ENUM_CRON_POSICAO InpPosicao       = CRON_AMBOS;          // Onde mostrar o cronômetro
+input ENUM_CRON_INFO    InpInfo          = CRON_INFO_AMBOS;     // O que mostrar ao lado do tempo
 input ENUM_BASE_CORNER  InpCanto         = CORNER_RIGHT_UPPER;  // Canto do gráfico
 input int               InpDistX         = 15;                  // Distância horizontal do canto (px)
 input int               InpDistY         = 25;                  // Distância vertical do canto (px)
@@ -40,14 +52,16 @@ input int               InpAtualizarMs   = 250;                 // Intervalo de 
 input group "2. APARÊNCIA"
 input string            InpFonte         = "Consolas";          // Fonte (monoespaçada alinha melhor)
 input int               InpTamFonte      = 11;                  // Tamanho da fonte
-input color             InpCorNormal     = clrDodgerBlue;       // Cor normal
-input color             InpCorGrafico    = clrGold;             // Cor da linha do TF do gráfico
-input color             InpCorAviso      = clrOrangeRed;        // Cor nos últimos segundos
-input int               InpSegAviso      = 10;                  // Segundos finais para mudar a cor
+input color             InpCorAlta       = clrLime;             // Cor da vela de alta
+input color             InpCorBaixa      = clrRed;              // Cor da vela de baixa
+input color             InpCorNeutra     = clrSilver;           // Cor da vela sem corpo (abertura = atual)
+input color             InpCorAviso      = clrOrange;           // Cor de aviso (sem dados / aguardando tick / últimos segundos)
+input bool              InpUsarAvisoFim  = false;               // Usar cor de aviso nos últimos segundos (troca a cor da direção)
+input int               InpSegAviso      = 10;                  // Segundos finais para a cor de aviso
 
 //--- 3. Timeframes no canto
 input group "3. TIMEFRAMES NO CANTO"
-input bool              InpTF_Grafico    = true;   // Incluir sempre o TF do gráfico
+input bool              InpTF_Grafico    = true;   // Incluir sempre o TF do gráfico (marcado com *)
 input bool              InpTF_M1         = true;   // M1
 input bool              InpTF_M2         = false;  // M2
 input bool              InpTF_M3         = false;  // M3
@@ -62,10 +76,16 @@ input bool              InpTF_D1         = true;   // D1
 input bool              InpTF_W1         = false;  // W1
 input bool              InpTF_MN1        = false;  // MN1
 
+//--- 4. Força da vela
+input group "4. FORÇA DA VELA"
+input int               InpMediaVelas    = 20;     // Velas fechadas na média do corpo (força = corpo / média)
+
 #define CRON_OBJ_LADO   "LZ_CRON_LADO"
 #define CRON_OBJ_CANTO  "LZ_CRON_CANTO_"
 
 ENUM_TIMEFRAMES g_tfs[];
+datetime        g_mediaBarra[];   // abertura da vela em que a média foi calculada
+double          g_mediaCorpo[];   // média do corpo (preço) das N velas fechadas
 
 //+------------------------------------------------------------------+
 void AdicionarTF(const ENUM_TIMEFRAMES tf)
@@ -89,6 +109,13 @@ void MontarListaTF()
          AdicionarTF(todos[i]);
    // TF do gráfico fora da lista padrão (ex.: M4, H3)
    if(InpTF_Grafico) AdicionarTF(_Period);
+  }
+
+int IndiceTF(const ENUM_TIMEFRAMES tf)
+  {
+   for(int i = 0; i < ArraySize(g_tfs); i++)
+      if(g_tfs[i] == tf) return i;
+   return -1;
   }
 
 //+------------------------------------------------------------------+
@@ -127,33 +154,81 @@ string NomeTF(const ENUM_TIMEFRAMES tf)
   }
 
 //+------------------------------------------------------------------+
-//| Texto e cor do cronômetro de um timeframe                        |
-//| retorna false se ainda não há dados desse TF                     |
+//| Média do corpo das N velas fechadas (recalcula só em vela nova)  |
+//| retorna 0 se não há histórico suficiente                         |
 //+------------------------------------------------------------------+
-bool Cronometro(const ENUM_TIMEFRAMES tf, const datetime agora, const color corBase,
-                string &tempo, color &cor, datetime &abertura)
+double MediaCorpo(const int idx, const ENUM_TIMEFRAMES tf, const datetime abertura)
   {
+   if(idx < 0 || InpMediaVelas <= 0) return 0.0;
+   if(g_mediaBarra[idx] == abertura && g_mediaCorpo[idx] > 0.0)
+      return g_mediaCorpo[idx];
+
+   double ab[], fe[];
+   int    n1 = CopyOpen(_Symbol, tf, 1, InpMediaVelas, ab);
+   int    n2 = CopyClose(_Symbol, tf, 1, InpMediaVelas, fe);
+   int    n  = MathMin(n1, n2);
+   if(n <= 0) return 0.0;
+
+   double soma = 0.0;
+   for(int i = 0; i < n; i++) soma += MathAbs(fe[i] - ab[i]);
+
+   g_mediaBarra[idx] = abertura;
+   g_mediaCorpo[idx] = soma / n;
+   return g_mediaCorpo[idx];
+  }
+
+//+------------------------------------------------------------------+
+//| Texto e cor de um timeframe                                      |
+//| tempo: cronômetro / info: corpo e força / cor: direção ou aviso  |
+//+------------------------------------------------------------------+
+bool Cronometro(const ENUM_TIMEFRAMES tf, const datetime agora,
+                string &tempo, string &info, color &cor, datetime &abertura)
+  {
+   info     = "";
    abertura = iTime(_Symbol, tf, 0);   // também dispara a carga do histórico
-   cor      = corBase;
-   if(abertura <= 0)
+   double ab = iOpen(_Symbol, tf, 0);
+   double fe = iClose(_Symbol, tf, 0);
+   if(abertura <= 0 || ab <= 0.0 || fe <= 0.0)
      {
       tempo = "carregando";
       cor   = InpCorAviso;
       return false;
      }
+
+   //--- direção pela cor
+   double corpo = fe - ab;
+   double meio  = _Point * 0.5;
+   if(corpo > meio)       cor = InpCorAlta;
+   else if(corpo < -meio) cor = InpCorBaixa;
+   else                   cor = InpCorNeutra;
+
+   //--- tempo
    long restante = (long)(ProximaVela(tf, abertura) - agora);
    if(restante < 0)
      {
       // A vela já deveria ter fechado, mas não chegou tick para abrir a
       // próxima (mercado fechado, leilão ou ativo parado).
-      tempo = "aguardando tick";
+      tempo = "aguard.tick";
       cor   = InpCorAviso;
      }
    else
      {
       tempo = FormatarTempo(restante);
-      if(InpSegAviso > 0 && restante <= InpSegAviso) cor = InpCorAviso;
+      if(InpUsarAvisoFim && InpSegAviso > 0 && restante <= InpSegAviso) cor = InpCorAviso;
      }
+
+   //--- corpo em pontos e força
+   long pts = (long)MathRound(corpo / _Point);
+   string sPts = StringFormat("%+d pts", pts);
+
+   string sForca = "  -- x";
+   double media  = MediaCorpo(IndiceTF(tf), tf, abertura);
+   if(media > 0.0)
+      sForca = StringFormat("%5.1fx", MathAbs(corpo) / media);
+
+   if(InpInfo == CRON_INFO_PTS)        info = StringFormat("%11s", sPts);
+   else if(InpInfo == CRON_INFO_FORCA) info = sForca;
+   else if(InpInfo == CRON_INFO_AMBOS) info = StringFormat("%11s %s", sPts, sForca);
    return true;
   }
 
@@ -229,32 +304,45 @@ void OnStart()
    bool canto  = (InpPosicao == CRON_CANTO   || InpPosicao == CRON_AMBOS);
 
    MontarListaTF();
-   int n = ArraySize(g_tfs);
+   // O TF do gráfico entra no cache de média mesmo se não estiver no canto (texto ao lado da vela).
+   bool tfGraficoNaLista = (IndiceTF(_Period) >= 0);
+   AdicionarTF(_Period);
+   int nCache = ArraySize(g_tfs);
+   int n      = (tfGraficoNaLista ? nCache : nCache - 1);   // linhas do canto
+   ArrayResize(g_mediaBarra, nCache);
+   ArrayResize(g_mediaCorpo, nCache);
+   ArrayInitialize(g_mediaBarra, 0);
+   ArrayInitialize(g_mediaCorpo, 0.0);
 
    string lista = "";
    for(int i = 0; i < n; i++) lista += (i > 0 ? "," : "") + NomeTF(g_tfs[i]);
-   PrintFormat("[CRON] INIT %s gráfico=%s | posição=%s | TFs=%s | atualização=%d ms",
-               _Symbol, NomeTF(_Period), EnumToString(InpPosicao), (n > 0 ? lista : "nenhum"), espera);
+   PrintFormat("[CRON] INIT %s gráfico=%s | posição=%s | info=%s | média=%d velas | TFs=%s | atualização=%d ms",
+               _Symbol, NomeTF(_Period), EnumToString(InpPosicao), EnumToString(InpInfo),
+               InpMediaVelas, (n > 0 ? lista : "nenhum"), espera);
    if(canto && n == 0)
       Print("[CRON] aviso: nenhum timeframe ligado no menu 3, o canto fica vazio");
 
    while(!IsStopped())
      {
       datetime agora = TimeTradeServer();
-      string   tempo;
+      string   tempo, info;
       color    cor;
       datetime abertura;
 
-      if(lado && Cronometro(_Period, agora, InpCorNormal, tempo, cor, abertura))
-         DesenharLado("<- " + tempo, cor, abertura);
+      if(lado)
+        {
+         Cronometro(_Period, agora, tempo, info, cor, abertura);
+         if(abertura > 0)
+            DesenharLado("<- " + tempo + (info != "" ? "  " + info : ""), cor, abertura);
+        }
 
       if(canto)
         {
          for(int i = 0; i < n; i++)
            {
-            color base = (g_tfs[i] == _Period ? InpCorGrafico : InpCorNormal);
-            Cronometro(g_tfs[i], agora, base, tempo, cor, abertura);
-            DesenharLinhaCanto(i, n, StringFormat("%-4s %s", NomeTF(g_tfs[i]), tempo), cor);
+            Cronometro(g_tfs[i], agora, tempo, info, cor, abertura);
+            string marca = (g_tfs[i] == _Period ? "*" : " ");
+            DesenharLinhaCanto(i, n, StringFormat("%s%-4s %11s %s", marca, NomeTF(g_tfs[i]), tempo, info), cor);
            }
         }
 

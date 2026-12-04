@@ -120,3 +120,11 @@ Resultado da aplicação (21/11/2026): IC 47, FP 35 e Clear 44 EAs, todos compil
 **Exceção (22/11/2026):** VectraGuard_FX (IC) e VectraGuard_B3 (Clear) **mantêm o painel próprio**, por ser outro tipo de EA. O original foi restaurado do backup e recompilado (0 erros). O gerador pula qualquer arquivo `VectraGuard*` (`KEEP_OWN_PANEL` em `lzauto_apply.py`).
 **VectraBridge (IC e Clear)** também voltou ao original em 22/11/2026: não opera, não precisa do painel completo. Excluído no gerador (`KEEP_OWN_PANEL`).
 **HFTShadow (IC), B3_DOM_Recorder e MBA_B3_EA (Clear)** também voltaram ao original em 22/11/2026: não operam. Regra: EA que não envia ordens não recebe o LZAuto. Total final com LZAuto: IC 45, FP 35, Clear 40.
+
+## Layout compacto e bloco de espera (01/12/2026)
+
+- PAUSAR e FECHAR TUDO ficam logo abaixo do estado, sempre visíveis. O módulo do EA é o último bloco e mostra só as linhas que cabem na altura do gráfico.
+- Itens fixos novos: **META DO DIA** (`SetGoal`; no LZAuto, `#define LZA_GOAL_EXPR`) e bloco **O QUE ESTOU ESPERANDO** (`BeginWait`/`WaitRow`/`WaitFoot`; no LZAuto, `#define LZA_HAS_WAIT` + `void LZA_EA_Wait()`). Sem isso, o painel mostra o bloco genérico e, no LZAuto, "O EA DIZ".
+- **Sem linha de margem** nos painéis (pedido do usuário). Não criar rodapé com frase óbvia ou que só descreve como o EA funciona.
+- O bloco de espera é só leitura: não pode mudar decisão de entrada ou saída.
+- **Tamanho do painel** (menu PAINEL LZ): `InpUiEscalaAuto = true` ajusta de 1,00 a 1,25 pela altura do gráfico; com `false`, vale `InpUiEscala` (qualquer valor maior que zero). Textos, linhas, largura e botões escalam juntos.

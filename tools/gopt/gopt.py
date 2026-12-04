@@ -189,7 +189,11 @@ def run(term, tag, sym, tf, pers, timeout_min, cases_file=None):
         f'Optimization=1\nOptimizationCriterion=0\nFromDate={frm}\nToDate={to}\nForwardMode=0\n' + os.environ.get('GOPT_ENV', ENV[term][1]).replace('|', '\n') + f'UseLocal=1\nUseRemote=0\nUseCloud=0\nVisual=0\n'
         f'Report={rep}\nReplaceReport=1\nShutdownTerminal=1\n')
     t0 = time.time()
-    q = subprocess.Popen([TERM[term][1] + r'\terminal64.exe', *pflag(term), '/config:' + ini], creationflags=0x00000008)
+    aff = os.environ.get('GOPT_AFFINITY')   # 30/11: abre o tester ja limitado a esses nucleos (menos agentes/memoria)
+    if aff:
+        q = subprocess.Popen('cmd /c start "" /wait /belownormal /affinity ' + aff + ' "' + os.path.join(TERM[term][1], 'terminal64.exe') + '" ' + ' '.join(pflag(term)) + ' "/config:' + ini + '"', creationflags=0x00000008)
+    else:
+        q = subprocess.Popen([TERM[term][1] + r'\terminal64.exe', *pflag(term), '/config:' + ini], creationflags=0x00000008)
     try: q.wait(timeout_min * 60); ok = True
     except subprocess.TimeoutExpired: ok = False
     out = os.path.join(HERE, tag); os.makedirs(out, exist_ok=True)

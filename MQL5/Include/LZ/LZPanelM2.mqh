@@ -132,6 +132,21 @@ private:
    int      m_lastH;
    string   m_sig, m_used;
 
+   double   m_k;       // escala automatica pela altura do grafico (1.00 a 1.25)
+   int      m_fullH;   // altura do painel completo, sem escala
+   double   m_kFix;    // escala fixa escolhida pelo usuario (<= 0 = automatica)
+
+   int S(const int v) const { return (int)MathRound(v * m_k); }
+   void AutoScale()
+   {
+      if(m_kFix > 0) { m_k = m_kFix; return; }
+      double k = 1.25;
+      int ch = (int)ChartGetInteger(0, CHART_HEIGHT_IN_PIXELS);
+      if(m_fullH > 0 && ch > 0) k = (double)(ch - m_y - 6) / m_fullH;
+      k = MathFloor(MathMax(1.0, MathMin(1.25, k)) * 20.0) / 20.0;
+      m_k = k;
+   }
+
    string Name(const string kind, const int i) { return m_p + kind + IntegerToString(i); }
    void SetI(const string n, const ENUM_OBJECT_PROPERTY_INTEGER prop, const long v)
    { if(ObjectGetInteger(0, n, prop) != v) ObjectSetInteger(0, n, prop, v); }
@@ -150,10 +165,10 @@ private:
          ObjectSetInteger(0, n, OBJPROP_BACK, false);
          ObjectSetInteger(0, n, OBJPROP_BORDER_TYPE, BORDER_FLAT);
       }
-      SetI(n, OBJPROP_XDISTANCE, m_x + x);
-      SetI(n, OBJPROP_YDISTANCE, m_y + y);
-      SetI(n, OBJPROP_XSIZE, MathMax(1, w));
-      SetI(n, OBJPROP_YSIZE, MathMax(1, h));
+      SetI(n, OBJPROP_XDISTANCE, m_x + S(x));
+      SetI(n, OBJPROP_YDISTANCE, m_y + S(y));
+      SetI(n, OBJPROP_XSIZE, MathMax(1, S(x + w) - S(x)));
+      SetI(n, OBJPROP_YSIZE, MathMax(1, S(y + h) - S(y)));
       SetI(n, OBJPROP_BGCOLOR, bg);
       SetI(n, OBJPROP_COLOR, border);
       if(m_nr > m_maxr) m_maxr = m_nr;
@@ -173,10 +188,10 @@ private:
          ObjectSetInteger(0, n, OBJPROP_BACK, false);
       }
       SetI(n, OBJPROP_ANCHOR, anchor);
-      SetI(n, OBJPROP_XDISTANCE, m_x + x);
-      SetI(n, OBJPROP_YDISTANCE, m_y + y);
+      SetI(n, OBJPROP_XDISTANCE, m_x + S(x));
+      SetI(n, OBJPROP_YDISTANCE, m_y + S(y));
       SetI(n, OBJPROP_COLOR, c);
-      SetI(n, OBJPROP_FONTSIZE, size);
+      SetI(n, OBJPROP_FONTSIZE, S(size));
       SetS(n, OBJPROP_FONT, font);
       SetS(n, OBJPROP_TEXT, t);
       if(m_nl > m_maxl) m_maxl = m_nl;
@@ -198,14 +213,14 @@ private:
          ObjectSetInteger(0, n, OBJPROP_HIDDEN, true);
          ObjectSetInteger(0, n, OBJPROP_ZORDER, 10);
       }
-      SetI(n, OBJPROP_XDISTANCE, m_x + x);
-      SetI(n, OBJPROP_YDISTANCE, m_y + y);
-      SetI(n, OBJPROP_XSIZE, w);
-      SetI(n, OBJPROP_YSIZE, h);
+      SetI(n, OBJPROP_XDISTANCE, m_x + S(x));
+      SetI(n, OBJPROP_YDISTANCE, m_y + S(y));
+      SetI(n, OBJPROP_XSIZE, S(w));
+      SetI(n, OBJPROP_YSIZE, S(h));
       SetI(n, OBJPROP_BGCOLOR, bg);
       SetI(n, OBJPROP_BORDER_COLOR, bg);
       SetI(n, OBJPROP_COLOR, fg);
-      SetI(n, OBJPROP_FONTSIZE, fsize);
+      SetI(n, OBJPROP_FONTSIZE, S(fsize));
       SetS(n, OBJPROP_FONT, LZM2_FONT_UI);
       SetS(n, OBJPROP_TEXT, text);
       SetI(n, OBJPROP_STATE, false);
@@ -221,7 +236,7 @@ private:
    void Finish(const int cy)
    {
       m_lastH = cy;
-      SetI(Name("r", 0), OBJPROP_YSIZE, MathMax(1, cy));
+      SetI(Name("r", 0), OBJPROP_YSIZE, MathMax(1, S(cy)));
       for(int i = m_nr; i < m_maxr; i++) ObjectDelete(0, Name("r", i));
       for(int i = m_nl; i < m_maxl; i++) ObjectDelete(0, Name("l", i));
       m_maxr = m_nr; m_maxl = m_nl;
@@ -233,7 +248,11 @@ private:
 
 public:
    CLZPanelM2() : m_p("LZM2_"), m_x(16), m_y(24), m_w(420), m_nr(0), m_nl(0), m_maxr(0), m_maxl(0),
-                  m_min(false), m_lastH(100), m_sig(""), m_used("") {}
+                  m_min(false), m_lastH(100), m_sig(""), m_used(""), m_k(1.0), m_fullH(0), m_kFix(0) {}
+
+   //--- escala: automatica (pela altura do grafico) ou fixa (qualquer valor maior que zero)
+   void SetScale(const bool autoMode, const double fixedScale)
+   { m_kFix = (!autoMode && fixedScale > 0) ? fixedScale : 0; }
 
    void Init(const string prefix, const int x, const int y, const int w = 420)
    {
@@ -288,6 +307,7 @@ public:
                    "." + IntegerToString((int)ChartGetInteger(0, CHART_HEIGHT_IN_PIXELS) / 40);
       if(sig != m_sig) { ObjectsDeleteAll(0, m_p); m_maxr = m_maxl = 0; m_sig = sig; }
 
+      AutoScale();
       m_nr = 0; m_nl = 0; m_used = "";
       int w = m_w, pad = 10, iw = m_w - 2 * pad;
       int gap = 5;
@@ -346,9 +366,9 @@ public:
       // o que o EA esta esperando
       if(hasWait)
       {
-         int th = 22 + d.waitN * 15 + (nm > 0 ? 16 + nm * 12 : 0) + (nf > 0 ? 6 + nf * 12 : 0) + 4;
-         Tile(pad, cy, iw, th);
-         Rect(pad, cy, 3, th, lzAcc, lzAcc);
+         int tileH = 22 + d.waitN * 15 + (nm > 0 ? 16 + nm * 12 : 0) + (nf > 0 ? 6 + nf * 12 : 0) + 4;
+         Tile(pad, cy, iw, tileH);
+         Rect(pad, cy, 3, tileH, lzAcc, lzAcc);
          TL(pad + 10, cy + 5, d.waitTitle, lzAcc, 7, LZM2_FONT_UI);
          TR(w - pad - 10, cy + 5, d.waitSide, d.waitSideC == LZM1_PROFIT ? LZM2_POS : (d.waitSideC == LZM1_LOSS ? LZM2_NEG :
             (d.waitSideC == LZM1_WARN ? LZM2_WARN : LZM2_TEXT)), 7, LZM2_FONT_UI);
@@ -380,7 +400,7 @@ public:
                TL(pad + 10, yy, fl[i], c2, 7); yy += 12;
             }
          }
-         cy += th + gap;
+         cy += tileH + gap;
       }
 
       // dia + mini-grafico + flutuante
@@ -455,7 +475,8 @@ public:
       // modulo do EA em mini-quadros (so as fileiras que couberem na tela)
       if(d.modN > 0)
       {
-         int room = (int)ChartGetInteger(0, CHART_HEIGHT_IN_PIXELS) - m_y - cy - 20;
+         int room = (int)(((int)ChartGetInteger(0, CHART_HEIGHT_IN_PIXELS) - m_y - 6) / m_k) - cy - 17;
+         m_fullH = cy + 17 + ((d.modN + 2) / 3) * 33;
          int rows = (int)MathMax(0, MathMin((d.modN + 2) / 3, room / 33));
          if(rows > 0)
          {
@@ -473,6 +494,7 @@ public:
             cy += rows * 33;
          }
       }
+      if(d.modN <= 0) m_fullH = cy + 4;
       cy += 4;
       Finish(cy);
    }

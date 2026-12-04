@@ -38,6 +38,8 @@ input int    InpUiW     = 340;     // Painel: largura (300..420)
 #define LZ_UI_DEFAULT_CURRENCY "R$ "   // o EA pode definir outro prefixo antes do #include (ex.: "$ ")
 #endif
 input string InpUiMoeda = LZ_UI_DEFAULT_CURRENCY;   // Painel: prefixo da moeda
+input bool   InpUiEscalaAuto = true;   // Painel: tamanho automatico pela altura do grafico
+input double InpUiEscala     = 1.15;   // Painel: tamanho fixo se o automatico for false (1.00 = menor)
 
 class CLZM1Host
 {
@@ -138,6 +140,7 @@ public:
       m_paused  = GlobalVariableCheck(m_gvPause) && GlobalVariableGet(m_gvPause) > 0.5;
       m_pfx = "LZUI_" + key + "_";
       m_panel.Init(m_pfx, m_px == INT_MIN ? InpUiX : m_px, m_py == INT_MIN ? InpUiY : m_py, InpUiW);
+      m_panel.SetScale(InpUiEscalaAuto, InpUiEscala);
       m_inited = true;
       m_d.Reset();
       PrintFormat("%s | EVENT=UI_INIT | Panel=M1 | Paused=%s", m_name, m_paused ? "true" : "false");
