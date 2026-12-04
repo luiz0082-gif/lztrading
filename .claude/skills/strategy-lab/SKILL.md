@@ -44,3 +44,7 @@ Always ask:
 Prefer parameter regions over a single optimum. Check periods, regimes, sessions and costs.
 
 Do not recommend live deployment based only on a profitable backtest.
+
+## Parameter optimization handoff
+
+When the task is to search EA input values, compare .set configurations, or select parameter finalists, route execution to .claude/skills/ea-optimization-lab/SKILL.md. Keep strategy hypothesis testing separate from parameter fitting, and do not modify EA source code during a test-only optimization task.

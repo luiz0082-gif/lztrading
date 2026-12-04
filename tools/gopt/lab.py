@@ -8,6 +8,10 @@ Usa gopt.py (copia _GOPT, casos em arquivo). Espacos de busca em SPECS; so input
   lab.py presets <tag> <arq> <nomes> <linhas> <magic0> <prefixo>  (exatamente os valores testados; painel volta ao padrao)"""
 import os, sys, json, random, csv, collections, re, html, glob, shutil, subprocess, time
 import gopt as G
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from campaign_journal import Journal
+import research_memory as RM
 H = os.path.dirname(os.path.abspath(__file__))
 T, F = 'true', 'false'
 SYM = os.environ.get('LAB_SYM', 'WINZ26_R')   # 27/11: WINZ26 da base da Clear tem ticks gerados (~54 mudancas/s uniformes)
@@ -128,13 +132,13 @@ def load(csvs):
     return R
 
 
-def rank(csvs, minops=0):
+def rank(csvs, minops=0, expected_pers=None):
     """liquido = lucro - 'end of test' - ops suspeitas (preco impossivel/fora do pregao) - custo (LAB_COST R$ por contrato ida+volta).
     LAB_MINOPD = minimo de operacoes por dia (media nas janelas). LAB_PAYOFF=1 exige ganho medio >= perda media (aprox. via pf e acerto)."""
     cost = float(os.environ.get('LAB_COST', 0.5)); minopd = float(os.environ.get('LAB_MINOPD', 0)); payoff = os.environ.get('LAB_PAYOFF') == '1'
-    R = load(csvs); pers = sorted({p for v in R.values() for p in v}); rows = []
+    R = load(csvs); pers = sorted(expected_pers if expected_pers is not None else {p for v in R.values() for p in v}); rows = []
     for c, d in R.items():
-        if len(d) < len(pers): continue
+        if not set(pers)<=set(d): continue
         g = lambda p, k, dv=0.0: float(d[p].get(k) or dv)
         if os.environ.get('LAB_FX') == '1':   # forex/ouro: sem filtro de preco B3; posicao aberta no fim conta se for perda
             prof = [g(p, 'profit') - max(0.0, g(p, 'eot')) for p in pers]
@@ -152,11 +156,108 @@ def rank(csvs, minops=0):
     rows.sort(key=lambda r: (r['neg'], -r['score'])); return rows, pers
 
 
+_JOURNALS={}
+def journal(tag):
+    if tag not in _JOURNALS:
+        settings=json.loads(Path(os.environ["LAB_RESEARCH_MEMORY"]).read_text(encoding="utf-8-sig"))
+        q=Journal(settings,os.environ["LAB_CAMPAIGN_OUTPUT"],"gopt")
+        m=meta(tag)
+        ex5=Path(G.tdir(TRM))/"MQL5"/"Experts"/m["expert"]
+        if not G.pflag(TRM):raise RuntimeError("GOPT requires isolated portable terminal")
+        sha=RM.digest(ex5)
+        env=dict(x.split("=",1) for x in os.environ.get("GOPT_ENV",G.ENV[TRM][1]).split("|") if "=" in x)
+        for i,w in enumerate(m["wins"]):
+            if str(i) not in q.contexts:continue
+            ctx=q.context(str(i),base(tag))
+            expected={"ex5_hash":sha,"symbol":SYM,"timeframe":m.get("tf","M1"),"from":w[0],"to":w[1],
+                      "deposit":float(env["Deposit"]),"currency":env["Currency"],"leverage":int(env["Leverage"]),
+                      "delay":int(os.environ.get("GOPT_DELAY",G.ENV[TRM][0]))}
+            for k,v in expected.items():
+                if ctx[k]!=v:raise ValueError("GOPT identity mismatch: "+k)
+        _JOURNALS[tag]=q
+    return _JOURNALS[tag]
+
 def run(tag, f, pers, tmo, out):
-    gt = SPECS[tag].get('gtag', tag)
-    ok = G.run(TRM, gt, SYM, meta(tag).get('tf', 'M1'), pers, tmo, f)
-    rep = f'gopt_{gt}_{"".join(map(str, pers))}'
-    shutil.copy(os.path.join(H, gt, rep + '.csv'), out); return ok
+    """Consult persistent memory before the batch; archive every raw window result."""
+    q=journal(tag)
+    gt=SPECS[tag].get('gtag',tag)
+    original=[parse(x) for x in lines(f)]
+    if not original:return True
+    requested=list(map(int,pers))
+    if requested!=list(range(min(requested),max(requested)+1)):
+        raise ValueError("GOPT requires contiguous period indices")
+    batch=q.out/"gopt_batches"/(str(time.time_ns()))
+    batch.mkdir(parents=True,exist_ok=False)
+    records={}
+    missing=[]
+    for i,c in enumerate(original,1):
+        for p in requested:
+            r=q.reuse(str(p),c,"GOPT_SCREEN")
+            if r is not None:records[i,p]=dict(r,case=str(i),per=str(p))
+        if any((i,p) not in records for p in requested):missing.append(i)
+    # Group by missing windows; use contiguous groups only, no rerunning cached periods.
+    groups={}
+    for i in missing:
+        for p in requested:
+            if (i,p) in records:continue
+            groups.setdefault(p,[]).append(i)
+    # Combine identical missing-case lists across adjacent windows to keep large batches.
+    batches=[]
+    for p,ids in sorted(groups.items()):
+        if batches and batches[-1][1]==ids and p==batches[-1][0][-1]+1:batches[-1][0].append(p)
+        else:batches.append(([p],ids))
+    ok=True
+    deadline=time.monotonic()+max(0,tmo)*60
+    for j,(windows,ids) in enumerate(batches,1):
+        folder=batch/str(j);folder.mkdir()
+        cf=folder/"cases.txt"
+        run_ids=ids if len(ids)>1 else ids*2
+        cf.write_text("\n".join(line(original[i-1]) for i in run_ids)+"\n",encoding="utf-8")
+        remaining=(deadline-time.monotonic()-130)/60
+        if remaining<=0:
+            ok=False
+            for i in ids:
+                for p in windows:q.record(str(p),original[i-1],"GOPT_SCREEN","PENDING",reason="Deadline budget")
+            continue
+        error=None
+        try:
+            success=G.run(TRM,gt,SYM,meta(tag).get("tf","M1"),windows,remaining,str(cf))
+            ok=bool(success) and ok
+        except Exception as e:
+            error=str(e);ok=False
+        rep=f'gopt_{gt}_{"".join(map(str,windows))}'
+        raw=Path(H)/gt/(rep+".csv")
+        archived=folder/"raw.csv"
+        # Never read an old report after an exception.
+        if error is None and raw.is_file():
+            shutil.copy2(raw,archived)
+            for artifact in (Path(H)/gt).glob(rep+"*"):
+                if artifact.is_file():shutil.copy2(artifact,folder/artifact.name)
+            with archived.open(newline="",encoding="utf-8-sig") as af:
+                for r in csv.DictReader(af,delimiter=";"):
+                    try: idx=int(r["case"]);p=int(r["per"])
+                    except (ValueError,KeyError):continue
+                    if idx<1 or idx>len(ids) or p not in windows:continue
+                    i=ids[idx-1]
+                    if (i,p) in records:continue
+                    try:
+                        import math
+                        if any(not math.isfinite(float(r[k])) for k in ("profit","outs","pf","dd","vol","days","worstday")):continue
+                    except (ValueError,KeyError):continue
+                    records[i,p]=dict(r,case=str(i),per=str(p))
+                    q.record(str(p),original[i-1],"GOPT_SCREEN","COMPLETED",r,archived)
+        for i in ids:
+            for p in windows:
+                if (i,p) not in records:
+                    q.record(str(p),original[i-1],"GOPT_SCREEN","MISSING",reason=error or "No valid result row")
+                    ok=False
+        q.export()
+    fields="case;per;profit;outs;win;pf;dd;minfloat;eot;neot;closed;comm;vol;maxpos;days;negdays;worstday;big;nbig".split(";")
+    with open(out,"w",newline="",encoding="utf-8") as of:
+        wr=csv.DictWriter(of,fieldnames=fields,delimiter=";",extrasaction="ignore");wr.writeheader()
+        for k in sorted(records):wr.writerow(records[k])
+    q.export()
+    return ok
 
 
 def deals_of(htm):

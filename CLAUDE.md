@@ -43,6 +43,7 @@ Antes de executar uma tarefa, identifique o domínio e carregue a skill especial
 - **Transformar um padrão do MBA em estratégia:** use mba-research para estabelecer a evidência e strategy-lab para formalizar a hipótese operacional, custos, invalidação, risco e validação.
 - **Logs/CSV de outros EAs, sem foco específico no MBA:** use a skill data-analysis.
 - **Desenvolvimento ou revisão MQL5 geral:** use mql5-engineering e as skills específicas de painel/observabilidade quando aplicáveis.
+- **Otimização de parâmetros de qualquer EA:** leia obrigatoriamente **.claude/skills/ea-optimization-lab/SKILL.md** antes de mapear inputs, preparar presets, executar varreduras, comparar resultados ou selecionar finalistas. Esta skill também se aplica a EAs de terceiros; otimização não autoriza alteração do código-fonte.
 - **EA B3Agendado (entradas agendadas WIN/WDO):** use **.claude/skills/ea-b3-agendado/SKILL.md** junto com mql5-engineering e siga `docs/B3Agendado/SPEC_EA_B3.md`. Regra central: com SL desligado não pode existir fechamento implícito.
 
 O roteamento para mba-research tem precedência sobre data-analysis em qualquer investigação específica do MBA. Não use apenas a skill genérica para responder a uma pergunta de padrões de mercado. Se a skill especializada não puder ser carregada, informe a limitação e siga explicitamente seu checklist a partir de docs/MBA.md, sem fingir que a skill foi executada.
@@ -185,6 +186,17 @@ Nunca afirmar que uma estratégia é lucrativa sem backtest ou evidência corres
 
 Otimização não é prova de edge.
 
+
+### Processo obrigatório para otimização de EAs
+
+A otimização de parâmetros deve seguir .claude/skills/ea-optimization-lab/SKILL.md. A busca deve ser sistemática e rastreável: inventário de todos os inputs configuráveis, teste individual de valores, combinações das melhorias, análise de interações e refinamento das variáveis mais sensíveis. Busca aleatória, quando usada, é apenas complementar e nunca substitui a varredura sistemática.
+
+O usuário define as janelas permitidas de execução e o prazo. Não iniciar uma bateria sem uma janela autorizada e não ultrapassar o limite informado. Priorizar o maior número de testes válidos dentro do tempo disponível, encerrando a busca exploratória a tempo de validar os finalistas.
+
+Para Forex, usar o símbolo da corretora como referência primária. Para B3, priorizar símbolo customizado com histórico real de preços e registrar a origem e a escala dos dados; testar também o símbolo do broker e contratos contínuos quando aplicável, sem misturar resultados incompatíveis.
+
+Testes exploratórios em janelas curtas servem para reduzir o espaço de busca. Finalistas devem ser testadas individualmente em uma janela de 30 dias e, separadamente, em período out-of-sample intocado. Os 30 dias de seleção não são OOS. Não declarar vencedor quando os resultados forem negativos, instáveis, incompletos ou insuficientes.
+
 Evitar:
 
 - otimização excessiva;
@@ -202,6 +214,18 @@ Preferir:
 - superfícies de parâmetros suaves;
 - placebo/inversão;
 - custos realistas.
+
+### Execução autônoma e cobertura obrigatória
+
+Antes de cada campanha, perguntar qual instalação MT5 está autorizada (B3: Clear; Forex: IC Markets, apenas sugestões) e confirmar a janela. A skill de otimização define os requisitos de isolamento, cobertura de todos os menus, custos WIN/Clear, supervisão local e checkpoints. Usar scripts locais independentes para executar e produzir relatório sem polling ou chamadas ao Claude/GPT durante a campanha; confirmar evidências de autonomia antes de encerrar a interação. Não tomar controle da interface nem operar contas reais. Não confundir GOPT existente com implementação comprovada de todas essas exigências. Não declarar aprovação ou cobertura completa sem evidências.
+
+## Imutabilidade durante testes e otimização
+
+Quando o escopo solicitado for testar, calibrar, otimizar ou comparar parâmetros, o código-fonte do EA é somente leitura. Não alterar arquivos .mq5, .mqh, includes, bibliotecas, lógica, defaults ou proteções para melhorar o resultado do teste ou contornar erros de compilação. Não modificar presets originais.
+
+Arquivos derivados de teste, configurações temporárias, logs e relatórios devem ficar em diretório de execução separado e identificável. Registrar hash/versão dos fontes utilizados antes da bateria e conferir que permanecem iguais ao final. Se o EA não compilar ou o ambiente impedir o teste, documentar o bloqueio e parar; apresentar diagnóstico e sugestões de correção sem implementá-las.
+
+Uma solicitação explícita posterior para corrigir código é uma tarefa separada, com escopo e validação próprios. Nunca misturar correção de fonte com uma rodada de otimização que foi autorizada como teste-only.
 
 ## Backtest
 
@@ -383,3 +407,13 @@ Estratégias importantes devem ter documentação própria.
 Mudanças arquiteturais devem atualizar os MDs correspondentes.
 
 O documento não substitui o código, e o código não substitui o registro da hipótese.
+
+
+## Otimização nativa e autonomia
+
+Priorizar o Strategy Tester nativo MT5, com várias baterias locais consecutivas e agentes locais paralelos quando seguro. Permitir que o gráfico de passagens fique visível para consulta do usuário, sem roubar foco ou controlar a interface. A visibilidade não autoriza manter Claude/GPT/Codex ativo: supervisor local independente, sem chamadas à IA durante os testes, com prazo, checkpoints e relatório local. A autorização da plataforma permanece obrigatória por campanha. GOPT é complemento ou alternativa justificada, e a cobertura individual completa continua obrigatória. Validar o comportamento real no Windows antes de declarar implementado.
+
+
+## Preflight de memória de pesquisa obrigatório
+
+Antes de toda nova campanha, aplicar integralmente `.claude/skills/ea-optimization-lab/references/MEMORIA_DE_PESQUISA.md` (dentro da Skill, consultar references/MEMORIA_DE_PESQUISA.md). Inventariar todos os presets do EA na corretora autorizada, processar CSVs completos e logs relevantes do EA/MT5/Strategy Tester, ler pesquisas anteriores e executar primeiro o EA original com defaults verificados, sem preset ou alteração de inputs. Aproveitar histórico de positivos e negativos; deduplicar casos completos somente sob identidade verificável de ambiente, parâmetros e dados. Usar tools/research_memory.py como utilitário local de inventário e índice SQLite de resultados exatos (inventory OUTPUT.jsonl ROOTS..., store DATABASE CONTEXT.json RESULT.json EVIDENCE, lookup DATABASE CONTEXT.json). O utilitário não faz associação automática por EA, análise semântica dos logs, normalização dos inputs ou integração automática com os runners: essas etapas devem ser verificadas/implementadas antes de alegar autonomia completa. Nunca modificar fontes ou presets originais, nem consultar IA durante a execução local. Não interromper campanhas em andamento.
